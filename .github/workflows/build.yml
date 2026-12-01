@@ -7,8 +7,8 @@ name: Build image
 # produces an image.
 #
 # Uses frappe_docker's layered Containerfile (frappe/build + frappe/base,
-# version-16). The dhanada app is installed at build time via a secret-mounted
-# apps.json, following the same pattern as frappe/crm.
+# version-16). All required site apps are installed at build time via a
+# secret-mounted apps.json.
 
 on:
   workflow_run:
@@ -44,7 +44,15 @@ jobs:
 
       - name: Write apps.json
         run: |
-          printf '%s\n' '[{"url": "https://github.com/knapsfs/dhanada", "branch": "develop"}]' > "$RUNNER_TEMP/apps.json"
+          cat << 'EOF' > "$RUNNER_TEMP/apps.json"
+          [
+            {"url": "https://github.com/frappe/erpnext", "branch": "version-16"},
+            {"url": "https://github.com/frappe/crm", "branch": "version-16"},
+            {"url": "https://github.com/frappe/blog", "branch": "version-16"},
+            {"url": "https://github.com/knapsfs/dhanada", "branch": "develop"}
+          ]
+          EOF
+          python3 -m json.tool "$RUNNER_TEMP/apps.json" >/dev/null
 
       - name: Set up Buildx
         uses: docker/setup-buildx-action@v3
@@ -61,6 +69,7 @@ jobs:
         with:
           context: builds
           file: builds/images/layered/Containerfile
+          platforms: linux/amd64
           push: true
           build-args: |
             FRAPPE_BRANCH=${{ env.FRAPPE_BRANCH }}
