@@ -46,8 +46,6 @@ jobs:
         run: |
           cat << 'EOF' > "$RUNNER_TEMP/apps.json"
           [
-            {"url": "https://github.com/frappe/erpnext", "branch": "version-16"},
-            {"url": "https://github.com/frappe/crm", "branch": "version-16"},
             {"url": "https://github.com/frappe/blog", "branch": "version-16"},
             {"url": "https://github.com/knapsfs/dhanada", "branch": "develop"}
           ]
