@@ -111,7 +111,6 @@ jobs:
           gh workflow run deploy-app.yml -R knapsfs/deployment \
             -f digest="$DIGEST" \
             -f environment=development \
-            -f actor="$GITHUB_ACTOR"
 
       - name: Summary
         run: |
