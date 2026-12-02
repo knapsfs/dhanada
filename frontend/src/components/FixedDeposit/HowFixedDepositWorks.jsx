@@ -89,18 +89,18 @@ export default function HowFixedDepositWorks() {
                 <h3 className="text-base sm:text-lg font-bold text-[#0a192f] mb-2 group-hover:text-[#032e92] transition-colors">
                   {st.title}
                 </h3>
-                <p className="text-xs text-gray-600 leading-relaxed mb-4">
+                <p className="text-sm text-gray-600 leading-relaxed mb-4">
                   {st.desc}
                 </p>
 
-                <div className="space-y-1.5 pt-2 border-t border-gray-200/60">
+                {/* <div className="space-y-1.5 pt-2 border-t border-gray-200/60">
                   {st.highlights.map((h, i) => (
-                    <div key={i} className="flex items-center gap-2 text-xs text-gray-700">
+                    <div key={i} className="flex items-center gap-2 text-xs text-gray-900">
                       <FontAwesomeIcon icon={faCheckCircle} className="text-emerald-600 text-[10px]" />
                       <span>{h}</span>
                     </div>
                   ))}
-                </div>
+                </div> */}
               </div>
             </div>
           ))}

@@ -313,19 +313,19 @@ export default function MysteryBoxWidget() {
                     </div>
 
                     {/* Title */}
-                    <h3 className="text-sm sm:text-base lg:text-lg xl:text-xl font-black leading-tight tracking-tight px-1 drop-shadow-lg">
+                    <h3 className="text-sm sm:text-base lg:text-lg xl:text-xl font-bold leading-tight tracking-tight px-1 drop-shadow-lg">
                       {opt.title}
                     </h3>
 
                     {/* Subtitle */}
-                    <p className="text-[10px] sm:text-xs font-semibold text-white/90 mt-0.5 sm:mt-1 px-2 drop-shadow max-w-[210px] line-clamp-2">
+                    <p className="text-[10px] sm:text-sm font-semibold text-white/90 mt-0.5 sm:mt-1 px-2 drop-shadow max-w-[210px] line-clamp-2">
                       {opt.subtitle}
                     </p>
 
                     {/* Tagline Badge - Hidden on mobile screens */}
-                    <div className={`mt-2 sm:mt-2.5 px-3 py-0.5 sm:py-1 rounded-full text-[9px] sm:text-xs font-bold ${opt.badgeBg} border shadow-md whitespace-nowrap hidden sm:flex items-center gap-1.5`}>
+                    <div className={`mt-2 sm:mt-2.5 px-3 py-0.5 sm:py-1 rounded-full text-[9px] sm:text-sm font-semibold ${opt.badgeBg} border shadow-md whitespace-nowrap hidden sm:flex items-center gap-1.5`}>
                       <span>{opt.tagline}</span>
-                      <FontAwesomeIcon icon={faArrowRight} className="text-[9px] group-hover:translate-x-0.5 transition-transform" />
+                      {/* <FontAwesomeIcon icon={faArrowRight} className="text-[9px] group-hover:translate-x-0.5 transition-transform" /> */}
                     </div>
 
                     {/* Hover Shimmer Pulse Effect */}
@@ -357,7 +357,7 @@ export default function MysteryBoxWidget() {
               <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-[#f8faff] flex-shrink-0">
                 <div className="flex items-center gap-2.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#032e92]" />
-                  <span className="text-sm font-bold text-gray-800">
+                  <span className="text-sm font-bold text-gray-900">
                     {activeModal === 'risk' && 'Investor Risk Profiler'}
                     {activeModal === 'myth' && 'Myth or Fact?'}
                     {activeModal === 'sif' && 'Is SIF Right For You?'}
@@ -366,7 +366,7 @@ export default function MysteryBoxWidget() {
                 <button
                   type="button"
                   onClick={handleCloseActiveModal}
-                  className="w-8 h-8 rounded-full bg-white hover:bg-gray-200 border border-gray-200 flex items-center justify-center text-gray-500 hover:text-gray-800 transition-colors cursor-pointer"
+                  className="w-8 h-8 rounded-full bg-white hover:bg-gray-200 border border-gray-200 flex items-center justify-center text-gray-600 hover:text-gray-900 transition-colors cursor-pointer"
                 >
                   <FontAwesomeIcon icon={faXmark} className="text-sm" />
                 </button>

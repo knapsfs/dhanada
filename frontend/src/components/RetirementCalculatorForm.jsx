@@ -25,7 +25,7 @@ const parseRawNumber = (rawStr) => {
 function InputField({ id, label, value, min, max, step = 1, onChange, hint, prefix, suffix, placeholder = '' }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-xs font-bold text-gray-500 uppercase tracking-wide flex items-center gap-1.5">
+      <label htmlFor={id} className="text-xs font-bold text-gray-600 uppercase flex items-center gap-1.5">
         {label}
         {hint && (
           <span title={hint} className="cursor-help">
@@ -35,7 +35,7 @@ function InputField({ id, label, value, min, max, step = 1, onChange, hint, pref
       </label>
       <div className="relative flex items-center">
         {prefix && (
-          <span className="absolute left-3.5 text-sm font-bold text-gray-500 pointer-events-none z-10">{prefix}</span>
+          <span className="absolute left-3.5 text-sm font-bold text-gray-600 pointer-events-none z-10">{prefix}</span>
         )}
         <input
           id={id}
@@ -51,13 +51,12 @@ function InputField({ id, label, value, min, max, step = 1, onChange, hint, pref
               onChange(isNaN(num) ? raw : num)
             }
           }}
-          className={`w-full py-3.5 rounded-xl border-2 border-[#e8edf7] bg-[#f7f9fc] text-gray-800 font-bold text-base focus:outline-none focus:border-[#032e92] focus:ring-4 focus:ring-[#032e92]/8 transition-all placeholder-gray-400 ${
-            prefix ? 'pl-8 pr-4' : suffix ? 'pl-4 pr-12' : 'px-4'
-          }`}
+          className={`w-full py-3.5 rounded-xl border-2 border-[#e8edf7] bg-[#f7f9fc] text-gray-900 font-bold text-base focus:outline-none focus:border-[#032e92] focus:ring-4 focus:ring-[#032e92]/8 transition-all placeholder-gray-400 ${prefix ? 'pl-8 pr-4' : suffix ? 'pl-4 pr-12' : 'px-4'
+            }`}
           placeholder={placeholder}
         />
         {suffix && (
-          <span className="absolute right-3.5 text-sm font-bold text-gray-500 pointer-events-none">{suffix}</span>
+          <span className="absolute right-3.5 text-sm font-bold text-gray-600 pointer-events-none">{suffix}</span>
         )}
       </div>
       <input
@@ -69,7 +68,7 @@ function InputField({ id, label, value, min, max, step = 1, onChange, hint, pref
         onChange={e => onChange(Number(e.target.value))}
         className="w-full h-1.5 rounded-full accent-[#032e92] cursor-pointer mt-1"
       />
-      <div className="flex justify-between text-[10px] text-gray-400 font-medium">
+      <div className="flex justify-between text-xs text-gray-600 font-medium">
         <span>{prefix}{min?.toLocaleString('en-IN')}{suffix}</span>
         <span>{prefix}{max?.toLocaleString('en-IN')}{suffix}</span>
       </div>
@@ -80,7 +79,7 @@ function InputField({ id, label, value, min, max, step = 1, onChange, hint, pref
 function RadioGroup({ label, options, selected, onChange }) {
   return (
     <div className="flex flex-col gap-3">
-      <label className="text-xs font-bold text-gray-500 uppercase tracking-wide flex items-center gap-1.5 mb-1">
+      <label className="text-xs font-bold text-gray-600 uppercase flex items-center gap-1.5 mb-1">
         {label}
       </label>
       <div className="flex flex-col gap-2.5">
@@ -91,11 +90,10 @@ function RadioGroup({ label, options, selected, onChange }) {
               key={opt.value}
               type="button"
               onClick={() => onChange(opt.value)}
-              className={`flex items-start gap-3.5 w-full text-left p-4 rounded-2xl border-2 transition-all cursor-pointer ${
-                isSelected
-                  ? 'border-[#032e92] bg-[#eef4ff] shadow-sm'
-                  : 'border-[#e8edf7] hover:border-[#032e92]/30 bg-white'
-              }`}
+              className={`flex items-start gap-3.5 w-full text-left p-4 rounded-2xl border-2 transition-all cursor-pointer ${isSelected
+                ? 'border-[#032e92] bg-[#eef4ff] shadow-sm'
+                : 'border-[#e8edf7] hover:border-[#032e92]/30 bg-white'
+                }`}
             >
               <FontAwesomeIcon
                 icon={isSelected ? faCheckCircle : faCircle}
@@ -103,11 +101,11 @@ function RadioGroup({ label, options, selected, onChange }) {
                 style={{ fontSize: '18px' }}
               />
               <div className="flex flex-col">
-                <span className={`font-bold text-sm tracking-wide ${isSelected ? 'text-[#032e92]' : 'text-gray-800'}`}>
+                <span className={`font-bold text-sm ${isSelected ? 'text-[#032e92]' : 'text-gray-900'}`}>
                   {opt.title}
                 </span>
                 {opt.desc && (
-                  <span className="text-xs text-gray-500 mt-1 leading-relaxed">
+                  <span className="text-xs text-gray-600 mt-1 leading-relaxed">
                     {opt.desc}
                   </span>
                 )}
@@ -169,10 +167,10 @@ export default function RetirementCalculatorForm({ inputs, setInputs }) {
               onChange={v => handleChange('retirementAge', v)}
             />
 
-            {/* What are your current monthly household expenses? */}
+            {/* What are your current monthly expenses? */}
             <InputField
               id="monthly-spend"
-              label="What are your current monthly household expenses?"
+              label="What are your current monthly expenses?"
               prefix="₹"
               value={inputs.monthlySpend}
               min={10000}
@@ -192,7 +190,7 @@ export default function RetirementCalculatorForm({ inputs, setInputs }) {
                 options={[
                   {
                     title: 'Simple',
-                    desc: 'I just want to cover my essential living expenses and enjoy a simple, peaceful lifestyle.',
+                    desc: 'I just want to cover my essential living expenses and enjoy a simple lifestyle.',
                     value: 'simple',
                   },
                   {
@@ -202,7 +200,7 @@ export default function RetirementCalculatorForm({ inputs, setInputs }) {
                   },
                   {
                     title: 'Luxury',
-                    desc: 'I want a high-end lifestyle with frequent travel, premium experiences and greater spending freedom.',
+                    desc: 'I want a luxury lifestyle, experiences and greater spending freedom.',
                     value: 'luxury',
                   },
                 ]}
@@ -236,9 +234,7 @@ export default function RetirementCalculatorForm({ inputs, setInputs }) {
             </div>
           </div>
 
-          <p className="text-[10px] text-gray-400 italic mt-6 mb-0 leading-tight">
-            * Illustrative assumption only. Actual investment returns and expenses may vary and are not guaranteed.
-          </p>
+
         </motion.div>
       </div>
     </section>

@@ -28,7 +28,7 @@ export default function WhatIsFixedDeposit() {
         </div>
 
         {/* The Two Bedrock Pillars: FD and GoI Bonds */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {/* Pillar 1: Fixed Deposits */}
           <div className="bg-[#f7f9fc] rounded-3xl p-8 border border-gray-200/90 hover:bg-white hover:shadow-2xl hover:border-blue-200 transition-all duration-300 relative group">
             {/* <div className="w-14 h-14 rounded-2xl bg-blue-50 border border-blue-200/70 flex items-center justify-center text-[#032e92] mb-6 group-hover:bg-[#032e92] group-hover:text-white transition-all shadow-xs">
@@ -37,13 +37,13 @@ export default function WhatIsFixedDeposit() {
             {/* <div className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-100/70 text-[#032e92] mb-3">
               Pillar 1: Term Deposits
             </div> */}
-            <h3 className="text-2xl font-bold text-[#0a192f] mb-3 group-hover:text-[#032e92] transition-colors">
+            <h3 className="text-lg font-bold text-[#0a192f] mb-3 group-hover:text-[#032e92] transition-colors">
               Fixed Deposits (FD)
             </h3>
             <p className="text-sm text-gray-600 leading-relaxed mb-6">
               A contract with scheduled commercial banks or credit-rated corporate NBFCs where your money earns a contracted interest rate over tenures from 7 days to 10 years.
             </p>
-            <ul className="space-y-3 text-xs sm:text-sm text-gray-700">
+            <ul className="space-y-3 text-xs sm:text-sm text-gray-900">
               <li className="flex items-start gap-2.5">
                 <FontAwesomeIcon icon={faCheckCircle} className="text-emerald-600 mt-1 flex-shrink-0" />
                 <span><strong>Bank FDs:</strong> Backed by DICGC insurance up to ₹5 Lakh per depositor per bank with flexible compounding frequencies.</span>
@@ -67,13 +67,13 @@ export default function WhatIsFixedDeposit() {
             {/* <div className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100/70 text-emerald-800 mb-3">
               Pillar 2: Sovereign Debt
             </div> */}
-            <h3 className="text-2xl font-bold text-[#0a192f] mb-3 group-hover:text-emerald-700 transition-colors">
+            <h3 className="text-lg font-bold text-[#0a192f] mb-3 group-hover:text-emerald-700 transition-colors">
               Government of India (GoI) Bonds
             </h3>
             <p className="text-sm text-gray-600 leading-relaxed mb-6">
               Sovereign debt securities issued directly by the Reserve Bank of India on behalf of the Government of India. They offer 100% sovereign guarantee with zero credit and default risk.
             </p>
-            <ul className="space-y-3 text-xs sm:text-sm text-gray-700">
+            <ul className="space-y-3 text-xs sm:text-sm text-gray-900">
               <li className="flex items-start gap-2.5">
                 <FontAwesomeIcon icon={faCheckCircle} className="text-emerald-600 mt-1 flex-shrink-0" />
                 <span><strong>RBI Floating Rate Savings Bonds (FRSB):</strong> Currently 8.05% p.a., reset semi-annually linked at 35 bps above NSC with zero default risk.</span>
@@ -90,45 +90,7 @@ export default function WhatIsFixedDeposit() {
           </div>
         </div>
 
-        {/* Why Fixed Income is Essential */}
-        <div className="bg-gradient-to-br from-[#0a192f] to-[#021d63] rounded-3xl p-6 sm:p-10 lg:p-12 text-white shadow-xl">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-7 space-y-4">
-              {/* <span className="text-xs font-bold uppercase text-blue-300">
-                Strategic Portfolio Ballast
-              </span> */}
-              <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-                Why Combine FDs and GoI Bonds in Your Wealth Plan?
-              </h3>
-              <p className="text-sm text-blue-100/90 leading-relaxed">
-                Equity markets fluctuate, but fixed income products deliver non-negotiable cash flow and principal safety. While Bank FDs provide liquidity and flexible emergency access, GoI Bonds lock in sovereign security for medium-to-long term wealth preservation:
-              </p>
-              <ul className="space-y-3 text-xs sm:text-sm text-blue-100">
-                <li className="flex items-start gap-2.5">
-                  <FontAwesomeIcon icon={faCheckCircle} className="text-emerald-400 mt-0.5" />
-                  <span><strong>Zero Market Drawdowns:</strong> Your invested principal does not drop with equity market corrections.</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <FontAwesomeIcon icon={faCheckCircle} className="text-emerald-400 mt-0.5" />
-                  <span><strong>Guaranteed Income Flow:</strong> Earn regular interest paid monthly, quarterly, or semi-annually directly to your savings bank account.</span>
-                </li>
-              </ul>
-            </div>
 
-            <div className="lg:col-span-5 bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/15 space-y-4 text-center sm:text-left">
-              <h4 className="text-base font-bold text-white">Need Assistance with Fixed Income Allocation?</h4>
-              <p className="text-xs text-blue-200">
-                Our specialists evaluate credit ratings, tax slabs, liquidity needs, and yield curves to build your optimal FD and GoI Bond portfolio.
-              </p>
-              <button
-                onClick={() => openLeadModal({ title: "Explore Fixed Income Options", defaultService: "Fixed Income Products" })}
-                className="w-full btn-ripple py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-white text-[#032e92] hover:bg-blue-50 transition-all flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <span>Speak with a Fixed Income Specialist</span>
-              </button>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
   );
