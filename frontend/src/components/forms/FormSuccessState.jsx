@@ -91,7 +91,7 @@ export default function FormSuccessState({
             <li className="flex items-start gap-2">
               <FontAwesomeIcon icon={faCheck} className="text-[#032e92] mt-0.5 text-xs" />
               <span>
-                Your dedicated KNAPS Wealth Advisor will contact you to review your tailored investment
+                Our team will contact you to review your tailored investment
                 strategy.
               </span>
             </li>

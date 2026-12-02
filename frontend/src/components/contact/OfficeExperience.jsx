@@ -35,7 +35,7 @@ export default function OfficeExperience() {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="text-sm sm:text-base text-gray-600 font-normal max-w-2xl sm:max-w-3xl mx-auto leading-relaxed"
           >
-            Meet our senior wealth advisory team in person for dedicated financial planning, comprehensive portfolio reviews, and personalized goal mapping.
+            Meet our team in person for dedicated financial planning, comprehensive portfolio reviews, and personalized goal mapping.
           </motion.p>
         </div>
 

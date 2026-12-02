@@ -321,15 +321,14 @@ export default function LeadCaptureModal({ isOpen, onClose, defaultSource = '' }
                       onClick={() => setOptionOpen((prev) => !prev)}
                       aria-haspopup="listbox"
                       aria-expanded={optionOpen}
-                      className={`w-full px-4 py-3 rounded-xl border text-sm flex items-center justify-between cursor-pointer transition-all select-none text-left ${
-                        errors.option
-                          ? 'border-red-400 bg-red-50/20'
-                          : optionOpen
-                            ? 'border-[#032e92] ring-2 ring-blue-900/10 bg-white'
-                            : 'border-gray-200 bg-white hover:border-gray-300'
-                      }`}
+                      className={`w-full px-4 py-3 rounded-xl border text-sm flex items-center justify-between cursor-pointer transition-all select-none text-left ${errors.option
+                        ? 'border-red-400 bg-red-50/20'
+                        : optionOpen
+                          ? 'border-[#032e92] ring-2 ring-blue-900/10 bg-white'
+                          : 'border-gray-200 bg-white hover:border-gray-300'
+                        }`}
                     >
-                      <span className={selectedOption ? 'text-gray-900 font-medium' : 'text-gray-600 font-normal'}>
+                      <span className={selectedOption ? 'text-gray-900 font-medium' : 'text-gray-600 font-medium'}>
                         {selectedOptionObj
                           ? selectedOptionObj.label
                           : (isProductPage ? 'Select a product' : 'Select your goal')}
@@ -337,9 +336,8 @@ export default function LeadCaptureModal({ isOpen, onClose, defaultSource = '' }
 
                       <FontAwesomeIcon
                         icon={faChevronDown}
-                        className={`text-gray-600 text-xs transition-transform duration-200 ${
-                          optionOpen ? 'rotate-180 text-[#032e92]' : ''
-                        }`}
+                        className={`text-gray-600 text-xs transition-transform duration-200 ${optionOpen ? 'rotate-180 text-[#032e92]' : ''
+                          }`}
                       />
                     </button>
 
@@ -369,11 +367,10 @@ export default function LeadCaptureModal({ isOpen, onClose, defaultSource = '' }
                                     setErrors((prev) => ({ ...prev, option: '' }));
                                   }
                                 }}
-                                className={`flex items-center justify-between px-3.5 py-2.5 rounded-lg cursor-pointer text-sm transition-colors ${
-                                  isSelected
-                                    ? 'bg-[#eef4ff] text-[#032e92] font-semibold'
-                                    : 'text-gray-900 hover:bg-gray-50 hover:text-[#032e92]'
-                                }`}
+                                className={`flex items-center justify-between px-3.5 py-2.5 rounded-lg cursor-pointer text-sm transition-colors ${isSelected
+                                  ? 'bg-[#eef4ff] text-[#032e92] font-semibold'
+                                  : 'text-gray-900 hover:bg-gray-50 hover:text-[#032e92]'
+                                  }`}
                               >
                                 <span>{option.label}</span>
                                 {isSelected && (
@@ -401,7 +398,7 @@ export default function LeadCaptureModal({ isOpen, onClose, defaultSource = '' }
                       onChange={handleChange}
                       disabled={status === 'submitting'}
                       placeholder="e.g. Rahul Sharma"
-                      className={`w-full px-4 py-3 rounded-xl border transition-all outline-none text-sm disabled:bg-gray-50 text-gray-900 placeholder:text-gray-400 ${errors.full_name
+                      className={`w-full font-medium px-4 py-3 rounded-xl border transition-all outline-none text-sm disabled:bg-gray-50 text-gray-900 placeholder:text-gray-600 ${errors.full_name
                         ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-500/10'
                         : 'border-gray-200 focus:border-[#032e92] focus:ring-2 focus:ring-blue-900/10 hover:border-gray-300'
                         }`}
@@ -423,7 +420,7 @@ export default function LeadCaptureModal({ isOpen, onClose, defaultSource = '' }
                       onChange={handleChange}
                       disabled={status === 'submitting'}
                       placeholder="e.g. rahul@example.com"
-                      className={`w-full px-4 py-3 rounded-xl border transition-all outline-none text-sm disabled:bg-gray-50 text-gray-900 placeholder:text-gray-400 ${errors.email
+                      className={`w-full font-medium px-4 py-3 rounded-xl border transition-all outline-none text-sm disabled:bg-gray-50 text-gray-900 placeholder:text-gray-600 ${errors.email
                         ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-500/10'
                         : 'border-gray-200 focus:border-[#032e92] focus:ring-2 focus:ring-blue-900/10 hover:border-gray-300'
                         }`}
@@ -485,7 +482,7 @@ export default function LeadCaptureModal({ isOpen, onClose, defaultSource = '' }
                         onChange={handleChange}
                         disabled={status === 'submitting'}
                         placeholder={selectedCountry.placeholder || "98765 43210"}
-                        className="w-full px-3.5 py-3 outline-none text-sm bg-transparent disabled:bg-gray-50 text-gray-900 placeholder:text-gray-400 rounded-r-xl"
+                        className="w-full font-medium px-3.5 py-3 outline-none text-sm bg-transparent disabled:bg-gray-50 text-gray-900 placeholder:text-gray-600 rounded-r-xl"
                       />
                     </div>
 
@@ -511,7 +508,7 @@ export default function LeadCaptureModal({ isOpen, onClose, defaultSource = '' }
                               placeholder="Search country or code..."
                               value={searchQuery}
                               onChange={(e) => setSearchQuery(e.target.value)}
-                              className="w-full px-3 py-1.5 text-xs bg-white border border-gray-200 rounded-lg outline-none focus:border-[#032e92] focus:ring-1 focus:ring-[#032e92]/20 text-gray-900 placeholder:text-gray-400"
+                              className="w-full font-medium px-3 py-1.5 text-xs bg-white border border-gray-200 rounded-lg outline-none focus:border-[#032e92] focus:ring-1 focus:ring-[#032e92]/20 text-gray-900 placeholder:text-gray-600"
                               autoFocus
                             />
                           </div>
