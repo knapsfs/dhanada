@@ -25,7 +25,7 @@ const CATEGORIES = [
       "Zero Depreciation (Bumper-to-Bumper) add-on",
       "Engine & Gearbox water-damage protection",
       "Return to Invoice (RTI) full refund cover",
-      "Mandatory Third-Party liability coverage"
+      // "Mandatory Third-Party liability coverage"
     ],
     accent: "border-blue-200 text-[#032e92] bg-blue-50"
   },
@@ -40,7 +40,7 @@ const CATEGORIES = [
     benefits: [
       "100% Cashless hospitalization claims",
       "Pre & post-hospitalization medical bills",
-      "No room-rent capping on select plans",
+      // "No room-rent capping on select plans",
       "Tax deductions up to ₹75,000 u/s 80D"
     ],
     accent: "border-teal-200 text-teal-700 bg-teal-50"
@@ -57,7 +57,7 @@ const CATEGORIES = [
       "Structure reconstruction cost reimbursement",
       "Electronic gadgets & appliance breakdown",
       "Jewelry and precious contents theft cover",
-      "Alternative accommodation living allowance"
+      // "Alternative accommodation living allowance"
     ],
     accent: "border-emerald-200 text-emerald-700 bg-emerald-50"
   },
@@ -73,7 +73,7 @@ const CATEGORIES = [
       "Cashless overseas emergency medical expenses",
       "Passport loss and document replacement aid",
       "Trip cancellation & flight delay compensation",
-      "Schengen & US/UK visa-compliant policies"
+      // "Schengen & US/UK visa-compliant policies"
     ],
     accent: "border-sky-200 text-sky-700 bg-sky-50"
   },
@@ -89,7 +89,7 @@ const CATEGORIES = [
       "100% Sum assured on accidental demise",
       "Permanent total & partial disability payout",
       "Weekly income replacement during recovery",
-      "Child education support grant rider"
+      // "Child education support grant rider"
     ],
     accent: "border-amber-200 text-amber-800 bg-amber-50"
   },
@@ -105,7 +105,7 @@ const CATEGORIES = [
       "Standard Fire & Special Perils (SFSP)",
       "Marine cargo & goods-in-transit shield",
       "Directors & Officers (D&O) liability",
-      "Cyber risk & professional indemnity cover"
+      // "Cyber risk & professional indemnity cover"
     ],
     accent: "border-purple-200 text-purple-700 bg-purple-50"
   }
@@ -123,9 +123,9 @@ export default function GeneralInsuranceCategories() {
           <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-4xl font-bold tracking-tight text-slate-900">
             Explore General <span className="text-[#032e92]">Insurance Categories</span>
           </h2>
-          <p className="text-sm sm:text-base text-gray-600 font-normal max-w-2xl sm:max-w-3xl mx-auto leading-relaxed mt-3.5">
+          {/* <p className="text-sm sm:text-base text-gray-600 font-normal max-w-2xl sm:max-w-3xl mx-auto leading-relaxed mt-3.5">
             Protect your automobiles, residential property, health, global travel, and business enterprise with India’s highest-rated insurance plans.
-          </p>
+          </p> */}
         </div>
 
         {/* Categories Grid */}
@@ -141,17 +141,17 @@ export default function GeneralInsuranceCategories() {
             >
               <div>
                 {/* Top Row: Icon & Badge */}
-                <div className="flex items-center justify-between gap-3 mb-5">
-                  <div className={`w-12 h-12 rounded-2xl ${item.accent} flex items-center justify-center text-xl shadow-sm group-hover:scale-110 transition-transform duration-300`}>
+                <div className="flex items-center justify-between gap-3 mb-3">
+                  {/* <div className={`w-12 h-12 rounded-2xl ${item.accent} flex items-center justify-center text-xl shadow-sm group-hover:scale-110 transition-transform duration-300`}>
                     <FontAwesomeIcon icon={item.icon} />
-                  </div>
-                  {/* <span className="text-xs font-bold text-gray-500 bg-gray-50 px-3 py-1 rounded-full border border-gray-200/80">
+                  </div> */}
+                  {/* <span className="text-xs font-bold text-gray-600 bg-gray-50 px-3 py-1 rounded-full border border-gray-200/80">
                     {item.badge}
                   </span> */}
                 </div>
 
                 {/* Title & Subtitle */}
-                <h3 className="text-xl font-bold text-[#0a192f] group-hover:text-[#032e92] transition-colors mb-1 leading-snug">
+                <h3 className="text-lg font-bold text-[#0a192f] group-hover:text-[#032e92] transition-colors mb-1 leading-snug mb-3">
                   {item.title}
                 </h3>
                 {/* <p className="text-xs font-bold text-[#032e92] mb-3 uppercase">
@@ -159,7 +159,7 @@ export default function GeneralInsuranceCategories() {
                 </p> */}
 
                 {/* Description */}
-                <p className="text-gray-600 text-sm leading-relaxed font-medium mb-5">
+                <p className="text-gray-600 text-sm leading-relaxed font-normal mb-5">
                   {item.desc}
                 </p>
 
@@ -178,18 +178,7 @@ export default function GeneralInsuranceCategories() {
                 </div>
               </div>
 
-              {/* Action Button */}
-              <button
-                type="button"
-                onClick={openLeadModal}
-                className="btn-ripple w-full py-3 px-5 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-[#032e92] to-[#021d63] text-white shadow-md hover:shadow-lg hover:shadow-[#032e92]/30 transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer group/btn"
-              >
-                <span>Get {item.title.split(' ')[0]} Quote</span>
-                {/* <FontAwesomeIcon
-                  icon={faArrowRight}
-                  className="text-xs group-hover/btn:translate-x-1 transition-transform"
-                /> */}
-              </button>
+
             </motion.div>
           ))}
         </div>

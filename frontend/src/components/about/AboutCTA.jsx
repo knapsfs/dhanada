@@ -30,7 +30,7 @@ export default function AboutCTA() {
                 onClick={() => openLeadModal('About Us: Book Consultation')}
                 className="btn-ripple w-full sm:w-auto px-6 py-3 rounded-xl text-md font-semibold bg-white text-[#032e92] hover:bg-blue-50 shadow-md hover:shadow-lg transition-all duration-300 inline-flex items-center justify-center cursor-pointer"
               >
-                <span>Book Consultation</span>
+                <span>Start Investing Now</span>
               </button>
 
             </div>

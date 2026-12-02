@@ -33,7 +33,7 @@ export default function RetirementHero() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="text-blue-100 font-medium leading-relaxed max-w-2xl text-sm ">
+              className="text-blue-100 font-normal leading-relaxed max-w-2xl text-md ">
               Plan your dream retirement. Calculate the corpus you need to maintain your lifestyle and ensure financial freedom in your golden years.
             </motion.p>
             </div>

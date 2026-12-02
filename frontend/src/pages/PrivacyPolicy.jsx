@@ -82,7 +82,7 @@ export default function PrivacyPolicy() {
       <Navbar />
 
       {/* Hero Header matching website standard */}
-      <section className="relative pt-[120px] pb-10 sm:pt-[130px] sm:pb-14 bg-gradient-to-b from-[#eef4ff] via-[#f4f7fc] to-[#f8fafd] border-b border-gray-100">
+      <section className="relative pt-[120px] sm:pt-[130px] bg-gradient-to-b from-[#eef4ff] via-[#f4f7fc] to-[#f8fafd] border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -95,14 +95,14 @@ export default function PrivacyPolicy() {
               <span>Legal &amp; Compliance</span>
             </div> */}
 
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#0a192f] tracking-tight leading-tight">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-4xl font-bold text-[#0a192f] tracking-tight leading-tight">
               Privacy <span className="text-[#032e92]">Policy</span>
             </h1>
 
             {/* Breadcrumb & Metadata */}
-            <div className="flex flex-wrap items-center gap-3 pt-6 text-sm text-gray-500 font-medium">
+            <div className="flex flex-wrap items-center gap-3 pt-6 text-sm text-gray-600 font-medium">
               <Link to="/" className="hover:text-[#032e92] transition-colors">Home</Link>
-              <FontAwesomeIcon icon={faChevronRight} className="text-[10px] text-gray-400" />
+              <FontAwesomeIcon icon={faChevronRight} className="text-[10px] text-gray-600" />
               <span className="text-[#032e92]">Privacy Policy</span>
               <span className="hidden sm:inline text-gray-300">•</span>
               <span className="text-xs bg-blue-50 text-[#032e92] px-3 py-1 rounded-full font-semibold border border-blue-100">
@@ -120,7 +120,7 @@ export default function PrivacyPolicy() {
 
             {/* Sticky Table of Contents Sidebar */}
             <aside className="hidden lg:block lg:col-span-4 sticky top-28 bg-white rounded-3xl p-6 border border-gray-100 shadow-sm">
-              <h3 className="text-xs font-bold uppercase text-gray-400 mb-4 px-3">
+              <h3 className="text-xs font-bold uppercase text-gray-600 mb-4 px-3">
                 Contents
               </h3>
               <nav className="space-y-1">
@@ -131,14 +131,14 @@ export default function PrivacyPolicy() {
                       key={sec.id}
                       type="button"
                       onClick={() => scrollToSection(sec.id)}
-                      className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-left transition-all cursor-pointer ${isActive
+                      className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-left transition-all cursor-pointer ${isActive
                         ? 'bg-[#eef5ff] text-[#032e92] font-bold shadow-xs'
                         : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
                         }`}
                     >
                       <FontAwesomeIcon
                         icon={sec.icon}
-                        className={`text-xs ${isActive ? 'text-[#032e92]' : 'text-gray-400'}`}
+                        className={`text-xs ${isActive ? 'text-[#032e92]' : 'text-gray-600'}`}
                       />
                       <span className="truncate">{sec.label}</span>
                     </button>
@@ -172,7 +172,7 @@ export default function PrivacyPolicy() {
                   <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#032e92] flex items-center justify-center text-base font-bold">
                     1
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                  <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                     Introduction &amp; Scope
                   </h2>
                 </div>
@@ -195,7 +195,7 @@ export default function PrivacyPolicy() {
                   <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#032e92] flex items-center justify-center text-base font-bold">
                     2
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                  <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                     Information We Collect
                   </h2>
                 </div>
@@ -238,7 +238,7 @@ export default function PrivacyPolicy() {
                   <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#032e92] flex items-center justify-center text-base font-bold">
                     3
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                  <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                     How We Use Your Information
                   </h2>
                 </div>
@@ -249,19 +249,19 @@ export default function PrivacyPolicy() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
                     <div className="p-4 rounded-2xl bg-gray-50 border border-gray-100">
                       <h4 className="font-bold text-gray-900 text-sm mb-1">Execution of Investments</h4>
-                      <p className="text-xs text-gray-500">Processing onboarding, KYC validation, and routing of investment instructions to asset management companies.</p>
+                      <p className="text-xs text-gray-600">Processing onboarding, KYC validation, and routing of investment instructions to asset management companies.</p>
                     </div>
                     <div className="p-4 rounded-2xl bg-gray-50 border border-gray-100">
                       <h4 className="font-bold text-gray-900 text-sm mb-1">Risk Suitability</h4>
-                      <p className="text-xs text-gray-500">Evaluating your investment horizon and risk profile to suggest appropriate products and asset allocations.</p>
+                      <p className="text-xs text-gray-600">Evaluating your investment horizon and risk profile to suggest appropriate products and asset allocations.</p>
                     </div>
                     <div className="p-4 rounded-2xl bg-gray-50 border border-gray-100">
                       <h4 className="font-bold text-gray-900 text-sm mb-1">Regulatory Reporting</h4>
-                      <p className="text-xs text-gray-500">Meeting mandatory record-keeping, anti-money laundering (AML), and SEBI/AMFI compliance requirements.</p>
+                      <p className="text-xs text-gray-600">Meeting mandatory record-keeping, anti-money laundering (AML), and SEBI/AMFI compliance requirements.</p>
                     </div>
                     <div className="p-4 rounded-2xl bg-gray-50 border border-gray-100">
                       <h4 className="font-bold text-gray-900 text-sm mb-1">Customer Communication</h4>
-                      <p className="text-xs text-gray-500">Delivering portfolio statements, transaction confirmations, market insights, and answering your service requests.</p>
+                      <p className="text-xs text-gray-600">Delivering portfolio statements, transaction confirmations, market insights, and answering your service requests.</p>
                     </div>
                   </div>
                 </div>
@@ -273,7 +273,7 @@ export default function PrivacyPolicy() {
                   <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#032e92] flex items-center justify-center text-base font-bold">
                     4
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                  <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                     Information Sharing &amp; Disclosures
                   </h2>
                 </div>
@@ -284,7 +284,7 @@ export default function PrivacyPolicy() {
                   <p>
                     Information may be shared exclusively with authorized entities involved directly in the investment lifecycle:
                   </p>
-                  <ul className="space-y-2.5 text-xs sm:text-sm text-gray-700">
+                  <ul className="space-y-2.5 text-xs sm:text-sm text-gray-900">
                     <li className="flex items-start gap-2.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#032e92] mt-2 shrink-0"></span>
                       <span><strong>Asset Management Companies (AMCs) &amp; Issuers:</strong> To register folios, SIPs, and process fund subscriptions or redemptions.</span>
@@ -311,7 +311,7 @@ export default function PrivacyPolicy() {
                   <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#032e92] flex items-center justify-center text-base font-bold">
                     5
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                  <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                     Data Security &amp; Storage
                   </h2>
                 </div>
@@ -323,17 +323,17 @@ export default function PrivacyPolicy() {
                     <div className="p-4 rounded-2xl bg-gray-50 border border-gray-100">
                       <FontAwesomeIcon icon={faLock} className="text-[#032e92] text-xl mb-2" />
                       <h4 className="font-bold text-xs text-gray-900">TLS 1.3 Encryption</h4>
-                      <p className="text-xs text-gray-500 mt-1">End-to-end encryption for all in-transit communications.</p>
+                      <p className="text-xs text-gray-600 mt-1">End-to-end encryption for all in-transit communications.</p>
                     </div>
                     <div className="p-4 rounded-2xl bg-gray-50 border border-gray-100">
                       <FontAwesomeIcon icon={faDatabase} className="text-[#032e92] text-xl mb-2" />
                       <h4 className="font-bold text-xs text-gray-900">Encrypted Storage</h4>
-                      <p className="text-xs text-gray-500 mt-1">AES-256 standard encryption for all database repositories.</p>
+                      <p className="text-xs text-gray-600 mt-1">AES-256 standard encryption for all database repositories.</p>
                     </div>
                     <div className="p-4 rounded-2xl bg-gray-50 border border-gray-100">
                       <FontAwesomeIcon icon={faUserShield} className="text-[#032e92] text-xl mb-2" />
                       <h4 className="font-bold text-xs text-gray-900">Role-Based Access</h4>
-                      <p className="text-xs text-gray-500 mt-1">Strict least-privilege protocols for company personnel.</p>
+                      <p className="text-xs text-gray-600 mt-1">Strict least-privilege protocols for company personnel.</p>
                     </div>
                   </div>
                 </div>
@@ -345,7 +345,7 @@ export default function PrivacyPolicy() {
                   <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#032e92] flex items-center justify-center text-base font-bold">
                     6
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                  <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                     Cookies &amp; Tracking Technologies
                   </h2>
                 </div>
@@ -370,7 +370,7 @@ export default function PrivacyPolicy() {
                   <p>
                     Under applicable Indian data protection frameworks, you are entitled to:
                   </p>
-                  <ul className="space-y-2.5 text-xs sm:text-sm text-gray-700">
+                  <ul className="space-y-2.5 text-xs sm:text-sm text-gray-900">
                     <li className="flex items-start gap-2.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#032e92] mt-2 shrink-0"></span>
                       <span><strong>Access &amp; Review:</strong> Request a summary of your personal information stored in our records.</span>
@@ -393,7 +393,7 @@ export default function PrivacyPolicy() {
                   <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#032e92] flex items-center justify-center text-base font-bold">
                     7
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                  <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                     Data Retention Policy
                   </h2>
                 </div>
@@ -423,7 +423,7 @@ export default function PrivacyPolicy() {
                   </p>
                   <div className="p-6 rounded-2xl bg-gray-50 border border-gray-100 space-y-3 mt-4 text-xs sm:text-sm">
                     <p className="font-bold text-gray-900 text-base">Grievance Officer &mdash; Compliance &amp; Legal</p>
-                    <p className="text-gray-700"><strong>Entity:</strong> KNAPS Private Limited (AMFI Registered Distributor)</p>
+                    <p className="text-gray-900"><strong>Entity:</strong> KNAPS Private Limited (AMFI Registered Distributor)</p>
                     <div className="flex items-start gap-2.5 text-gray-600">
                       <FontAwesomeIcon icon={faLocationDot} className="text-[#032e92] mt-1 shrink-0" />
                       <span>DG-206A, DLF Galleria, Plot No 1B, Mayur Vihar Phase - 1, East Delhi, Delhi - 110091</span>

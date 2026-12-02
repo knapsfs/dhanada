@@ -198,7 +198,7 @@ export default function FixedDepositTypes() {
         </div>
 
         {/* Product Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredProducts.map((prod) => (
             <div
               key={prod.id}
@@ -210,26 +210,26 @@ export default function FixedDepositTypes() {
                 <h3 className="text-lg font-bold text-[#0a192f] mb-2 group-hover:text-[#032e92] transition-colors leading-snug">
                   {prod.title}
                 </h3>
-                <p className="text-xs text-gray-600 leading-relaxed mb-4">
+                <p className="text-sm text-gray-600 leading-relaxed mb-4">
                   {prod.tagline}
                 </p>
 
                 {/* Yield & Tenure Badges */}
                 <div className="p-3 rounded-2xl bg-gray-50 border border-gray-100 mb-4 space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-gray-500 font-medium">Indicative Yield:</span>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-gray-600 font-medium">Indicative Yield:</span>
                     <span className="font-extrabold text-[#032e92]">{prod.indicativeYield}</span>
                   </div>
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-gray-500 font-medium">Tenure:</span>
-                    <span className="font-bold text-gray-800">{prod.tenures}</span>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-gray-600 font-medium">Tenure:</span>
+                    <span className="font-bold text-gray-900">{prod.tenures}</span>
                   </div>
                 </div>
 
                 {/* Feature Highlights */}
                 <div className="space-y-2 mb-6">
                   {prod.highlights.map((h, i) => (
-                    <div key={i} className="flex items-start gap-2 text-xs text-gray-600">
+                    <div key={i} className="flex items-start gap-2 text-sm text-gray-600">
                       <FontAwesomeIcon icon={faCheckCircle} className="text-emerald-600 text-xs mt-0.5 flex-shrink-0" />
                       <span>{h}</span>
                     </div>
@@ -237,14 +237,7 @@ export default function FixedDepositTypes() {
                 </div>
               </div>
 
-              {/* Action Button */}
-              <button
-                onClick={() => openLeadModal({ title: `Invest in ${prod.title}`, defaultService: prod.title })}
-                className="w-full btn-ripple py-2.5 px-4 rounded-xl text-xs font-semibold bg-[#f7f9fc] text-[#032e92] hover:bg-[#032e92] hover:text-white border border-blue-200/60 transition-all flex items-center justify-center gap-1.5 cursor-pointer mt-auto"
-              >
-                <span>Invest in {prod.category === "bonds" ? "Bond" : "FD"}</span>
-                {/* <FontAwesomeIcon icon={faArrowRight} className="text-[10px]" /> */}
-              </button>
+
             </div>
           ))}
         </div>

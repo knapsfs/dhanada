@@ -130,20 +130,27 @@ export const MF_CATEGORIES = [
 	{
 		id: "elss",
 		name: "ELSS ( Equity Linked Savings Scheme )",
-		shortDesc: "Equity-linked tax saving mutual funds eligible for Section 80C deduction.",
+		tagline: "Tax-saving investments with long-term growth potential.",
+		shortDesc:
+			"ELSS (Equity Linked Savings Scheme) is a type of equity mutual fund that invests primarily in the stock market and offers tax benefits under Section 80C of the Income Tax Act, subject to the applicable tax regime.",
 		riskLevel: "High",
 		riskColor: "violet",
-		idealHorizon: "3+ Years (3-Year Lock-in)",
-		taxTreatment: "Sec 80C deduction up to ₹1.5L; LTCG 12.5% > ₹1.25L",
+		idealHorizon: "5+ Years",
+		taxTreatment:
+			" LTCG tax of 12.5% on gains exceeding ₹1.25 lakh in a financial year, subject to applicable rules.",
 		icon: "faFileInvoiceDollar",
 		subcategories: [
 			{
-				name: "Tax Saver Funds",
-				desc: "Shortest lock-in (3 years) among all 80C options like PPF (15Y) and Tax Saver FD (5Y).",
+				name: "Asset Allocation",
+				desc: "Minimum 80% investment in equity and equity-related instruments.",
 			},
 			{
-				name: "Wealth & Tax Combo",
-				desc: "Delivers inflation-beating equity growth while saving up to ₹46,800 in taxes annually.",
+				name: "Lock-in Period",
+				desc: "3 years, the shortest lock-in period among tax-saving investments under Section 80C.",
+			},
+			{
+				name: "Tax Benefits",
+				desc: "Eligible for deduction up to ₹1.5 lakh under Section 80C, subject to eligibility and the old tax regime.",
 			},
 		],
 	},
