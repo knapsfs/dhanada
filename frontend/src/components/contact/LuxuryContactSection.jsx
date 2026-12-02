@@ -250,7 +250,7 @@ export default function LuxuryContactSection() {
                   </div>
                   <h4 className="text-2xl font-bold text-gray-900 mb-2">Thank you!</h4>
                   <p className="text-gray-600 text-sm sm:text-base max-w-md mx-auto mb-6">
-                    We've received your request. One of our senior wealth advisors will connect with you shortly.
+                    We've received your request. One of our team member will connect with you shortly.
                   </p>
                   <button
                     type="button"
@@ -274,7 +274,7 @@ export default function LuxuryContactSection() {
                       Send Us a Message
                     </h3>
                     <p className="text-xs sm:text-sm text-gray-600 font-normal mt-1 leading-relaxed">
-                      Fill out the form below and one of our dedicated wealth advisors will get back to you shortly.
+                      Fill out the form below and one of our team will get back to you shortly.
                     </p>
                   </div>
 
@@ -311,7 +311,7 @@ export default function LuxuryContactSection() {
                             : 'border-gray-200 hover:border-gray-300'
                           }`}
                       >
-                        <span className={selectedProduct ? 'text-gray-900 font-medium text-sm' : 'text-gray-600 font-normal text-sm'}>
+                        <span className={selectedProduct ? 'text-gray-900 font-medium text-sm' : 'text-gray-600 font-medium text-sm'}>
                           {selectedProductObj ? selectedProductObj.label : 'Select your goal'}
                         </span>
                         <FontAwesomeIcon
@@ -376,7 +376,7 @@ export default function LuxuryContactSection() {
                             setFormData({ ...formData, fullName: e.target.value });
                             if (errors.fullName) setErrors((prev) => ({ ...prev, fullName: '' }));
                           }}
-                          className={`w-full bg-gray-50 border rounded-xl px-4 py-3.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#032e92]/20 focus:border-[#032e92] transition-all shadow-xs ${errors.fullName ? 'border-red-400 bg-red-50/20' : 'border-gray-200'
+                          className={`w-full font-medium bg-gray-50 border rounded-xl px-4 py-3.5 text-sm text-gray-900 placeholder:text-gray-600 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#032e92]/20 focus:border-[#032e92] transition-all shadow-xs ${errors.fullName ? 'border-red-400 bg-red-50/20' : 'border-gray-200'
                             }`}
                         />
                         {errors.fullName && <p className="text-red-500 text-xs mt-1 font-medium">{errors.fullName}</p>}
@@ -433,7 +433,7 @@ export default function LuxuryContactSection() {
                               if (errors.phone) setErrors((prev) => ({ ...prev, phone: '' }));
                             }}
                             disabled={status === 'submitting'}
-                            className="w-full bg-transparent px-4 py-3.5 outline-none text-sm text-gray-900 placeholder:text-gray-400 disabled:bg-gray-50 rounded-r-xl"
+                            className="w-full font-medium bg-transparent px-4 py-3.5 outline-none text-sm text-gray-900 placeholder:text-gray-600 disabled:bg-gray-50 rounded-r-xl"
                           />
                         </div>
                         {errors.phone && <p className="text-red-500 text-xs mt-1 font-medium">{errors.phone}</p>}
@@ -455,7 +455,7 @@ export default function LuxuryContactSection() {
                                   placeholder="Search country or code..."
                                   value={countrySearch}
                                   onChange={(e) => setCountrySearch(e.target.value)}
-                                  className="w-full px-3 py-1.5 text-xs bg-white border border-gray-200 rounded-lg outline-none focus:border-[#032e92] focus:ring-1 focus:ring-[#032e92]/20 text-gray-900 placeholder:text-gray-400"
+                                  className="w-full font-medium px-3 py-1.5 text-xs bg-white border border-gray-200 rounded-lg outline-none focus:border-[#032e92] focus:ring-1 focus:ring-[#032e92]/20 text-gray-900 placeholder:text-gray-600"
                                   autoFocus
                                 />
                               </div>
@@ -522,7 +522,7 @@ export default function LuxuryContactSection() {
                           setFormData({ ...formData, email: e.target.value });
                           if (errors.email) setErrors((prev) => ({ ...prev, email: '' }));
                         }}
-                        className={`w-full bg-gray-50 border rounded-xl px-4 py-3.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#032e92]/20 focus:border-[#032e92] transition-all shadow-xs ${errors.email ? 'border-red-400 bg-red-50/20' : 'border-gray-200'
+                        className={`w-full font-medium bg-gray-50 border rounded-xl px-4 py-3.5 text-sm text-gray-900 placeholder:text-gray-600 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#032e92]/20 focus:border-[#032e92] transition-all shadow-xs ${errors.email ? 'border-red-400 bg-red-50/20' : 'border-gray-200'
                           }`}
                       />
                       {errors.email && <p className="text-red-500 text-xs mt-1 font-medium">{errors.email}</p>}
@@ -538,7 +538,7 @@ export default function LuxuryContactSection() {
                         placeholder="Briefly describe your financial objectives..."
                         value={formData.message}
                         onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                        className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-xl px-4 py-3.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#032e92]/20 focus:border-[#032e92] transition-all placeholder:text-gray-400 resize-none shadow-xs"
+                        className="w-full font-medium bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-xl px-4 py-3.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#032e92]/20 focus:border-[#032e92] transition-all placeholder:text-gray-600 resize-none shadow-xs"
                       ></textarea>
                     </div>
 
@@ -553,7 +553,7 @@ export default function LuxuryContactSection() {
                             setFormData({ ...formData, consent: e.target.checked });
                             if (e.target.checked && errors.consent) setErrors((prev) => ({ ...prev, consent: '' }));
                           }}
-                          className="mt-0.5 w-4 h-4 text-[#032e92] rounded border-gray-300 focus:ring-[#032e92] cursor-pointer"
+                          className="mt-0.5  w-4 h-4 text-[#032e92] rounded border-gray-300 focus:ring-[#032e92] cursor-pointer"
                         />
                         <label htmlFor="contact-terms" className="text-sm sm:text-sm text-gray-600 leading-relaxed cursor-pointer select-none">
                           I agree to be contacted by a KNAPS representative and accept the{' '}
