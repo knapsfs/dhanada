@@ -72,15 +72,15 @@ export default function WhyGeneralInsurance() {
                   <FontAwesomeIcon icon={pillar.icon} className="text-xl" />
                 </div>
 
-                {/* <span className="inline-block text-xs font-bold text-gray-400 uppercase mb-2">
+                {/* <span className="inline-block text-xs font-bold text-gray-600 uppercase mb-2">
                   {pillar.highlight}
                 </span> */}
 
-                <h3 className="text-xl font-bold text-[#0a192f] mb-3 group-hover:text-[#032e92] transition-colors leading-snug">
+                <h3 className="text-lg font-bold text-[#0a192f] mb-3 group-hover:text-[#032e92] transition-colors leading-snug">
                   {pillar.title}
                 </h3>
 
-                <p className="text-gray-600 text-xs sm:text-sm leading-relaxed font-medium">
+                <p className="text-gray-600 text-xs sm:text-sm leading-relaxed font-normal">
                   {pillar.desc}
                 </p>
               </div>
@@ -88,7 +88,7 @@ export default function WhyGeneralInsurance() {
               {/* <div className="mt-6 pt-4 border-t border-gray-200/70 flex items-center gap-1.5 text-xs font-bold text-[#032e92]">
                 <span>Pillar 0{idx + 1}</span>
                 <span className="text-gray-300">•</span>
-                <span className="text-gray-500 font-semibold">Asset Security</span>
+                <span className="text-gray-600 font-semibold">Asset Security</span>
               </div> */}
             </motion.div>
           ))}
@@ -111,7 +111,7 @@ export default function WhyGeneralInsurance() {
                 <FontAwesomeIcon icon={faCircleXmark} className="text-xl" />
                 <span>Without General Insurance</span>
               </div>
-              <ul className="space-y-3 text-xs sm:text-sm text-gray-300 font-medium">
+              <ul className="space-y-3 text-xs sm:text-sm text-gray-300 font-normal">
                 <li className="flex items-start gap-2.5">
                   <span className="text-rose-400 font-bold">✕</span>
                   <span>Huge out-of-pocket bills for accidental vehicular damage and third-party claims.</span>
@@ -133,7 +133,7 @@ export default function WhyGeneralInsurance() {
                 <FontAwesomeIcon icon={faCircleCheck} className="text-xl" />
                 <span>With General Cover</span>
               </div>
-              <ul className="space-y-3 text-xs sm:text-sm text-blue-50 font-medium">
+              <ul className="space-y-3 text-xs sm:text-sm text-blue-50 font-normal">
                 <li className="flex items-start gap-2.5">
                   <span className="text-emerald-300 font-bold">✓</span>
                   <span>Seamless cashless repair at 14,000+ certified partner garages across India.</span>

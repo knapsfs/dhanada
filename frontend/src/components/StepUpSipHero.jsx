@@ -33,7 +33,7 @@ export default function StepUpSipHero() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
-                className="text-blue-100 font-medium leading-relaxed max-w-2xl text-sm ">
+                className="text-blue-100 font-normal leading-relaxed max-w-2xl text-md ">
                 Maximize your wealth by increasing your SIP contributions over time. Calculate how stepping up your investments accelerates your journey towards financial goals.
               </motion.p>
             </div>

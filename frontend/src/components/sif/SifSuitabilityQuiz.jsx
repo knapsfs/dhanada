@@ -109,10 +109,7 @@ export default function SifSuitabilityQuiz({ isModal = false, onClose }) {
               transition={{ duration: 0.3 }}
               className={`text-center ${isModal ? 'py-1 sm:py-2' : 'py-4 sm:py-6'}`}
             >
-              <div className={`mx-auto rounded-2xl bg-gradient-to-br from-[#032e92] to-[#0a4fd4] text-white flex items-center justify-center shadow-lg shadow-blue-900/20 ${isModal ? 'w-12 h-12 text-xl mb-3' : 'w-16 h-16 sm:w-20 sm:h-20 text-2xl sm:text-3xl mb-6'
-                }`}>
-                <FontAwesomeIcon icon={faChartLine} />
-              </div>
+
 
               <h3 className={`font-bold text-gray-900 ${isModal ? 'text-xl sm:text-2xl mb-2' : 'text-2xl sm:text-3xl mb-3'}`}>
                 Find Out if SIF Fits Your Portfolio
@@ -123,12 +120,12 @@ export default function SifSuitabilityQuiz({ isModal = false, onClose }) {
               </p>
 
               <div className={`flex items-center justify-center gap-4 ${isModal ? 'mb-4 text-xs' : 'mb-8'}`}>
-                <div className="flex items-center gap-1.5 text-gray-700 font-semibold text-xs">
+                <div className="flex items-center gap-1.5 text-gray-900 font-semibold text-xs">
                   <FontAwesomeIcon icon={faCircleCheck} className="text-[#032e92]" />
                   <span>5 Quick Questions</span>
                 </div>
                 <span className="w-1 h-1 rounded-full bg-gray-300" />
-                <div className="flex items-center gap-1.5 text-gray-700 font-semibold text-xs">
+                <div className="flex items-center gap-1.5 text-gray-900 font-semibold text-xs">
                   <FontAwesomeIcon icon={faClock} className="text-[#c10000]" />
                   <span>1 Minute</span>
                 </div>
@@ -141,7 +138,7 @@ export default function SifSuitabilityQuiz({ isModal = false, onClose }) {
                   }`}
               >
                 <span>Start Assessment</span>
-                <FontAwesomeIcon icon={faArrowRight} className="text-xs" />
+                {/* <FontAwesomeIcon icon={faArrowRight} className="text-xs" /> */}
               </button>
             </motion.div>
           )}
@@ -160,7 +157,7 @@ export default function SifSuitabilityQuiz({ isModal = false, onClose }) {
                 <span className="font-bold text-[#032e92]">
                   Question {currentIdx + 1} of {quizQuestions.length}
                 </span>
-                <span className="text-xs font-semibold text-gray-400">
+                <span className="text-xs font-semibold text-gray-600">
                   {Math.round(progressPct)}% Completed
                 </span>
               </div>
@@ -189,7 +186,7 @@ export default function SifSuitabilityQuiz({ isModal = false, onClose }) {
                       className={`rounded-xl border text-left transition-all duration-200 flex items-center justify-between gap-2.5 group cursor-pointer ${isModal ? 'p-3' : 'p-4 sm:p-5 rounded-2xl'
                         } ${isSelected
                           ? 'bg-[#032e92] border-[#032e92] text-white shadow-md shadow-blue-900/15 ring-2 ring-[#032e92]/30 scale-[1.01]'
-                          : 'bg-white border-gray-200 hover:border-[#032e92]/50 hover:bg-blue-50/40 text-gray-800 shadow-sm'
+                          : 'bg-white border-gray-200 hover:border-[#032e92]/50 hover:bg-blue-50/40 text-gray-900 shadow-sm'
                         }`}
                     >
                       <div className="flex items-center gap-2.5">
@@ -201,7 +198,7 @@ export default function SifSuitabilityQuiz({ isModal = false, onClose }) {
                         >
                           {opt.key}
                         </span>
-                        <span className={`text-xs sm:text-sm font-semibold ${isSelected ? 'text-white' : 'text-gray-800'}`}>
+                        <span className={`text-xs sm:text-sm font-semibold ${isSelected ? 'text-white' : 'text-gray-900'}`}>
                           {opt.text}
                         </span>
                       </div>
@@ -218,7 +215,7 @@ export default function SifSuitabilityQuiz({ isModal = false, onClose }) {
                 <button
                   type="button"
                   onClick={handleBack}
-                  className="px-4 py-1.5 rounded-xl border border-gray-300 text-gray-700 font-semibold text-xs hover:bg-gray-100 flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="px-4 py-1.5 rounded-xl border border-gray-300 text-gray-900 font-semibold text-xs hover:bg-gray-100 flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <FontAwesomeIcon icon={faArrowLeft} />
                   <span>Back</span>
@@ -290,11 +287,7 @@ export default function SifSuitabilityQuiz({ isModal = false, onClose }) {
           )}
         </AnimatePresence>
 
-        <div className={`border-t border-gray-200 text-center ${isModal ? 'mt-3 pt-2' : 'mt-6 pt-4'}`}>
-          <p className="text-[10px] text-gray-500 font-medium leading-relaxed max-w-xl mx-auto">
-            <strong>Disclaimer:</strong> This quiz is for educational purposes only and does not constitute investment advice.
-          </p>
-        </div>
+
       </div>
     </div>
   )

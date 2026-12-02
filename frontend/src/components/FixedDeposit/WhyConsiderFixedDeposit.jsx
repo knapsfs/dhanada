@@ -102,7 +102,7 @@ export default function WhyConsiderFixedDeposit() {
             onClick={() => openLeadModal({ title: "Build a Fixed Income Strategy", defaultService: "Fixed Income Products" })}
             className="btn-ripple inline-flex items-center gap-2 px-8 py-3.5 rounded-xl text-sm font-semibold bg-[#032e92] text-white hover:bg-[#021d63] shadow-md hover:shadow-lg transition-all cursor-pointer"
           >
-            <span>Plan Your Fixed Income Allocation</span>
+            <span>Plan Your Fixed Income Product?</span>
           </button>
         </div>
       </div>

@@ -33,7 +33,7 @@ export default function SipHero() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
-                className="text-blue-100 font-medium leading-relaxed max-w-2xl text-sm ">
+                className="text-blue-100 font-normal leading-relaxed max-w-2xl text-md ">
                 Estimate the future value of your monthly investments. Adjust your investment amount, expected return, and duration to seamlessly map out your wealth creation journey.
               </motion.p>
             </div>

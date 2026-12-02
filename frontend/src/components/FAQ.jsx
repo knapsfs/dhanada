@@ -50,10 +50,10 @@ export default function FAQ() {
               className="w-full text-left px-6 py-5 flex items-center justify-between gap-4 focus:outline-none"
               onClick={() => toggleAccordion(index)}
             >
-              <span className={`text-md font-bold transition-colors duration-300 ${openIndex === index ? 'text-[#032e92]' : 'text-gray-800'}`}>
+              <span className={`text-md font-bold transition-colors duration-300 ${openIndex === index ? 'text-[#032e92]' : 'text-gray-900'}`}>
                 {faq.question}
               </span>
-              <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-colors duration-300 ${openIndex === index ? 'bg-[#032e92] text-white' : 'bg-white text-gray-400 border border-gray-200'}`}>
+              <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-colors duration-300 ${openIndex === index ? 'bg-[#032e92] text-white' : 'bg-white text-gray-600 border border-gray-200'}`}>
                 <FontAwesomeIcon icon={openIndex === index ? faMinus : faPlus} className="text-sm" />
               </div>
             </button>
@@ -84,14 +84,7 @@ export default function FAQ() {
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
 
         <div className="text-center mb-10 sm:mb-12 max-w-3xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="inline-block px-4 py-2 rounded-full bg-[#eef5ff] text-[#032e92] font-semibold text-sm mb-4 uppercase"
-          >
-            FAQ
-          </motion.div>
+
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}

@@ -83,7 +83,7 @@ export default function TermsAndConditions() {
       <Navbar />
 
       {/* Hero Header matching website standard */}
-      <section className="relative pt-[120px] pb-10 sm:pt-[130px] sm:pb-14 bg-gradient-to-b from-[#eef4ff] via-[#f4f7fc] to-[#f8fafd] border-b border-gray-100">
+      <section className="relative pt-[120px] sm:pt-[130px] bg-gradient-to-b from-[#eef4ff] via-[#f4f7fc] to-[#f8fafd] border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -91,14 +91,14 @@ export default function TermsAndConditions() {
             transition={{ duration: 0.6 }}
             className="max-w-3xl"
           >
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#0a192f] tracking-tight leading-tight">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-4xl font-bold text-[#0a192f] tracking-tight leading-tight">
               Terms &amp; <span className="text-[#032e92]">Conditions</span>
             </h1>
 
             {/* Breadcrumb & Metadata */}
-            <div className="flex flex-wrap items-center gap-3 pt-6 text-sm text-gray-500 font-medium">
+            <div className="flex flex-wrap items-center gap-3 pt-6 text-sm text-gray-600 font-medium">
               <Link to="/" className="hover:text-[#032e92] transition-colors">Home</Link>
-              <FontAwesomeIcon icon={faChevronRight} className="text-[10px] text-gray-400" />
+              <FontAwesomeIcon icon={faChevronRight} className="text-[10px] text-gray-600" />
               <span className="text-[#032e92]">Terms and Conditions</span>
               <span className="hidden sm:inline text-gray-300">•</span>
               <span className="text-xs bg-blue-50 text-[#032e92] px-3 py-1 rounded-full font-semibold border border-blue-100">
@@ -116,7 +116,7 @@ export default function TermsAndConditions() {
 
             {/* Sticky Table of Contents Sidebar */}
             <aside className="hidden lg:block lg:col-span-4 sticky top-28 bg-white rounded-3xl p-6 border border-gray-100 shadow-sm">
-              <h3 className="text-xs font-bold uppercase text-gray-400 mb-4 px-3">
+              <h3 className="text-xs font-bold uppercase text-gray-600 mb-4 px-3">
                 Contents
               </h3>
               <nav className="space-y-1">
@@ -127,14 +127,14 @@ export default function TermsAndConditions() {
                       key={sec.id}
                       type="button"
                       onClick={() => scrollToSection(sec.id)}
-                      className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-left transition-all cursor-pointer ${isActive
+                      className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-left transition-all cursor-pointer ${isActive
                         ? 'bg-[#eef5ff] text-[#032e92] font-bold shadow-xs'
                         : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
                         }`}
                     >
                       <FontAwesomeIcon
                         icon={sec.icon}
-                        className={`text-xs ${isActive ? 'text-[#032e92]' : 'text-gray-400'}`}
+                        className={`text-xs ${isActive ? 'text-[#032e92]' : 'text-gray-600'}`}
                       />
                       <span className="truncate">{sec.label}</span>
                     </button>
@@ -168,7 +168,7 @@ export default function TermsAndConditions() {
                   <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#032e92] flex items-center justify-center text-base font-bold">
                     1
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                  <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                     Acceptance of Terms
                   </h2>
                 </div>
@@ -188,7 +188,7 @@ export default function TermsAndConditions() {
                   <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#032e92] flex items-center justify-center text-base font-bold">
                     2
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                  <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                     Regulatory Status &amp; Scope of Services
                   </h2>
                 </div>
@@ -212,7 +212,7 @@ export default function TermsAndConditions() {
                   <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#032e92] flex items-center justify-center text-base font-bold">
                     3
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                  <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                     Market-linked Returns &amp; Disclaimers
                   </h2>
                 </div>
@@ -235,7 +235,7 @@ export default function TermsAndConditions() {
                   <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#032e92] flex items-center justify-center text-base font-bold">
                     4
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                  <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                     Eligibility &amp; Information Accuracy
                   </h2>
                 </div>
@@ -272,7 +272,7 @@ export default function TermsAndConditions() {
                   <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#032e92] flex items-center justify-center text-base font-bold">
                     5
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                  <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                     Calculators &amp; Informational Tools
                   </h2>
                 </div>
@@ -310,7 +310,7 @@ export default function TermsAndConditions() {
                   <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#032e92] flex items-center justify-center text-base font-bold">
                     6
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                  <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                     Transactions, Cut-off Timings &amp; Settlement
                   </h2>
                 </div>
@@ -347,7 +347,7 @@ export default function TermsAndConditions() {
                   <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#032e92] flex items-center justify-center text-base font-bold">
                     7
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                  <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                     Intellectual Property Rights
                   </h2>
                 </div>
@@ -367,7 +367,7 @@ export default function TermsAndConditions() {
                   <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#032e92] flex items-center justify-center text-base font-bold">
                     8
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                  <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                     Prohibited Conduct &amp; Platform Security
                   </h2>
                 </div>
@@ -400,7 +400,7 @@ export default function TermsAndConditions() {
                   <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#032e92] flex items-center justify-center text-base font-bold">
                     9
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                  <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                     Limitation of Liability &amp; Indemnity
                   </h2>
                 </div>
@@ -434,7 +434,7 @@ export default function TermsAndConditions() {
                   <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#032e92] flex items-center justify-center text-base font-bold">
                     10
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                  <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                     Governing Law &amp; Dispute Resolution
                   </h2>
                 </div>

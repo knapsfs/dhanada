@@ -273,9 +273,9 @@ body {
 
 /* Dynamic Blog Content Styling for Frappe Desk Text Editor / Quill */
 .dynamic-blog-html {
-  font-size: 1.0625rem;
-  line-height: 1.85;
-  color: #374151;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: #111827;
 }
 
 .dynamic-blog-html .ql-editor {
@@ -283,26 +283,25 @@ body {
   overflow-y: visible;
 }
 
-.dynamic-blog-html p {
-  margin-bottom: 1.25rem;
-  line-height: 1.85;
-}
-
 .dynamic-blog-html h1,
 .dynamic-blog-html h2,
 .dynamic-blog-html h3,
 .dynamic-blog-html h4 {
   color: #0a192f;
-  font-weight: 800;
-  margin-top: 2rem;
-  margin-bottom: 1rem;
+  font-weight: 700;
+  margin-top: 1.75rem;
+  margin-bottom: 0.75rem;
   line-height: 1.3;
 }
 
-.dynamic-blog-html h1 { font-size: 2rem; }
-.dynamic-blog-html h2 { font-size: 1.625rem; }
-.dynamic-blog-html h3 { font-size: 1.35rem; }
-.dynamic-blog-html h4 { font-size: 1.15rem; }
+.dynamic-blog-html h1 { font-size: 1.875rem; }
+.dynamic-blog-html h2 { font-size: 1.5rem; }
+.dynamic-blog-html h3 { font-size: 1.25rem; }
+.dynamic-blog-html h4 { font-size: 1rem; }
+
+.dynamic-blog-html .ql-size-small { font-size: 0.875rem; }
+.dynamic-blog-html .ql-size-large { font-size: 1.25rem; }
+.dynamic-blog-html .ql-size-huge { font-size: 1.5rem; }
 
 .dynamic-blog-html strong,
 .dynamic-blog-html b {
@@ -324,7 +323,7 @@ body {
 
 .dynamic-blog-html li {
   margin-bottom: 0.5rem;
-  line-height: 1.75;
+  line-height: 1.7;
 }
 
 .dynamic-blog-html a {
@@ -346,6 +345,7 @@ body {
   margin: 1.5rem 0;
   font-style: italic;
   color: #1e293b;
+  font-size: 1rem;
 }
 
 .dynamic-blog-html img {
@@ -363,6 +363,7 @@ body {
   border-radius: 0.75rem;
   overflow: hidden;
   border: 1px solid #e2e8f0;
+  font-size: 0.875rem;
 }
 
 .dynamic-blog-html th,
@@ -376,7 +377,7 @@ body {
   background-color: #f1f5f9;
   color: #0a192f;
   font-weight: 700;
-  font-size: 0.925rem;
+  font-size: 0.875rem;
 }
 
 .dynamic-blog-html tr:nth-child(even) td {

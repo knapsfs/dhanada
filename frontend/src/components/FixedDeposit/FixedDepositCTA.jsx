@@ -35,21 +35,10 @@ export default function FixedDepositCTA() {
                 }
                 className="btn-ripple w-full sm:w-auto px-6 py-3 rounded-xl text-md font-semibold bg-white text-[#032e92] hover:bg-blue-50 shadow-md hover:shadow-lg transition-all duration-300 inline-flex items-center justify-center cursor-pointer"
               >
-                <span>Explore Fixed Income Options</span>
+                <span>Explore Fixed Income Products</span>
               </button>
 
-              <button
-                type="button"
-                onClick={() =>
-                  openLeadModal({
-                    title: "Consult a Fixed Income Specialist",
-                    defaultService: "Fixed Income Products"
-                  })
-                }
-                className="btn-ripple w-full sm:w-auto px-6 py-3 rounded-xl text-md font-semibold text-white/95 hover:text-white bg-white/10 hover:bg-white/15 border border-white/20 hover:border-white/30 transition-all duration-300 inline-flex items-center justify-center gap-2 backdrop-blur-sm cursor-pointer"
-              >
-                <span>Call a Fixed Income Specialist</span>
-              </button>
+
             </div>
           </div>
         </div>

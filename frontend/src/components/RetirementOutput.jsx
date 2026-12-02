@@ -52,7 +52,7 @@ export default function RetirementOutput({ results }) {
                 <div className="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center">
                   <FontAwesomeIcon icon={faUmbrellaBeach} className="text-green-700 text-lg" />
                 </div>
-                <h3 className="text-sm font-bold text-green-800 uppercase tracking-wide">
+                <h3 className="text-sm font-bold text-green-800 uppercase">
                   Retirement Corpus
                 </h3>
               </div>
@@ -76,7 +76,7 @@ export default function RetirementOutput({ results }) {
                 <div className="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center">
                   <FontAwesomeIcon icon={faPiggyBank} className="text-green-700 text-lg" />
                 </div>
-                <h3 className="text-sm font-bold text-green-800 uppercase tracking-wide">
+                <h3 className="text-sm font-bold text-green-800 uppercase">
                   Monthly Investment
                 </h3>
               </div>
