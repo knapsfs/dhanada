@@ -3,6 +3,12 @@ name: Guard
 # GitHub rulesets cannot express "a PR to main must come from develop".
 # This check does. It uses pull_request_target so a PR cannot edit the guard
 # in its own branch to make itself pass.
+#
+# Safe use: the workflow comes from the default branch. Nothing is checked
+# out and no PR code is executed; head.ref and head.repo are read as data
+# from the event. The token is read-only and no secrets are used. Public
+# repos block pull_request_target by default, so this needs an explicit
+# Actions policy allowing the event for this repository.
 
 on:
   pull_request_target:
@@ -17,6 +23,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - name: Reject pull requests from forks
+        env:
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.event.pull_request.base.repo.full_name }}
+        run: |
+          set -euo pipefail
+          if [ "$HEAD_REPO" != "$BASE_REPO" ]; then
+            echo "::error::PRs into main must come from this repository, not a fork. Got '$HEAD_REPO'."
+            exit 1
+          fi
+
       - name: Only develop, release/*, or hotfix/* may target main
         env:
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
