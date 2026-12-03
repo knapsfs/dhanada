@@ -28,7 +28,7 @@ export default function FormErrorState({
           Need Assistance?
         </span>
         <p className="text-gray-600 leading-relaxed text-xs">
-          Please contact your dedicated KNAPS Advisor or customer desk to request a fresh, secure
+          Please contact your dedicated KNAPS Relationship Manager or customer desk to request a fresh, secure
           form link:
         </p>
         <div className="pt-1 flex flex-col gap-1 text-gray-900 font-semibold text-xs">

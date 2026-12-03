@@ -285,7 +285,7 @@ export default function RegulatoryDisclosures() {
                       <div className="flex items-center gap-2.5 text-xs sm:text-sm">
                         <FontAwesomeIcon icon={faEnvelope} className="text-[#032e92]" />
                         <span className="font-semibold text-gray-900">{COMPANY_INFO.email}</span>
-                        <span className="text-[10px] text-blue-700 bg-blue-100/80 px-2 py-0.5 rounded-md font-semibold">General / Advisory</span>
+                        <span className="text-[10px] text-blue-700 bg-blue-100/80 px-2 py-0.5 rounded-md font-semibold">General / Support</span>
                       </div>
                       <button
                         type="button"

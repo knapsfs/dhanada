@@ -10,7 +10,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 
 const reasons = [
-  { icon: faUserTie, title: 'Certified Experts', desc: 'Our team consists of industry-leading certified financial advisors.' },
+  { icon: faUserTie, title: 'Certified Experts', desc: 'Our team consists of experienced, AMFI-registered mutual fund distributors.' },
   { icon: faChartPie, title: 'Personalised Advice', desc: 'Strategies custom-tailored to your unique financial situation.' },
   { icon: faShieldHalved, title: 'Risk Management', desc: 'Advanced protocols to protect your capital against volatility.' },
   { icon: faReceipt, title: 'Transparent Fees', desc: 'Absolutely no hidden charges. What you see is what you pay.' },

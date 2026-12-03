@@ -37,7 +37,7 @@ const achievements = [
   { icon: faBriefcase, value: 15, suffix: '+', label: 'Years Experience' },
   { icon: faHandshakeAngle, value: 98, suffix: '%', label: 'Client Retention' },
   { icon: faBuildingUser, value: 150, suffix: '+', label: 'Corporate Clients' },
-  { icon: faUserTie, value: 25, suffix: '+', label: 'Expert Advisors' },
+  { icon: faUserTie, value: 25, suffix: '+', label: 'Relationship Managers' },
 ];
 
 export default function Achievements() {

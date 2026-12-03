@@ -8,7 +8,7 @@ export default function RiskResult({ result, onRetake, isModal = false }) {
   // Spread position across 3 bands: Conservative (10%), Moderate (50%), Aggressive (90%)
   const positionPercentage = profileIndex === 0 ? 12 : profileIndex === 1 ? 50 : 88;
 
-  const waText = `Hi KNAPS Team, I completed my Investor Risk Profiler assessment. My indicative profile is ${result.profile} (Score: ${result.score}/${result.maxScore}). I would like to consult with an advisor.`;
+  const waText = `Hi KNAPS Team, I completed my Investor Risk Profiler assessment. My indicative profile is ${result.profile} (Score: ${result.score}/${result.maxScore}). I would like to connect with an investment specialist.`;
   const waUrl = `https://wa.me/+919990243143?text=${encodeURIComponent(waText)}`;
 
   return (
@@ -134,7 +134,7 @@ export default function RiskResult({ result, onRetake, isModal = false }) {
       <div className="bg-gray-50 rounded-3xl p-6 sm:p-8 text-center border border-gray-200 mb-8">
         <h3 className="text-xl sm:text-2xl font-black text-[#0a192f] mb-2">Discuss Your Investment Goals with KNAPS</h3>
         <p className="text-gray-600 text-xs sm:text-sm mb-6 max-w-xl mx-auto">
-          Our financial advisors can help you align your indicative risk profile with actionable, goal-driven investment solutions.
+          Our relationship managers can help you align your indicative risk profile with actionable, goal-driven investment solutions.
         </p>
         
         <div className="flex flex-col sm:flex-row justify-center gap-3">

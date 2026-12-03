@@ -17,7 +17,7 @@ const leaders = [
   },
   {
     name: 'Rajiv Mehta',
-    designation: 'Head of Advisory',
+    designation: 'Head of Distribution',
     image: 'https://randomuser.me/api/portraits/men/86.jpg',
     intro: 'Specializes in comprehensive financial planning and generational wealth transfer.',
   },

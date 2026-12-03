@@ -12,11 +12,11 @@ WHATSAPP_TEMPLATES = [
 	{
 		"id": "knaps_welcome",
 		"name": "knaps_welcome",
-		"label": "Welcome & Advisory Introduction",
+		"label": "Welcome & Relationship Introduction",
 		"category": "MARKETING",
 		"language": "en",
-		"body_template": "Hello {0}, welcome to KNAPS Wealth Advisory. Our advisor {1} has been assigned to assist you with your personalized wealth growth and SIF strategy.",
-		"params": ["Customer Name", "Advisor Name"],
+		"body_template": "Hello {0}, welcome to KNAPS. Our relationship manager {1} has been assigned to assist you with your personalized wealth growth and SIF strategy.",
+		"params": ["Customer Name", "Representative Name"],
 	},
 	{
 		"id": "knaps_meeting_reminder",

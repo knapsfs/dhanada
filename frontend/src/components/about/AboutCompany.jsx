@@ -6,7 +6,7 @@ export default function AboutCompany() {
   const highlights = [
     "Personalized Financial Planning",
     "Experienced Investment Experts",
-    "Transparent Advisory",
+    "Transparent Distribution",
     "Goal-Based Wealth Management"
   ];
 
@@ -56,7 +56,7 @@ export default function AboutCompany() {
             className="lg:pl-8 mt-12 lg:mt-0"
           >
             <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-4xl font-bold text-black tracking-tight leading-tight max-w-4xl mx-auto mb-8">
-              Trusted Financial Advisors for Long-Term Wealth Creation
+              Trusted Investment Partners for Long-Term Wealth Creation
             </h2>
             
             <div className="space-y-6 text-gray-600 text-md leading-relaxed mb-10">

@@ -4,7 +4,7 @@ import { faCheckCircle } from '@fortawesome/free-solid-svg-icons';
 
 export default function AboutWhyInvestors() {
   const checklist = [
-    "Experienced Advisors",
+    "Experienced Team",
     "Personalised Strategies",
     "Transparent Process",
     "Long-Term Focus",

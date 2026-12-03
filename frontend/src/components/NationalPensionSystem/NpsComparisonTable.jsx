@@ -137,7 +137,7 @@ export default function NpsComparisonTable() {
             }
             className="btn-ripple px-6 py-2.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-[#032e92] to-[#021d63] text-white hover:shadow-md transition-all shrink-0 cursor-pointer flex items-center gap-2"
           >
-            <span>Consult an Advisor</span>
+            <span>Connect with Us</span>
             <FontAwesomeIcon icon={faArrowRight} className="text-[10px]" />
           </button>
         </div>

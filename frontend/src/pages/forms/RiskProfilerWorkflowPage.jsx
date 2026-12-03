@@ -185,7 +185,7 @@ export default function RiskProfilerWorkflowPage() {
                 </span>
                 This assessment consists of 5 essential questions designed to evaluate your
                 investment risk capacity and allocation profile. All answers are processed securely
-                and scored by our advisory engine.
+                and scored by our risk profiling engine.
               </div>
             </div>
 
