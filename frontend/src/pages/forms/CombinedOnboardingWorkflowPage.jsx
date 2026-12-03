@@ -463,7 +463,7 @@ export default function CombinedOnboardingWorkflowPage() {
                     </span>
                     <p className="text-xs text-gray-600">
                       Based on your date of birth, we have pre-selected your age band for your
-                      advisory risk profile. You can confirm or adjust below.
+                      indicative risk profile. You can confirm or adjust below.
                     </p>
                   </div>
                   <RiskQuestionCard

@@ -228,7 +228,7 @@ export default function CrmLeadDrawer({ leadName, isOpen, onClose, onLeadUpdated
                     {leadData?.lead_name || 'Lead Details'}
                   </h2>
                   <p className="text-xs text-gray-600 mt-0.5 font-medium">
-                    {leadData?.product_interest || 'General Financial Advisory'}
+                    {leadData?.product_interest || 'General Financial Services'}
                   </p>
                 </div>
 
@@ -499,7 +499,7 @@ export default function CrmLeadDrawer({ leadName, isOpen, onClose, onLeadUpdated
                   {/* Lead Notes */}
                   {leadData?.notes && (
                     <div className="bg-amber-50/50 rounded-2xl p-4 border border-amber-200/60">
-                      <h4 className="text-xs font-bold text-amber-900 uppercase mb-1.5">Advisor Notes</h4>
+                      <h4 className="text-xs font-bold text-amber-900 uppercase mb-1.5">Internal Notes</h4>
                       <p className="text-xs text-amber-900 leading-relaxed font-normal whitespace-pre-wrap">
                         {leadData.notes}
                       </p>

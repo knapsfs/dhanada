@@ -88,7 +88,7 @@ export default function RiskProfiler({ isModal = false, onClose }) {
   };
 
   const waText = result?.profile
-    ? `Hi KNAPS Team, I completed my Investor Risk Profiler assessment. My profile is ${result.profile}. I would like to consult with an advisor regarding my investments.`
+    ? `Hi KNAPS Team, I completed my Investor Risk Profiler assessment. My profile is ${result.profile}. I would like to connect with an investment specialist regarding my investments.`
     : `Hi KNAPS Team, I would like to consult regarding my investment portfolio.`;
   const waUrl = `https://wa.me/+919990243143?text=${encodeURIComponent(waText)}`;
 

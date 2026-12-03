@@ -303,7 +303,7 @@ export default function KnapsCrmPortal() {
               {isSidebarOpen && (
                 <div className="truncate">
                   <p className="text-xs font-bold text-white truncate leading-tight">
-                    {bootstrapData?.user?.full_name || 'Advisor'}
+                    {bootstrapData?.user?.full_name || 'Team Member'}
                   </p>
                   <p className="text-[10px] text-blue-300 truncate">
                     {bootstrapData?.user?.email || 'admin@example.com'}

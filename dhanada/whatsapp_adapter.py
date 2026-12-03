@@ -20,17 +20,17 @@ import frappe
 from frappe import _
 from frappe.utils import get_datetime, now_datetime
 
-# Fallback default advisory templates for wealth management in case no templates
+# Fallback default CRM templates for wealth management in case no templates
 # are yet fetched or approved from Meta into the official WA Template DocType.
 DEFAULT_CRM_TEMPLATES = [
 	{
 		"id": "knaps_welcome",
 		"name": "knaps_welcome",
-		"label": "Welcome & Advisory Introduction",
+		"label": "Welcome & Relationship Introduction",
 		"category": "MARKETING",
 		"language": "en",
-		"body_template": "Hello {0}, welcome to KNAPS Wealth Advisory. Our advisor {1} has been assigned to assist you with your personalized wealth growth and SIF strategy.",
-		"params": ["Customer Name", "Advisor Name"],
+		"body_template": "Hello {0}, welcome to KNAPS. Our relationship manager {1} has been assigned to assist you with your personalized wealth growth and SIF strategy.",
+		"params": ["Customer Name", "Representative Name"],
 	},
 	{
 		"id": "knaps_meeting_reminder",
@@ -336,7 +336,7 @@ def get_approved_templates(doctype: str = "Lead") -> list[dict]:
 		except Exception:
 			frappe.logger("dhanada").warning("Failed to fetch official WA Templates", exc_info=True)
 
-	# If no templates exist in WA Template yet, supply the default CRM advisory templates
+	# If no templates exist in WA Template yet, supply the default CRM templates
 	if not template_list:
 		return DEFAULT_CRM_TEMPLATES
 

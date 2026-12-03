@@ -89,7 +89,7 @@ Below is the verified inventory of all **26 public-facing routes**, mapped with 
 | 19 | https://knaps.in/calculators/sip-lumpsum   | SIP lumpsum calculator      | Transactional / Informational      | WebApplication                 |
 | 20 | https://knaps.in/blogs                     | investment articles India   | Informational                      | Blog                           |
 | 21 | https://knaps.in/blog/:category/:slug      | [Dynamic Blog Title]        | Informational                      | BlogPosting                    |
-| 22 | https://knaps.in/author/:slug              | financial advisor profile   | Informational / Authoritative      | Person, ProfilePage            |
+| 22 | https://knaps.in/author/:slug              | financial author profile    | Informational / Authoritative      | Person, ProfilePage            |
 | 23 | https://knaps.in/contact                   | contact KNAPS               | Navigational / Transactional       | ContactPage                    |
 | 24 | https://knaps.in/regulatory-disclosures    | regulatory disclosures AMFI | Informational (E-E-A-T)            | WebPage                        |
 | 25 | https://knaps.in/privacy-policy            | privacy policy KNAPS        | Legal / Compliance                 | WebPage                        |
@@ -107,10 +107,10 @@ Below is the verified inventory of all **26 public-facing routes**, mapped with 
 - **H1**: `Wealth Creation Through Disciplined Financial Planning`
 
 #### 2. About Us (`/about`)
-- **Title**: `About KNAPS | Trusted Financial Advisory & Wealth Management Since 1996`
+- **Title**: `About KNAPS | Trusted Financial Services & Wealth Management Since 1996`
 - **Description**: `Discover KNAPS's three-decade legacy in wealth management. Learn about our leadership, investment philosophy, AMFI registration, and client-first financial planning.`
 - **Primary Keyword**: `about KNAPS`
-- **Secondary Keywords**: `KNAPS financial services`, `wealth advisory team Delhi`, `AMFI registered distributor`
+- **Secondary Keywords**: `KNAPS financial services`, `wealth management team Delhi`, `AMFI registered distributor`
 - **H1**: `Three Decades of Financial Clarity & Trust`
 
 #### 3. Products Hub (`/products`)
@@ -135,7 +135,7 @@ Below is the verified inventory of all **26 public-facing routes**, mapped with 
 
 #### 6. National Pension System (`/products/nps` & `/nps`)
 - **Title**: `National Pension System (NPS) Investment | Retirement Planning & Tax Savings | KNAPS`
-- **Description**: `Secure your post-retirement financial freedom with NPS Tier I & Tier II accounts. Enjoy exclusive Section 80CCD tax benefits up to ₹2 Lakh with KNAPS advisory.`
+- **Description**: `Secure your post-retirement financial freedom with NPS Tier I & Tier II accounts. Enjoy exclusive Section 80CCD tax benefits up to ₹2 Lakh with KNAPS.`
 - **Primary Keyword**: `National Pension System`
 - **Secondary Keywords**: `NPS investment`, `Tier 1 NPS account`, `NPS tax benefit 80CCD`, `pension scheme India`
 - **H1**: `National Pension System (NPS): Build a Secure, Tax-Advantaged Retirement`
@@ -200,18 +200,18 @@ Below is the verified inventory of all **26 public-facing routes**, mapped with 
 
 #### 19. Knowledge Center / Blogs (`/blogs`)
 - **Title**: `Financial Insights & Investment Articles | Market Analysis & Guides | KNAPS`
-- **Description**: `Read expert financial articles, market analysis, mutual fund guides, SIF investment strategies, and personal finance tips written by certified KNAPS advisors.`
+- **Description**: `Read expert financial articles, market analysis, mutual fund guides, SIF investment strategies, and personal finance tips written by the KNAPS research team.`
 - **Primary Keyword**: `investment articles India`
 - **H1*: `Knowledge Center: Actionable Financial Insights & Analysis`
 
 #### 20. Author Profile (`/author` & `/author/:slug`)
-- **Title**: `[Author Name] - Financial Author & Advisor | KNAPS` (or `Author Profile & Editorial Team | Financial Experts & Researchers | KNAPS`)
+- **Title**: `[Author Name] - Financial Author | KNAPS` (or `Author Profile & Editorial Team | Financial Experts & Researchers | KNAPS`)
 - **Primary Keyword**: `KNAPS authors and experts`
 - **Schema**: `Person` (Job title, worksFor, image, sameAs LinkedIn)
 
 #### 21. Contact Page (`/contact`)
-- **Title**: `Contact KNAPS | Wealth Advisory & Office Location Mayur Vihar Delhi`
-- **Description**: `Get in touch with KNAPS financial advisors. Visit our New Delhi headquarters at DLF Galleria Mayur Vihar, call +91-9990243143, or schedule a 1-on-1 portfolio consultation.`
+- **Title**: `Contact KNAPS | Financial Distribution & Office Location Mayur Vihar Delhi`
+- **Description**: `Get in touch with KNAPS relationship managers. Visit our New Delhi headquarters at DLF Galleria Mayur Vihar, call +91-9990243143, or schedule a 1-on-1 discussion.`
 - **Primary Keyword**: `contact KNAPS`
 - **H1*: `Talk To Our Financial Experts`
 
@@ -313,7 +313,7 @@ Injected on Mutual Funds, SIF, NPS, Fixed Income, and Insurance pages:
 {
   "@context": "https://schema.org",
   "@type": "FinancialProduct",
-  "name": "Mutual Funds Investment Advisory",
+  "name": "Mutual Funds Investment Distribution",
   "description": "AMFI-registered mutual fund portfolio curation...",
   "provider": { "@id": "https://knaps.in/#organization" }
 }

@@ -181,7 +181,7 @@ export default function PrivacyPolicy() {
                     <strong>KNAPS Private Limited</strong> (&ldquo;KNAPS&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;, or &ldquo;our&rdquo;) is an AMFI-registered financial services distributor dedicated to providing transparent, disciplined, and client-centric wealth creation solutions across India.
                   </p>
                   <p>
-                    This Privacy Policy sets forth our policies and practices regarding the collection, handling, storage, processing, and disclosure of personal, financial, and technical information collected when you access our website (<a href="https://knaps.in" className="text-[#032e92] font-semibold underline">knaps.in</a>), use our mobile applications, consult with our advisors, or utilize our financial distribution services.
+                    This Privacy Policy sets forth our policies and practices regarding the collection, handling, storage, processing, and disclosure of personal, financial, and technical information collected when you access our website (<a href="https://knaps.in" className="text-[#032e92] font-semibold underline">knaps.in</a>), use our mobile applications, connect with our relationship managers, or utilize our financial distribution services.
                   </p>
                   <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-100 text-[#032e92] text-xs sm:text-sm font-medium">
                     We comply strictly with the Information Technology Act, 2000, the Digital Personal Data Protection Act, 2023, and guidelines issued by the Securities and Exchange Board of India (SEBI) and Association of Mutual Funds in India (AMFI).

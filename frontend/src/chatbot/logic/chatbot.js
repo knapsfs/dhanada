@@ -454,7 +454,7 @@ function chooseOffer(state) {
 
 function getQuickReplies(state) {
 	if (state.leadStep === LEAD_STEPS.PENDING_OFFER) {
-		return ["Connect with an advisor", "Continue chatting"];
+		return ["Connect with a specialist", "Continue chatting"];
 	}
 
 	if (state.leadStep === LEAD_STEPS.CHOOSE_SHARE) {
@@ -1016,11 +1016,11 @@ export class Chatbot {
 			state.advisorOffered = true;
 			if (!state.collected.name) {
 				state.leadStep = LEAD_STEPS.NAME;
-				reply = "Great! To start, what name should I tell our advisor?";
+				reply = "Great! To start, what name should I share with our team?";
 			} else {
 				state.leadStep = LEAD_STEPS.CHOOSE_SHARE;
 				if (!state.collected.phone && !state.collected.email) {
-					reply = `Nice to meet you, ${state.collected.name}! To help our advisor connect with you, what would you like to share?`;
+					reply = `Nice to meet you, ${state.collected.name}! To help our relationship manager connect with you, what would you like to share?`;
 				} else if (state.collected.phone && !state.collected.email) {
 					state.leadStep = LEAD_STEPS.ASK_OPTIONAL_EMAIL;
 					reply = "Thank you. Would you also like to share your email address?";
@@ -1042,10 +1042,10 @@ export class Chatbot {
 				} else if (intent === "affirmative") {
 					if (!state.collected.name) {
 						state.leadStep = LEAD_STEPS.NAME;
-						reply = "Great! To start, what name should I tell our advisor?";
+						reply = "Great! To start, what name should I share with our team?";
 					} else {
 						state.leadStep = LEAD_STEPS.CHOOSE_SHARE;
-						reply = `Nice to meet you, ${state.collected.name}! To help our advisor connect with you, what would you like to share?`;
+						reply = `Nice to meet you, ${state.collected.name}! To help our relationship manager connect with you, what would you like to share?`;
 					}
 				} else {
 					state.leadStep = LEAD_STEPS.NONE;
@@ -1056,7 +1056,7 @@ export class Chatbot {
 				if (lower === "cancel" || lower === "stop" || lower === "exit") {
 					state.leadStep = LEAD_STEPS.NONE;
 					reply =
-						"Alright, I have cancelled the advisor request. What else would you like to know?";
+						"Alright, I have cancelled the callback request. What else would you like to know?";
 				} else {
 					reply = await this.continueLeadFlow(state, cleanMessage, intent);
 				}
@@ -1285,17 +1285,17 @@ export class Chatbot {
 
 	getLeadReminder(state) {
 		if (state.leadStep === LEAD_STEPS.NAME) {
-			return "Whenever you’re ready, I just need your name to continue your advisor request 😊";
+			return "Whenever you’re ready, I just need your name to continue your callback request 😊";
 		} else if (state.leadStep === LEAD_STEPS.CONTACT_PREF) {
-			return "We can continue with your advisor request whenever you’re ready. Just let me know if you prefer a phone call or email.";
+			return "We can continue with your callback request whenever you’re ready. Just let me know if you prefer a phone call or email.";
 		} else if (state.leadStep === LEAD_STEPS.PHONE) {
 			return "You had requested a callback earlier. Just share your phone number whenever convenient.";
 		} else if (state.leadStep === LEAD_STEPS.EMAIL) {
-			return "Just share your email address whenever you’re ready to continue your advisor request.";
+			return "Just share your email address whenever you’re ready to continue your callback request.";
 		} else if (state.leadStep === LEAD_STEPS.PHONE_THEN_EMAIL) {
-			return "You had requested an advisor earlier. Just share your phone number whenever convenient.";
+			return "You had requested a callback earlier. Just share your phone number whenever convenient.";
 		}
-		return "We can continue with your advisor request whenever you’re ready.";
+		return "We can continue with your callback request whenever you’re ready.";
 	}
 
 	async handleIntent(state, message) {
@@ -1406,10 +1406,10 @@ export class Chatbot {
 				state.currentTopic = "dhanadaServices";
 				if (!state.collected.name) {
 					state.leadStep = LEAD_STEPS.NAME;
-					return "Great! To start, what name should I tell our advisor?";
+					return "Great! To start, what name should I share with our team?";
 				} else if (!state.collected.phone && !state.collected.email) {
 					state.leadStep = LEAD_STEPS.CHOOSE_SHARE;
-					return `Nice to meet you, ${state.collected.name}! To help our advisor connect with you, what would you like to share?`;
+					return `Nice to meet you, ${state.collected.name}! To help our relationship manager connect with you, what would you like to share?`;
 				} else if (!state.collected.phone) {
 					state.leadStep = LEAD_STEPS.ASK_OPTIONAL_PHONE;
 					return "Thank you. Would you also like to share your mobile number?";
@@ -1417,7 +1417,7 @@ export class Chatbot {
 					state.leadStep = LEAD_STEPS.ASK_OPTIONAL_EMAIL;
 					return "Thank you. Would you also like to share your email address?";
 				} else {
-					return "Thank you! Our advisor will connect with you shortly.";
+					return "Thank you! Our relationship manager will connect with you shortly.";
 				}
 
 			default:
@@ -1522,7 +1522,7 @@ export class Chatbot {
 
 	handleDistributors(message) {
 		const result = knowledgeService.getDistributor(message);
-		return `Here are sample advisor options for ${result.city}:\n${result.options
+		return `Here are sample distributor options for ${result.city}:\n${result.options
 			.map((item) => `• ${item}`)
 			.join("\n")}`;
 	}
@@ -1562,7 +1562,7 @@ export class Chatbot {
 			return "Please share your risk level and horizon so I can make a good suggestion 😊";
 		}
 
-		const localFallback = "Till then you can contact to our advisor at +91 9990243143 ";
+		const localFallback = "Till then you can contact our team at +91 9990243143 ";
 
 		try {
 			const systemInstruction = `You are Riddhi, a friendly, professional investment assistant.
@@ -1676,7 +1676,7 @@ Rules for leadOpportunity:
 			}
 			state.collected.name = nameCheck.value;
 			state.leadStep = LEAD_STEPS.CHOOSE_SHARE;
-			return `Nice to meet you, ${state.collected.name}! To help our advisor connect with you, what would you like to share?`;
+			return `Nice to meet you, ${state.collected.name}! To help our relationship manager connect with you, what would you like to share?`;
 		}
 
 		if (state.leadStep === LEAD_STEPS.ASK_OPTIONAL_PHONE) {
@@ -1782,7 +1782,7 @@ Rules for leadOpportunity:
 		if (!state.collected.phone && !state.collected.email) {
 			state.leadStep = LEAD_STEPS.NONE;
 			state.advisorOffered = false;
-			return "I need either a phone number or an email to connect you with an advisor. Let me know if you change your mind.";
+			return "I need either a phone number or an email to connect you with our team. Let me know if you change your mind.";
 		}
 
 		const productVal =
@@ -1815,7 +1815,7 @@ Rules for leadOpportunity:
 			state.crmLeadName = result.lead_name;
 			return `Thank you, ${
 				state.collected.name || ""
-			}! I have passed your details to our team. An advisor will reach out to you shortly.`;
+			}! I have passed your details to our team. A relationship manager will reach out to you shortly.`;
 		} else {
 			console.error("[CRM ERROR]", result.message);
 			state.leadStep = LEAD_STEPS.NONE;

@@ -9,8 +9,8 @@ const faqs = [
     answer: 'We offer a premium, highly personalized approach to wealth management. With over 27 years of experience, we prioritize your specific financial goals while ensuring utmost transparency, security, and consistent long-term growth.'
   },
   {
-    question: 'How experienced are your advisors?',
-    answer: 'Our core advisory team consists of certified financial planners and industry veterans, each possessing decades of experience in navigating global markets, taxation, and advanced investment strategies.'
+    question: 'How experienced is your team?',
+    answer: 'Our core team consists of AMFI-registered distributors and industry veterans, each possessing decades of experience in navigating markets, financial products, and long-term investment strategies.'
   },
   {
     question: 'What financial products do you offer?',

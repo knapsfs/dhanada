@@ -60,7 +60,7 @@ export default function AuthorPage() {
     "@context": "https://schema.org",
     "@type": "Person",
     "name": author.author_name,
-    "jobTitle": author.designation || "Financial Advisor & Researcher",
+    "jobTitle": author.designation || "Financial Researcher & Author",
     "worksFor": {
       "@type": "FinancialService",
       "name": "KNAPS",
@@ -74,7 +74,7 @@ export default function AuthorPage() {
   return (
     <div className="font-sans text-gray-900 bg-gray-50 min-h-screen flex flex-col justify-between">
       <SEO
-        title={author?.author_name ? `${author.author_name} - Financial Author & Advisor | KNAPS` : PAGE_SEO.author.title}
+        title={author?.author_name ? `${author.author_name} - Financial Author | KNAPS` : PAGE_SEO.author.title}
         description={author?.author_name ? `Read market insights, mutual fund research, and financial planning articles published by ${author.author_name} at KNAPS.` : PAGE_SEO.author.description}
         canonicalPath={slug ? `/author/${slug}` : "/author"}
         ogType="profile"

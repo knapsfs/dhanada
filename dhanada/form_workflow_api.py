@@ -575,7 +575,9 @@ def get_public_form_context(token: str):
 		frappe.db.set_value("CRM Form Token", t_rec.name, "status", "Expired")
 		frappe.db.commit()  # nosemgrep: frappe-manual-commit, whitelisted-side-effect-on-get - track token expiry on read
 		frappe.throw(
-			_("This form link has expired. Please contact your KNAPS advisor to request a new link."),
+			_(
+				"This form link has expired. Please contact your KNAPS relationship manager to request a new link."
+			),
 			frappe.ValidationError,
 		)
 

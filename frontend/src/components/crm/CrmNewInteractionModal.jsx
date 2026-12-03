@@ -121,7 +121,7 @@ export default function CrmNewInteractionModal({ isOpen, onClose, onLogged, rela
                   value={formData.direction}
                   onChange={(val) => setFormData({ ...formData, direction: val })}
                   options={[
-                    { value: "Outbound", label: "Outbound (Advisor reached out)" },
+                    { value: "Outbound", label: "Outbound (Team reached out)" },
                     { value: "Inbound", label: "Inbound (Client reached out)" },
                   ]}
                 />

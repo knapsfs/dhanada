@@ -25,7 +25,7 @@ export default function AboutCallToAction() {
             </h2>
             
             <p className="text-blue-100 text-lg mb-10 leading-relaxed max-w-2xl mx-auto">
-              Whether you're planning for retirement, investing for your family, or growing your business, our experienced advisors are ready to help.
+              Whether you're planning for retirement, investing for your family, or growing your business, our experienced relationship managers are ready to help.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">

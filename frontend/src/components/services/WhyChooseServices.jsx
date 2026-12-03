@@ -9,7 +9,7 @@ export default function WhyChooseServices() {
   const features = [
     {
       icon: faUserCheck,
-      title: "Personalized Advisory",
+      title: "Personalized Support",
       desc: "Tailored asset allocation and goal strategies built around your risk tolerance and life milestones."
     },
     {

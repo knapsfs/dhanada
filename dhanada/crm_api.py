@@ -65,7 +65,7 @@ def get_crm_bootstrap():
 			"Mutual Funds (Lumpsum / SIP)",
 			"Specialized Investment Fund (SIF)",
 			"NPS (National Pension System)",
-			"General Financial Advisory",
+			"General Financial Services",
 		],
 	}
 
@@ -263,7 +263,7 @@ def create_crm_lead(
 			"email": str(email).strip() if email else "",
 			"product_interest": str(product_interest).strip()
 			if product_interest
-			else "General Financial Advisory",
+			else "General Financial Services",
 			"source": str(source).strip() if source else "Manual",
 			"notes": str(notes).strip() if notes else "",
 			"status": "New",
@@ -641,7 +641,7 @@ def map_lead_to_client(lead_id: str, client_id: str):
 			"logged_by": frappe.session.user,
 			"summary": f"Mapped to Client: {client.client_name} ({client_id})",
 			"details": (
-				f"Lead {lead_id} (Product Interest: {lead.product_interest or 'General Advisory'}, "
+				f"Lead {lead_id} (Product Interest: {lead.product_interest or 'General Inquiry'}, "
 				f"Status: {lead.status}) was explicitly mapped to Client {client_id} "
 				f"by {frappe.session.user}."
 			),

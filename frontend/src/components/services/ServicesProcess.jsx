@@ -40,7 +40,7 @@ export default function ServicesProcess() {
             How It Works
           </div>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0a192f] tracking-tight leading-tight mb-4">
-            Our 4-Step Advisory Framework
+            Our 4-Step Investment Framework
           </h2>
           <p className="text-gray-600 text-sm sm:text-base font-normal">
             A disciplined, goal-oriented process designed to turn your financial dreams into predictable reality.
@@ -80,7 +80,7 @@ export default function ServicesProcess() {
               <div className="mt-6 pt-4 border-t border-gray-200/60 flex items-center gap-1.5 text-xs font-bold text-[#032e92]">
                 <span>Stage {idx + 1}</span>
                 <span className="text-gray-300">•</span>
-                <span className="text-gray-600 font-semibold">Structured Advisory</span>
+                <span className="text-gray-600 font-semibold">Structured Process</span>
               </div>
             </motion.div>
           ))}

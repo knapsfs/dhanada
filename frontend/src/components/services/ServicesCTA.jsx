@@ -20,7 +20,7 @@ export default function ServicesCTA() {
 
             {/* Subtitle */}
             <p className="text-sm sm:text-base text-blue-100/90 leading-relaxed font-normal max-w-2xl sm:max-w-3xl mx-auto mt-3.5">
-              Speak with our experienced advisors and receive personalized financial guidance tailored specifically to your life goals.
+              Speak with our experienced relationship managers and receive personalized investment support tailored specifically to your life goals.
             </p>
 
             {/* Action Buttons */}

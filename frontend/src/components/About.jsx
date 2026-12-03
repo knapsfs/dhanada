@@ -5,7 +5,7 @@ import { faChartLine, faShieldAlt, faUserTie, faCoins, faArrowRight } from '@for
 const features = [
   { icon: faChartLine, title: 'Data-Driven Insights', description: 'Advanced analytics for better portfolio performance.' },
   { icon: faShieldAlt, title: 'Secure Investments', description: 'Your wealth is protected with bank-level security.' },
-  { icon: faUserTie, title: 'Expert Advisors', description: 'Dedicated relationship managers for your financial goals.' },
+  { icon: faUserTie, title: 'Relationship Managers', description: 'Dedicated relationship managers for your financial goals.' },
   { icon: faCoins, title: 'Wealth Maximization', description: 'Strategies focused on long-term compound growth.' },
 ];
 
@@ -26,7 +26,7 @@ export default function About() {
             <div className="relative rounded-3xl overflow-hidden shadow-2xl aspect-[4/5] max-h-[600px] bg-gray-100">
               <img
                 src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
-                alt="Professional Financial Advisor"
+                alt="KNAPS Investment Specialist"
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#032e92]/80 via-transparent to-transparent"></div>

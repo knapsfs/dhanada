@@ -1565,7 +1565,7 @@ export default function CrmClientDetailView({
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-gray-900">Contact Health & Latest Remark</h3>
-                  <p className="text-xs text-gray-600">Track client touchpoints and maintain advisor compliance</p>
+                  <p className="text-xs text-gray-600">Track client touchpoints and maintain team compliance</p>
                 </div>
               </div>
 
@@ -1686,7 +1686,7 @@ export default function CrmClientDetailView({
                         <p className="text-gray-600 leading-relaxed whitespace-pre-wrap">{int.details}</p>
                       )}
                       <div className="text-[10px] text-gray-600 pt-1 border-t border-gray-100 flex items-center justify-between">
-                        <span>Logged by: {int.logged_by || "Advisor"}</span>
+                        <span>Logged by: {int.logged_by || "Team Member"}</span>
                         {int.outcome && <span>Outcome: <strong className="text-gray-600">{int.outcome}</strong></span>}
                       </div>
                     </div>
