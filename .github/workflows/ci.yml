@@ -51,7 +51,7 @@ jobs:
 
     steps:
       - name: Clone
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Find tests
         # Informational only. An app with no tests yet must not fail CI before
@@ -164,7 +164,7 @@ jobs:
       tag: ${{ steps.pin.outputs.tag }}
     steps:
       - name: Checkout tested commit
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
@@ -203,13 +203,13 @@ jobs:
       sha: ${{ github.sha }}
     steps:
       - name: Checkout tested commit
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
 
       - name: Checkout frappe_docker
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           repository: frappe/frappe_docker
           ref: 305872d1881663307f6e811fad3377ea49214e19 # main
@@ -311,7 +311,7 @@ jobs:
       contents: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           fetch-depth: 1
 
@@ -350,7 +350,7 @@ jobs:
       contents: read
     steps:
       - name: Checkout develop
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           ref: develop
           fetch-depth: 1
