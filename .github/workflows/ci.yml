@@ -1,20 +1,28 @@
 name: CI
 
+# One pipeline: lint, tests, build, development deploy, production deploy,
+# record. On a pull request only `tests` runs. On a push to develop the tested
+# commit (github.sha) is also the commit that is built and deployed. All deploy
+# jobs receive the digest emitted by the build job; none resolves a tag or
+# rebuilds.
+#
+# Third-party actions use version tags. Dependabot updates them.
+# The reusable deployment workflow is read from the deployment default branch.
+
 on:
   push:
     branches:
       - develop
   pull_request:
-  # merge_group: {}   # uncomment only if you enable a GitHub merge queue
 
 permissions:
   contents: read
 
-# One run per ref. The old group used github.event.number, which is empty on a
-# push, so every develop run cancelled the previous one.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Do not cancel a run that is waiting for approval or deploying. Pull
+  # request runs stay disposable.
+  group: pipeline-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   tests:
@@ -95,7 +103,8 @@ jobs:
         id: yarn-cache-dir-path
         run: 'echo "dir=$(yarn cache dir)" >> $GITHUB_OUTPUT'
 
-      - uses: actions/cache@v4
+      - name: Cache yarn
+        uses: actions/cache@v4
         id: yarn-cache
         with:
           path: ${{ steps.yarn-cache-dir-path.outputs.dir }}
@@ -132,3 +141,280 @@ jobs:
         env:
           TYPE: server
           WHATSAPP_ACCESS_TOKEN: ${{ secrets.WHATSAPP_ACCESS_TOKEN || '' }}
+
+  lint:
+    name: lint
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    # Re-run the PR checks on the exact commit that is built. A merge can
+    # change the tree after the PR checks ran.
+    uses: ./.github/workflows/linter.yml
+    permissions:
+      contents: read
+
+  pin-commit:
+    name: Pin commit
+    needs: tests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # This job is the only job with write access to Git refs.
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.pin.outputs.tag }}
+    steps:
+      - name: Checkout tested commit
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Tag the tested commit for apps.json
+        id: pin
+        env:
+          SHA: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          # bench clones apps with `git clone --branch`, which accepts a tag
+          # but not a raw commit SHA. This tag points at the exact commit that
+          # passed tests, so the image cannot pick up a later develop commit.
+          # The run id keeps concurrent builds of one SHA from sharing a tag.
+          TAG="ci-build-${SHA}-${RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag "$TAG" "$SHA"
+          git push origin "refs/tags/$TAG"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: build
+    needs: [tests, lint, pin-commit]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+      previous_digest: ${{ steps.previous.outputs.digest }}
+      sha: ${{ github.sha }}
+    steps:
+      - name: Checkout tested commit
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Checkout frappe_docker
+        uses: actions/checkout@v6
+        with:
+          repository: frappe/frappe_docker
+          ref: 305872d1881663307f6e811fad3377ea49214e19 # main
+          path: builds
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Capture previous digest for rollback
+        id: previous
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          PREV="$(docker buildx imagetools inspect knapsdocker/dhanada:develop \
+            --format '{{json .Manifest}}' 2>/dev/null | jq -r .digest || true)"
+          if [[ "$PREV" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "digest=$PREV" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Write apps.json
+        env:
+          PIN_TAG: ${{ needs.pin-commit.outputs.tag }}
+        run: |
+          cat <<EOF > "$RUNNER_TEMP/apps.json"
+          [
+            {"url": "https://github.com/frappe/blog", "branch": "version-16"},
+            {"url": "https://github.com/knapsfs/dhanada", "branch": "$PIN_TAG"}
+          ]
+          EOF
+          python3 -m json.tool "$RUNNER_TEMP/apps.json" >/dev/null
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push
+        id: push
+        uses: docker/build-push-action@v6
+        with:
+          context: builds
+          file: builds/images/layered/Containerfile
+          platforms: linux/amd64
+          push: true
+          build-args: |
+            FRAPPE_BRANCH=version-16
+            CACHE_BUST=${{ github.sha }}
+          secret-files: |
+            apps_json=${{ runner.temp }}/apps.json
+          tags: |
+            knapsdocker/dhanada:sha-${{ github.sha }}
+            knapsdocker/dhanada:develop
+            knapsdocker/dhanada:run-${{ github.run_id }}
+
+      - name: Verify pushed digest
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::Build did not return an immutable sha256 digest (got '$DIGEST')."
+            exit 1
+          fi
+          docker buildx imagetools inspect "knapsdocker/dhanada@$DIGEST" >/dev/null
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-name: index.docker.io/knapsdocker/dhanada
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: false
+
+      - name: Summary
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+          PREVIOUS: ${{ steps.previous.outputs.digest }}
+        run: |
+          {
+            echo "### Image built"
+            echo ""
+            echo "| Field | Value |"
+            echo "|---|---|"
+            echo "| Commit | \`${{ github.sha }}\` |"
+            echo "| Digest | \`$DIGEST\` |"
+            echo "| Rollback digest | \`${PREVIOUS:-none}\` |"
+            echo "| Base image | frappe/build:version-16 + frappe/base:version-16 |"
+            echo ""
+            echo "Deploy the digest, not \`develop\` or a version tag."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  cleanup-tag:
+    name: Clean up tag
+    needs: [pin-commit, build]
+    if: ${{ always() && needs.pin-commit.outputs.tag != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - name: Delete temporary commit tag
+        env:
+          PIN_TAG: ${{ needs.pin-commit.outputs.tag }}
+        run: |
+          set -euo pipefail
+          git push origin --delete "refs/tags/$PIN_TAG"
+
+  deploy-dev:
+    name: Deploy development
+    needs: build
+    # knapsfs/deployment/.github/workflows/deploy-app.yml@main.
+    # The environment approval lives in the deployment repository.
+    # Only the two declared secrets are passed. Their values come from the
+    # development environment of the deployment repository.
+    uses: knapsfs/deployment/.github/workflows/deploy-app.yml@main
+    with:
+      digest: ${{ needs.build.outputs.digest }}
+      environment: development
+    secrets:
+      CI_DEPLOY_SSH_KEY: ${{ secrets.CI_DEPLOY_SSH_KEY }}
+      TAILSCALE_AUTH_KEY: ${{ secrets.TAILSCALE_AUTH_KEY }}
+    permissions:
+      actions: read
+      contents: read
+
+  check-latest:
+    name: Check latest commit
+    needs: [build, deploy-dev]
+    if: ${{ success() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout develop
+        uses: actions/checkout@v6
+        with:
+          ref: develop
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Compare the run commit with the develop head
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          HEAD_SHA="$(git rev-parse origin/develop)"
+          if [[ "$SHA" != "$HEAD_SHA" ]]; then
+            echo "::error::This run uses $SHA. develop now points at $HEAD_SHA."
+            echo "::error::Cancel this run and approve only the latest one."
+            exit 1
+          fi
+          echo "Commit $SHA is the develop head."
+
+  deploy-prod:
+    name: Deploy production
+    needs: [build, deploy-dev, check-latest]
+    if: ${{ success() }}
+    uses: knapsfs/deployment/.github/workflows/deploy-app.yml@main
+    with:
+      digest: ${{ needs.build.outputs.digest }}
+      environment: production
+    secrets:
+      CI_DEPLOY_SSH_KEY: ${{ secrets.CI_DEPLOY_SSH_KEY }}
+      TAILSCALE_AUTH_KEY: ${{ secrets.TAILSCALE_AUTH_KEY }}
+    permissions:
+      actions: read
+      contents: read
+
+  record:
+    name: Record release
+    needs: [build, deploy-dev, check-latest, deploy-prod]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish summary
+        env:
+          SHA: ${{ github.sha }}
+          DIGEST: ${{ needs.build.outputs.digest }}
+          PREVIOUS: ${{ needs.build.outputs.previous_digest }}
+          BUILD_RESULT: ${{ needs.build.result }}
+          DEV_RESULT: ${{ needs.deploy-dev.result }}
+          CHECK_RESULT: ${{ needs.check-latest.result }}
+          PROD_RESULT: ${{ needs.deploy-prod.result }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          {
+            echo "### Release record"
+            echo ""
+            echo "| Field | Value |"
+            echo "|---|---|"
+            echo "| Commit | \`$SHA\` |"
+            echo "| Digest | \`$DIGEST\` |"
+            echo "| Build | \`$BUILD_RESULT\` |"
+            echo "| Development | \`$DEV_RESULT\` |"
+            echo "| Latest commit check | \`$CHECK_RESULT\` |"
+            echo "| Production | \`$PROD_RESULT\` |"
+            echo "| Requested by | \`$ACTOR\` |"
+            echo "| Run | ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} |"
+            echo "| Rollback digest | \`${PREVIOUS:-none}\` |"
+            echo ""
+            echo "The approving actor is recorded by the production environment in knapsfs/deployment."
+          } >> "$GITHUB_STEP_SUMMARY"
