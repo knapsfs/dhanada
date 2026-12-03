@@ -136,7 +136,7 @@ jobs:
             echo ""
             echo "Next:"
             echo ""
-            echo "1. Run **Promote to production** with the digest above."
+            echo "1. The delivery run deploys this digest to production after approval."
             echo "2. After production succeeds, open the \`develop → main\` PR."
             echo ""
             echo "The PR is opened by a person on purpose: a pull request created by"
