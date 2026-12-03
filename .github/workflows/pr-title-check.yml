@@ -1,5 +1,11 @@
 name: PR Title Check
 
+# The PR must not rewrite its own title rule, so this runs from the default
+# branch via pull_request_target. The title is read as data from the event;
+# no checkout, no code execution, no secrets, read-only token. Public repos
+# block pull_request_target by default, so this needs an explicit Actions
+# policy allowing the event for this repository.
+
 on:
   pull_request_target:
     types: [opened, edited, synchronize, reopened]

@@ -3,6 +3,11 @@ name: Guard .github
 # GitHub rulesets cannot express "a change under .github/ needs the pipeline
 # owner's review". This check does. It uses pull_request_target so a PR cannot
 # edit the guard in its own branch to make itself pass.
+#
+# Safe use: no checkout, no PR code execution, no secrets. Only the GitHub
+# REST API is read, and the approval must be on the current head SHA. The
+# token is read-only. Public repos block pull_request_target by default, so
+# this needs an explicit Actions policy allowing the event for this repository.
 
 on:
   pull_request_target:
