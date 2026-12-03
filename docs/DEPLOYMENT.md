@@ -1,31 +1,30 @@
 # Deployment pipeline
 
-One GitHub Actions run carries a commit from a pull request to production. The
-run checks the code, tests the commit, builds one image, deploys that image to
-development, then deploys the same image to production after a reviewer
-approves.
+A push to `develop` tests the commit and builds one image. It does not touch a
+server. A person then presses a button to deploy that image. The button has no
+inputs. It reads the image digest from the last successful build.
 
-This document explains the pipeline in order. It starts with the parts and
-their owners. It then follows one commit through every job. It ends with the
-operating procedures and the open issues.
+The guide explains the parts first. It then follows one commit through both
+runs. It ends with the operating procedures and the open issues.
 
 ## 1. Rules of the pipeline
 
-1. Build one image per commit.
+1. Build one image per commit on `develop`.
 2. Use the digest as the image identity. A tag is a name and can move.
 3. Pass the digest to the deploy jobs. Do not pass a tag or a commit SHA.
-4. Deploy development before production.
-5. Check that the run uses the current `develop` head before it deploys to
-   production.
-6. Run all technical checks before the production approval request appears.
-7. Keep the servers, the SSH key and the approval gate in the deployment
+4. Start deployment with a person pressing the `Deploy development` button.
+5. Deploy development before production.
+6. Check that the built commit is still the `develop` head before production.
+7. Run all technical checks before the production approval request appears.
+8. Keep the servers, the SSH key and the approval gate in the deployment
    repository.
 
 ## 2. Parts and owners
 
 | Part | Repository | File |
 |---|---|---|
-| Tests, build and orchestration | `knapsfs/dhanada` | `.github/workflows/ci.yml` |
+| Checks and image build | `knapsfs/dhanada` | `.github/workflows/ci.yml` |
+| Manual deployment | `knapsfs/dhanada` | `.github/workflows/deploy-dev.yml` |
 | Lint on the merged commit | `knapsfs/dhanada` | `.github/workflows/linter.yml` |
 | Deployment and smoke checks | `knapsfs/deployment` | `.github/workflows/deploy-app.yml` |
 | Environment approval | `knapsfs/deployment` | `development` and `production` environments |
@@ -33,25 +32,30 @@ operating procedures and the open issues.
 | PR checks | `knapsfs/dhanada` | `guard.yml`, `guard-github.yml`, `linter.yml`, `pr-title-check.yml` |
 | Release tag | `knapsfs/dhanada` | `.github/workflows/release.yml` |
 | Rollback | `knapsfs/dhanada` | `.github/workflows/rollback.yml` |
-| Action updates | both repositories | `.github/dependabot.yml` |
 
-The caller builds the image. The callee deploys it. The digest is the only
-value that crosses the boundary between the two repositories.
+The app repo builds the image. The deployment repo deploys it. The digest is
+the only value that crosses the boundary. GitHub stores the digest in an
+artifact between the two runs.
 
 ## 3. Triggers
 
 | Event | Workflow | Jobs that run |
 |---|---|---|
 | `pull_request` | `ci.yml` | `tests` |
-| `push` to `develop` | `ci.yml` | `tests`, `lint`, `pin-commit`, `build`, `cleanup-tag`, `deploy-dev`, `check-latest`, `deploy-prod`, `record` |
+| `push` to `develop` | `ci.yml` | `tests`, `lint`, `pin-commit`, `build`, `cleanup-tag`, `record` |
+| `workflow_dispatch` | `deploy-dev.yml` | `resolve`, `deploy-dev`, `check-latest`, `deploy-prod`, `record` |
 | `workflow_dispatch` | `rollback.yml` | `validate`, `deploy` |
 | `workflow_dispatch` | `release.yml` | `release` |
 | `pull_request_target` | `guard.yml`, `guard-github.yml`, `pr-title-check.yml` | one check each |
 | `pull_request` | `linter.yml` | `linter`, `deps-vulnerable-check` |
 
+The `Deploy development` button has no inputs. Run it from `develop`, the
+default branch.
+
 `ci.yml` uses one concurrency group per event and ref. A pull request run
-cancels an older run of the same pull request. A push run does not cancel.
-A queued push run waits for the current run, including its approval step.
+cancels an older run of the same pull request. A queued push waits for the
+current build. `deploy-dev.yml` uses one group for the whole delivery, so two
+button runs cannot deploy at the same time.
 
 The called workflow uses one concurrency group per environment. Two runs cannot
 deploy to the same environment at the same time.
@@ -62,56 +66,56 @@ deploy to the same environment at the same time.
 flowchart TD
     pr["PR into develop"] --> checks["tests, lint, title, guard-github"]
     checks --> merge["Merge into develop"]
-    merge --> t["tests on the merged commit"]
-    t --> l["lint on the merged commit"]
+    merge --> t["ci.yml: tests"]
+    t --> l["lint"]
     l --> pin["pin-commit: temporary tag"]
     pin --> b["build: one image, one digest"]
-    b --> d["deploy-dev: erp-deploy then erp-smoke"]
-    d --> fresh{"develop head equals run commit?"}
+    b --> art["upload build-digest artifact"]
+    art --> rec["record build"]
+    rec --> btn{"Person presses Deploy development"}
+    btn --> res["resolve: read digest from artifact"]
+    res --> d["deploy-dev: erp-deploy then erp-smoke"]
+    d --> fresh{"develop head equals build commit?"}
     fresh -->|no| stop["Production skipped"]
     fresh -->|yes| a{"Production reviewer"}
     a -->|approved| p["deploy-prod: same digest"]
     p --> s["erp-smoke on production"]
-    s --> r["record: run summary"]
+    s --> r["record deployment"]
 ```
-
-`cleanup-tag` deletes the temporary tag after `build`. It runs in parallel with
-the deploy jobs.
 
 One commit moves through these steps.
 
 1. Merge a pull request into `develop`. The pull request must pass its checks.
-2. `tests` starts on the merged commit. The job builds the React frontend and
+2. `tests` runs on the merged commit. The job builds the React frontend and
    installs the app in a bench with MariaDB and Redis. It then runs
    `bench --site test_site run-tests --app dhanada`.
 3. `lint` calls `linter.yml`. This re-runs pre-commit, Semgrep and `pip-audit`
-   on the exact commit that the build uses. A merge can change the tree after
-   the pull request checks run.
+   on the exact commit that the build uses.
 4. `pin-commit` creates tag `ci-build-<sha>-<run_id>` on the tested commit.
-   `bench` clones apps by branch or tag, not by commit SHA. The tag pins
-   `apps.json` to the tested commit. The run id stops two runs of one SHA from
-   sharing a tag. This is the only job that can write Git refs.
+   `bench` clones apps by branch or tag, not by commit SHA. This is the only
+   job that can write Git refs.
 5. `build` checks out the tested commit and a pinned commit of
-   `frappe/frappe_docker`. It reads the current `:develop` digest for the
-   rollback record. It writes `apps.json` with the Frappe blog app and the
-   pinned dhanada tag. It then builds with the layered Frappe Containerfile.
-6. The build pushes `sha-<sha>`, `develop` and `run-<run_id>` tags. It checks
-   the digest from the build result and attests provenance. It has no write
-   access to Git refs.
-7. `cleanup-tag` deletes the temporary tag. It has the write access that the
-   build job no longer needs.
-8. `deploy-dev` calls `deploy-app.yml` with `environment: development` and the
-   digest. The called job validates the input, reads the environment, checks
-   the host script markers, then runs `erp-deploy <digest>` and
-   `erp-smoke <digest>` on the development host.
-9. `check-latest` compares `github.sha` with the current head of `develop`.
-   The run stops before production when a newer commit has landed. You must
-   approve the newest run.
-10. `deploy-prod` starts only after development passes and the commit is
+   `frappe/frappe_docker`. It writes `apps.json` and builds with the layered
+   Frappe Containerfile. It pushes `sha-<sha>`, `develop` and `run-<run_id>`
+   tags, then checks the digest and attests provenance.
+6. The build writes the digest and the commit to `digest.txt` and `commit.txt`.
+   It uploads both files as the `build-digest` artifact. `cleanup-tag` deletes
+   the temporary tag. `record` prints the digest and the commit.
+7. A person opens **Deploy development** and presses **Run workflow**. There
+   are no inputs to fill in.
+8. `resolve` asks the GitHub API for the latest successful `ci.yml` run on
+   `develop`. It downloads the `build-digest` artifact from that run and
+   validates the digest and the commit. The summary names the source run.
+9. `deploy-dev` calls `deploy-app.yml` with `environment: development` and
+   that digest. The called job runs `erp-deploy` and `erp-smoke` on the
+   development host.
+10. `check-latest` compares the build commit with the current `develop` head.
+    The run stops before production when a newer commit has landed. Press the
+    button again after the newest build.
+11. `deploy-prod` starts only after development passes and the commit is
     current. The `production` environment requires review. After approval the
     called job deploys the same digest and runs the same smoke checks.
-11. `record` prints the digest, the result of each job, the actor and the run
-    URL. It runs even when an earlier job fails.
+12. `record` prints the digest, the job results and the actor.
 
 ## 5. Job reference
 
@@ -124,15 +128,20 @@ One commit moves through these steps.
 | `pin-commit` | Push to `develop` only | `tests` | `contents: write` | `tag` |
 | `build` | Push to `develop` only | `tests`, `lint`, `pin-commit` | `contents: read`, `id-token: write`, `attestations: write` | `digest`, `previous_digest`, `sha` |
 | `cleanup-tag` | Push to `develop`, always | `pin-commit`, `build` | `contents: write` | none |
-| `deploy-dev` | Push to `develop` only | `build` | `actions: read`, `contents: read` | called workflow outputs |
-| `check-latest` | Push to `develop`, after development passes | `build`, `deploy-dev` | `contents: read` | none |
-| `deploy-prod` | Push to `develop`, after the checks pass | `build`, `deploy-dev`, `check-latest` | `actions: read`, `contents: read` | called workflow outputs |
-| `record` | Always after the jobs above | `build`, `deploy-dev`, `check-latest`, `deploy-prod` | `contents: read` | none |
+| `record` | Always after `build` | `build` | `contents: read` | none |
 
-The ruleset requires the check named `tests`. Do not rename that job without
-updating the ruleset. The build outputs are the only inputs to the deploy jobs.
-`lint` calls `linter.yml` at the same commit. It adds both lint jobs to the run
-graph.
+The build uploads the `build-digest` artifact. The ruleset requires the check
+named `tests`. Do not rename that job without updating the ruleset.
+
+### `deploy-dev.yml` jobs
+
+| Job | Runs when | Needs | Token scope | Outputs |
+|---|---|---|---|---|
+| `resolve` | Button press | none | `actions: read`, `contents: read` | `digest`, `sha`, `run_id` |
+| `deploy-dev` | Button press | `resolve` | `actions: read`, `contents: read` | called workflow outputs |
+| `check-latest` | After development passes | `resolve`, `deploy-dev` | `contents: read` | none |
+| `deploy-prod` | After the checks pass | `resolve`, `deploy-dev`, `check-latest` | `actions: read`, `contents: read` | called workflow outputs |
+| `record` | Always | `resolve`, `deploy-dev`, `check-latest`, `deploy-prod` | `contents: read` | none |
 
 ### `deploy-app.yml` jobs
 
@@ -142,8 +151,8 @@ graph.
 | `Deploy <environment>` | `knapsfs/deployment` | Checks the Tailscale key when enabled, connects to the tailnet, installs the SSH key, reads host variables, checks script markers, then runs `erp-deploy` and `erp-smoke` |
 
 The approval attaches to `Deploy production`. It does not attach to a job in
-`ci.yml`. GitHub does not allow `environment:` on a job that calls a reusable
-workflow.
+the app repository. GitHub does not allow `environment:` on a job that calls a
+reusable workflow.
 
 ### `rollback.yml` jobs
 
@@ -154,8 +163,9 @@ workflow.
 
 ## 6. Data and trust flow
 
-The build emits `steps.push.outputs.digest`. Both deploy jobs read
-`needs.build.outputs.digest`. Neither job resolves a tag and neither job
+`build` writes the digest to an artifact. `resolve` downloads that artifact
+from the latest successful build. The deploy jobs read
+`needs.resolve.outputs.digest`. Neither job resolves a tag and neither job
 rebuilds the image.
 
 The callers pass only `CI_DEPLOY_SSH_KEY` and `TAILSCALE_AUTH_KEY` by name.
@@ -166,12 +176,13 @@ same name takes precedence over the value passed by the caller.
 The SSH key exists only in those environments. The pipeline holds no vault
 password and no sudo password.
 
-The called workflow uses the caller's Git ref. The deployment branch policy
-must allow `develop`. Otherwise GitHub blocks both deploy jobs.
+The called workflow uses the caller's Git ref. Both environments must allow
+deployments from `develop`. A branch policy that excludes `develop` blocks the
+deploy jobs.
 
-Third-party actions use version tags. Dependabot proposes updates. The
-`frappe_docker` checkout is pinned to commit
-`305872d1881663307f6e811fad3377ea49214e19`.
+The `frappe_docker` checkout is pinned to commit
+`305872d1881663307f6e811fad3377ea49214e19`. Third-party actions use version
+tags. Dependabot was removed by choice, so update those tags by hand.
 
 The host scripts record the deployed digest and the migration time in
 `/var/lib/erp/deployed-state`. `erp-smoke` reads that file and compares it with
@@ -179,6 +190,13 @@ the digest it receives. It also checks the running containers, restart counts,
 Dhanada endpoints and static assets.
 
 ## 7. One-time setup
+
+### Repository visibility
+
+`knapsfs/deployment` must be public while `dhanada` is public. GitHub does not
+let a public repository call a reusable workflow in a private repository. If
+the deployment repository is private, GitHub reports "workflow was not found"
+and no jobs run.
 
 ### This repository
 
@@ -200,21 +218,19 @@ reusable workflows from `knapsfs/deployment`.
 | `production` | The same variables and SSH key. One required reviewer. Deployment branches allow `develop`. |
 
 For now the repository owner is the only production approver. Turn prevent
-self-review off, because the owner pushes to `develop` and starts the run. With
-self-review on, GitHub would block the owner from approving that run. When a
-second maintainer joins, add that person as a reviewer and turn prevent
-self-review back on.
+self-review off, because the owner starts the deployments. When a second
+maintainer joins, add that person as a reviewer and turn prevent self-review
+back on.
 
 Both callers use `deploy-app.yml@main`. The deployment default branch must
-contain the reusable workflow before this pipeline is merged. Changes to the
-reusable workflow take effect on the next run.
+contain the reusable workflow. Changes to that workflow take effect on the
+next run.
 
 ### Host scripts
 
-1. Merge the reusable workflow to the deployment default branch.
-2. Run `playbooks/site.yml --tags deploy_scripts` against both hosts.
-3. Check that `/usr/local/bin/erp-smoke` has `# erp-smoke-schema: digest-v2`.
-4. Check that `erp-deploy` writes `/var/lib/erp/deployed-state`.
+1. Run `playbooks/site.yml --tags deploy_scripts` against both hosts.
+2. Check that `/usr/local/bin/erp-smoke` has `# erp-smoke-schema: digest-v2`.
+3. Check that `erp-deploy` writes `/var/lib/erp/deployed-state`.
 
 The called workflow checks the script markers before it deploys. A host with
 old scripts fails the run.
@@ -243,27 +259,46 @@ pull request code, use secrets or request write access. `guard-github.yml`
 requires the owner's approval on the current head SHA when a pull request
 changes `.github/`.
 
-These checks stay outside `ci.yml` on purpose. They protect the pipeline
-definition. `lint` in `ci.yml` re-runs the lint workflow on the merged commit.
-It does not replace the pull request checks.
+The `lint` job in `ci.yml` re-runs the lint workflow on the merged commit. It
+does not replace the pull request checks.
 
 ## 9. Failure and recovery
 
 | Failure | Result | Action |
 |---|---|---|
 | A PR check fails | The pull request cannot merge | Fix the pull request |
-| `tests` fails on a push | The build and deploys do not start | Read the test log and fix `develop` |
-| `lint` fails on a push | The build and deploys do not start | Read the lint job log and fix `develop` |
+| `tests` or `lint` fails on a push | No image is built | Read the job log and fix `develop` |
 | `build` fails | No image exists for the commit | Read the build log |
-| `cleanup-tag` fails | The run continues, but a tag remains | Delete the tag by hand |
-| `deploy-dev` fails | The production job never starts | Read the job log and the host `erp-deploy` output |
-| Development `erp-smoke` fails | The production job never starts | Fix the host or the image, then re-run the failed job |
-| `check-latest` fails | The production job is skipped | Cancel the stale run and use the newest run |
-| The reviewer rejects approval | Production keeps the old digest | Cancel the stale run or approve the intended run |
+| `cleanup-tag` fails | A tag remains | Delete the tag by hand |
+| `resolve` finds no successful build | The button run stops | Run CI on `develop` first |
+| The digest artifact is missing | The button run stops | The build did not upload it. Re-run CI |
+| `deploy-dev` fails | Production never starts | Read the job log and the host `erp-deploy` output |
+| Development `erp-smoke` fails | Production never starts | Fix the host or the image, then press the button again |
+| `check-latest` fails | Production is skipped | Wait for the newest build, then press the button again |
+| The reviewer rejects approval | Production keeps the old digest | Cancel the stale run |
 | Production `erp-smoke` fails | The host rolls back the image | Check the database state and restore the backup if a migration failed |
 | An older digest is needed | Use the rollback workflow | Follow section 10 |
 
 ## 10. Operating procedures
+
+### Build
+
+1. Merge a pull request into `develop`.
+2. Wait for the `ci.yml` run to finish.
+3. Open the run and read the build summary. It shows the commit and the digest.
+
+### Deploy
+
+1. Open **Actions → Deploy development**.
+2. Press **Run workflow** on `develop`. There are no inputs.
+3. Read the deployment source in the run summary. It names the build run, the
+   commit and the digest.
+4. Wait for the development deploy and smoke checks.
+5. Open the run in `knapsfs/deployment` and approve production.
+6. Confirm that production deploys the same digest.
+
+The button always uses the latest successful build. To deploy an older digest,
+use **Rollback production** for production. Development has no digest input.
 
 ### Release
 
@@ -284,22 +319,13 @@ It does not replace the pull request checks.
 4. Approve the run in the `production` environment of `knapsfs/deployment`.
 5. Read the smoke output on the production host.
 
-### Redeploy a digest to development
-
-1. Use the rollback workflow for production. It has no development option.
-2. To put an old digest on development, add a manual dispatch workflow that
-   calls `deploy-app.yml` with `environment: development`.
-3. Do not re-run the whole CI run for this purpose. That rebuilds the image
-   and creates a new digest.
-
 ### Verify a run
 
-1. Open the run in the `dhanada` Actions tab.
-2. Check that the run graph shows `tests`, `lint`, `Pin commit`, `build`,
-   `Clean up tag`, `Deploy development`, `Check latest commit`,
-   `Deploy production` and `Record release`.
-3. Open the build summary and copy the digest.
-4. Open the linked deployment run and check the environment and the digest.
+1. Open the `ci.yml` run and note the digest in the build summary.
+2. Open the `deploy-dev.yml` run and check the deployment source summary.
+3. Check the run graph shows `Resolve build digest`, `Deploy development`,
+   `Check latest commit`, `Deploy production` and `Record deployment`.
+4. Check that the digest matches the one from the build run.
 5. Check who approved the production environment.
 
 ## 11. Open issues
@@ -307,17 +333,20 @@ It does not replace the pull request checks.
 These items are not done. They are the next improvements.
 
 1. **Medium. A waiting approval holds the environment concurrency group.**
-   Later production deploys queue behind it. Set a job timeout on the
-   production deploy and cancel stale runs by hand.
-2. **Low. Base images still use tags.** The `frappe_docker` recipe is pinned,
+   Later deploys queue behind it. Cancel stale runs by hand.
+2. **Medium. The button has no digest input.** It always uses the latest
+   successful build. Add an optional digest input if you need to put an older
+   build on development.
+3. **Low. Base images still use tags.** The `frappe_docker` recipe is pinned,
    but `frappe/build:version-16` and `frappe/base:version-16` can change.
    Full digest pinning needs a local copy of the Containerfile.
+4. **Low. Third-party actions use tags that can move.** Dependabot was removed
+   by choice. Update the tags by hand.
 
 ## 12. Named secret map
 
-Both `deploy-dev` and `deploy-prod` in `ci.yml` use this map. The `deploy` job
-in `rollback.yml` uses it too. The values come from the deployment
-environments.
+Both deploy jobs in `deploy-dev.yml` use this map. The `deploy` job in
+`rollback.yml` uses it too. The values come from the deployment environments.
 
 ```yaml
     secrets:
@@ -329,7 +358,8 @@ environments.
 
 | Topic | Source |
 |---|---|
-| Job definitions | `.github/workflows/ci.yml` and `.github/workflows/rollback.yml` in `knapsfs/dhanada` |
+| Build jobs | `.github/workflows/ci.yml` in `knapsfs/dhanada` |
+| Manual gate | `.github/workflows/deploy-dev.yml` in `knapsfs/dhanada` |
 | Deployment lane | `.github/workflows/deploy-app.yml` in `knapsfs/deployment` |
 | Two-lane security model | `docs/ARCHITECTURE.md` in `knapsfs/deployment` |
 | Server setup and environments | `docs/RUNBOOK.md` section 13 in `knapsfs/deployment` |
