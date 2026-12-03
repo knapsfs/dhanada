@@ -1,13 +1,9 @@
 name: CI
 
-# One pipeline: lint, tests, build, development deploy, production deploy,
-# record. On a pull request only `tests` runs. On a push to develop the tested
-# commit (github.sha) is also the commit that is built and deployed. All deploy
-# jobs receive the digest emitted by the build job; none resolves a tag or
-# rebuilds.
-#
-# Third-party actions use version tags. Dependabot updates them.
-# The reusable deployment workflow is read from the deployment default branch.
+# A push to develop tests and lints the commit, then builds one image and
+# uploads its digest as an artifact. On a pull request only `tests` runs.
+# Deployment starts from the Deploy development workflow. That workflow reads
+# the digest from the latest successful build and needs no user input.
 
 on:
   push:
@@ -19,8 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  # Do not cancel a run that is waiting for approval or deploying. Pull
-  # request runs stay disposable.
+  # Queued pushes wait for the current build. Pull request runs stay disposable.
   group: pipeline-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
@@ -276,6 +271,25 @@ jobs:
           fi
           docker buildx imagetools inspect "knapsdocker/dhanada@$DIGEST" >/dev/null
 
+      - name: Save the digest for the deploy workflow
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          printf '%s\n' "$DIGEST" > digest.txt
+          printf '%s\n' "$SHA" > commit.txt
+
+      - name: Upload the digest artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: build-digest
+          path: |
+            digest.txt
+            commit.txt
+          retention-days: 30
+          if-no-files-found: error
+
       - name: Attest build provenance
         uses: actions/attest-build-provenance@v3
         with:
@@ -322,71 +336,9 @@ jobs:
           set -euo pipefail
           git push origin --delete "refs/tags/$PIN_TAG"
 
-  deploy-dev:
-    name: Deploy development
-    needs: build
-    # knapsfs/deployment/.github/workflows/deploy-app.yml@main.
-    # The environment approval lives in the deployment repository.
-    # Only the two declared secrets are passed. Their values come from the
-    # development environment of the deployment repository.
-    uses: knapsfs/deployment/.github/workflows/deploy-app.yml@main
-    with:
-      digest: ${{ needs.build.outputs.digest }}
-      environment: development
-    secrets:
-      CI_DEPLOY_SSH_KEY: ${{ secrets.CI_DEPLOY_SSH_KEY }}
-      TAILSCALE_AUTH_KEY: ${{ secrets.TAILSCALE_AUTH_KEY }}
-    permissions:
-      actions: read
-      contents: read
-
-  check-latest:
-    name: Check latest commit
-    needs: [build, deploy-dev]
-    if: ${{ success() }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout develop
-        uses: actions/checkout@v7
-        with:
-          ref: develop
-          fetch-depth: 1
-          persist-credentials: false
-
-      - name: Compare the run commit with the develop head
-        env:
-          SHA: ${{ github.sha }}
-        run: |
-          set -euo pipefail
-          HEAD_SHA="$(git rev-parse origin/develop)"
-          if [[ "$SHA" != "$HEAD_SHA" ]]; then
-            echo "::error::This run uses $SHA. develop now points at $HEAD_SHA."
-            echo "::error::Cancel this run and approve only the latest one."
-            exit 1
-          fi
-          echo "Commit $SHA is the develop head."
-
-  deploy-prod:
-    name: Deploy production
-    needs: [build, deploy-dev, check-latest]
-    if: ${{ success() }}
-    uses: knapsfs/deployment/.github/workflows/deploy-app.yml@main
-    with:
-      digest: ${{ needs.build.outputs.digest }}
-      environment: production
-    secrets:
-      CI_DEPLOY_SSH_KEY: ${{ secrets.CI_DEPLOY_SSH_KEY }}
-      TAILSCALE_AUTH_KEY: ${{ secrets.TAILSCALE_AUTH_KEY }}
-    permissions:
-      actions: read
-      contents: read
-
   record:
-    name: Record release
-    needs: [build, deploy-dev, check-latest, deploy-prod]
+    name: Record build
+    needs: build
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -396,25 +348,19 @@ jobs:
           DIGEST: ${{ needs.build.outputs.digest }}
           PREVIOUS: ${{ needs.build.outputs.previous_digest }}
           BUILD_RESULT: ${{ needs.build.result }}
-          DEV_RESULT: ${{ needs.deploy-dev.result }}
-          CHECK_RESULT: ${{ needs.check-latest.result }}
-          PROD_RESULT: ${{ needs.deploy-prod.result }}
           ACTOR: ${{ github.actor }}
         run: |
           {
-            echo "### Release record"
+            echo "### Build record"
             echo ""
             echo "| Field | Value |"
             echo "|---|---|"
             echo "| Commit | \`$SHA\` |"
             echo "| Digest | \`$DIGEST\` |"
             echo "| Build | \`$BUILD_RESULT\` |"
-            echo "| Development | \`$DEV_RESULT\` |"
-            echo "| Latest commit check | \`$CHECK_RESULT\` |"
-            echo "| Production | \`$PROD_RESULT\` |"
             echo "| Requested by | \`$ACTOR\` |"
             echo "| Run | ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} |"
             echo "| Rollback digest | \`${PREVIOUS:-none}\` |"
             echo ""
-            echo "The approving actor is recorded by the production environment in knapsfs/deployment."
+            echo "Run **Deploy development** to deploy this digest. The workflow reads it from this build automatically."
           } >> "$GITHUB_STEP_SUMMARY"
