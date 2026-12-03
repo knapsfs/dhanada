@@ -1,11 +1,23 @@
 import frappe
 
 
+def _clear_assets_json_cache():
+	frappe.cache.delete_value("assets_json", shared=True)
+	frappe.db.commit()  # nosemgrep: frappe-manual-commit - persist migration cache invalidation
+
+
 def after_install():
 	ensure_master_data()
 
 
+@frappe.whitelist()
+def before_migrate():
+	_clear_assets_json_cache()
+
+
+@frappe.whitelist()
 def after_migrate():
+	_clear_assets_json_cache()
 	ensure_master_data()
 
 

@@ -163,7 +163,7 @@ export default function CrmPipelineView({
                           {/* Product of Interest Pill */}
                           <div className="mb-2">
                             <span className="inline-block px-2.5 py-0.5 rounded-md text-xs font-semibold bg-blue-50 text-[#032e92] border border-blue-100/80 truncate max-w-full">
-                              {lead.product_interest || 'General Advisory'}
+                              {lead.product_interest || 'General Inquiry'}
                             </span>
                           </div>
 

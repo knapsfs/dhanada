@@ -91,12 +91,12 @@ const TOPIC_GUIDES = {
 	services: {
 		title: "Services",
 		summary:
-			"We help with fund research, goal planning, SIP setup, lump sum planning, KYC support, fund comparison, and advisor connection.",
+			"We help with fund research, goal planning, SIP setup, lump sum planning, KYC support, fund comparison, and relationship manager connection.",
 	},
 	dhanadaServices: {
 		title: "Services",
 		summary:
-			"We help with fund research, goal planning, SIP setup, lump sum planning, KYC support, fund comparison, and advisor connection.",
+			"We help with fund research, goal planning, SIP setup, lump sum planning, KYC support, fund comparison, and relationship manager connection.",
 	},
 };
 
@@ -231,11 +231,11 @@ const MARKET_NEWS = [
 ];
 
 const DISTRIBUTORS = {
-	delhi: ["Advisor Desk - Connaught Place", "Partner Advisor - South Delhi"],
-	mumbai: ["Advisor Desk - Lower Parel", "Partner Advisor - Andheri East"],
-	bengaluru: ["Advisor Desk - Indiranagar", "Partner Advisor - Whitefield"],
-	hyderabad: ["Advisor Desk - Banjara Hills", "Partner Advisor - Gachibowli"],
-	default: ["Digital Advisor Desk", "Phone Support Advisor"],
+	delhi: ["Relationship Desk - Connaught Place", "Partner Desk - South Delhi"],
+	mumbai: ["Relationship Desk - Lower Parel", "Partner Desk - Andheri East"],
+	bengaluru: ["Relationship Desk - Indiranagar", "Partner Desk - Whitefield"],
+	hyderabad: ["Relationship Desk - Banjara Hills", "Partner Desk - Gachibowli"],
+	default: ["Digital Relationship Desk", "Phone Support Desk"],
 };
 
 function normalizeText(value) {
@@ -503,7 +503,7 @@ export function getPlatformOverview() {
 			"SIP and lumpsum planning",
 			"Goal-based recommendations",
 			"KYC support",
-			"Advisor connection",
+			"Relationship manager connection",
 			"Portfolio review support",
 		],
 	};

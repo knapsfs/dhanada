@@ -11,7 +11,7 @@ import {
 const awards = [
   { icon: faBuildingColumns, title: 'SEBI Registered', desc: 'Officially recognized by the Securities and Exchange Board of India.' },
   { icon: faAward, title: 'ISO Certified', desc: 'ISO 9001:2015 certified for quality wealth management processes.' },
-  { icon: faCertificate, title: 'Certified Financial Advisors', desc: 'Our core team holds prestigious global financial certifications.' },
+  { icon: faCertificate, title: 'Certified Financial Distributors', desc: 'Our core team holds recognized financial distribution certifications.' },
   { icon: faTrophy, title: 'Industry Recognition', desc: 'Awarded "Best Wealth Manager" by leading financial publications.' },
   { icon: faMedal, title: 'Professional Memberships', desc: 'Active members of elite global financial planning associations.' }
 ];

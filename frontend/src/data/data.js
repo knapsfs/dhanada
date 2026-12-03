@@ -116,7 +116,7 @@ export const testimonials = [
 		profession: "Doctor, Mumbai",
 		avatar: "PS",
 		rating: 5,
-		review: "As a busy professional, I needed a platform that managed my investments smartly. SIF's expert advisors helped me build a diversified portfolio that beats inflation consistently.",
+		review: "As a busy professional, I needed a platform that managed my investments smartly. KNAPS's relationship managers helped me build a diversified portfolio that beats inflation consistently.",
 		invested: "₹25 Lakhs",
 		returns: "28%",
 	},
@@ -191,7 +191,7 @@ export const stats = [
 	{ value: 100, suffix: " Cr+", label: "Assets Managed", prefix: "₹" },
 	{ value: 5000, suffix: "+", label: "Happy Investors", prefix: "" },
 	{ value: 150, suffix: "+", label: "Investment Products", prefix: "" },
-	{ value: 25, suffix: "+", label: "Expert Advisors", prefix: "" },
+	{ value: 25, suffix: "+", label: "Relationship Managers", prefix: "" },
 ];
 
 // Comparison Data

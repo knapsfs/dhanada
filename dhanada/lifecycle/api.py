@@ -16,7 +16,7 @@ PAN_REGEX = re.compile(r"^[A-Z]{5}[0-9]{4}[A-Z]{1}$")
 DEFAULT_WELCOME_TEMPLATE = (
 	"Hello {lead_name}, thank you for your interest in KNAPS Dhanada! "
 	"Our investment team has received your inquiry regarding {product}. "
-	"An advisor will connect with you shortly to assist with your portfolio goals."
+	"An investment specialist will connect with you shortly to assist with your portfolio goals."
 )
 
 
@@ -249,7 +249,7 @@ def send_welcome_message(lead_id: str):
 			{
 				"first_name": lead.first_name or lead.lead_name or "Valued Investor",
 				"lead_name": lead.lead_name or lead.first_name or "Valued Investor",
-				"assigned_to": lead.assigned_to or "KNAPS Advisory Team",
+				"assigned_to": lead.assigned_to or "KNAPS Investment Team",
 			}
 		)
 		formatted = email_template.get_formatted_email(context)
@@ -259,7 +259,7 @@ def send_welcome_message(lead_id: str):
 		subject = _("Welcome to KNAPS — Exclusive Investment Opportunities")
 		content = f"""<p>Dear {lead.first_name or lead.lead_name or "Valued Investor"},</p>
 		<p>Thank you for connecting with <strong>KNAPS</strong>. We specialize in bespoke investment solutions designed to help you preserve and grow your wealth.</p>
-		<p>Your dedicated investment representative (<strong>{lead.assigned_to or "KNAPS Advisory Team"}</strong>) will follow up with you shortly to understand your investment goals.</p>
+		<p>Your dedicated investment representative (<strong>{lead.assigned_to or "KNAPS Investment Team"}</strong>) will follow up with you shortly to understand your investment goals.</p>
 		<p><em>Note: This is an introductory email. No investment has been made or committed at this stage.</em></p>"""
 
 	# Reuse existing failed or pending Email Queue record if retrying (avoids duplicate Email Queue rows)

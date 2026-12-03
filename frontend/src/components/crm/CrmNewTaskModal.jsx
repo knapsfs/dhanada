@@ -74,7 +74,7 @@ export default function CrmNewTaskModal({ isOpen, onClose, onCreated, relatedLea
               <div>
                 <h3 className="text-base font-bold text-gray-900 leading-tight">Create Task</h3>
                 <p className="text-xs text-gray-600 font-medium">
-                  {relatedLead ? `Assigned to Lead: ${relatedLead.lead_name}` : relatedClient ? `Assigned to Client: ${relatedClient.client_name}` : 'Set an advisor reminder'}
+                  {relatedLead ? `Assigned to Lead: ${relatedLead.lead_name}` : relatedClient ? `Assigned to Client: ${relatedClient.client_name}` : 'Set a follow-up reminder'}
                 </p>
               </div>
             </div>

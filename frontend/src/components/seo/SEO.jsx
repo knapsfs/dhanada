@@ -133,7 +133,7 @@ export default function SEO({
       "dateModified": modifiedTime || publishedTime || new Date().toISOString(),
       "author": {
         "@type": "Person",
-        "name": author || "KNAPS Advisory Team",
+        "name": author || "KNAPS Research Team",
         "url": `${SITE_DOMAIN}/author`
       },
       "publisher": {

@@ -470,7 +470,7 @@ export default function CrmLeadDetailView({
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-gray-900">Contact Health & Latest Remark</h3>
-                  <p className="text-xs text-gray-600">Track all communication and maintain advisor compliance</p>
+                  <p className="text-xs text-gray-600">Track all communication and maintain team compliance</p>
                 </div>
               </div>
 
@@ -515,7 +515,7 @@ export default function CrmLeadDetailView({
                   <div className="pt-3 border-t border-gray-200 flex items-center justify-between gap-3 text-xs text-gray-600 flex-wrap">
                     <span className="flex items-center gap-1.5">
                       <FontAwesomeIcon icon={faUser} className="text-gray-600 text-[10px]" />
-                      <span>Contacted by: <strong className="text-gray-900">{leadData.last_contacted_by || "Advisor"}</strong></span>
+                      <span>Contacted by: <strong className="text-gray-900">{leadData.last_contacted_by || "Team Member"}</strong></span>
                     </span>
                     <span className="flex items-center gap-1.5">
                       <FontAwesomeIcon icon={faClock} className="text-gray-600 text-[10px]" />
@@ -788,7 +788,7 @@ export default function CrmLeadDetailView({
                               <span className="px-2.5 py-0.5 rounded-md bg-blue-50 text-[#032e92] font-bold">
                                 {int.interaction_type}
                               </span>
-                              <span className="text-gray-600 font-medium">Logged by {int.logged_by || "Advisor"}</span>
+                              <span className="text-gray-600 font-medium">Logged by {int.logged_by || "Team Member"}</span>
                             </div>
 
                             {int.details && (
@@ -1022,12 +1022,12 @@ export default function CrmLeadDetailView({
             </div>
           </div>
 
-          {/* Card: Advisor Notes */}
+          {/* Card: Internal Notes */}
           {leadData?.notes && (
             <div className="bg-amber-50/50 rounded-3xl border border-amber-200/70 p-5 sm:p-6 shadow-xs space-y-2">
               <h4 className="text-xs font-bold text-amber-900 uppercase flex items-center gap-2">
                 <FontAwesomeIcon icon={faFileLines} className="text-amber-700" />
-                <span>Advisor Private Notes</span>
+                <span>Internal Private Notes</span>
               </h4>
               <p className="text-xs text-amber-950 leading-relaxed font-normal whitespace-pre-wrap bg-white/70 p-3.5 rounded-2xl border border-amber-200/50">
                 {leadData.notes}

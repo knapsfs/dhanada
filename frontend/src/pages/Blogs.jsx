@@ -96,7 +96,7 @@ export default function Blogs() {
     ? `${selectedCategory} Articles & Insights | Market Analysis | KNAPS`
     : PAGE_SEO.blogs.title;
   const catDesc = isCatFilter
-    ? `Explore expert financial articles, analysis, and investment guides on ${selectedCategory} published by KNAPS certified advisors.`
+    ? `Explore expert financial articles, analysis, and investment guides on ${selectedCategory} published by the KNAPS research team.`
     : PAGE_SEO.blogs.description;
   const canonicalPath = isCatFilter
     ? `/blogs/${encodeURIComponent(selectedCategory)}`

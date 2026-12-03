@@ -172,7 +172,7 @@ def generate_risk_email_html(name, profile, score, max_score, metrics):
 	clean_name = (name or "Investor").strip().title()
 	pct_score = round((score / max_score) * 100) if max_score else 70
 
-	wa_text = f"Hi KNAPS Team, I completed my Investor Risk Profiler assessment. My indicative profile is {profile} (Score: {score}/{max_score}). I would like to consult with an advisor regarding my portfolio."
+	wa_text = f"Hi KNAPS Team, I completed my Investor Risk Profiler assessment. My indicative profile is {profile} (Score: {score}/{max_score}). I would like to connect with an investment specialist regarding my portfolio."
 	wa_url = f"https://wa.me/+919990243143?text={urllib.parse.quote(wa_text)}"
 
 	alloc_bars = ""
@@ -286,14 +286,14 @@ def generate_risk_email_html(name, profile, score, max_score, metrics):
                   Ready to align your portfolio with this profile?
                 </h4>
                 <p style="font-size: 13px; color: #64748b; margin: 0 0 18px 0; line-height: 1.5;">
-                  Speak with our certified financial planners at KNAPS to build a custom-crafted portfolio combining Mutual Funds, Specialized Investment Funds (SIFs), and retirement solutions.
+                  Connect with our relationship managers at KNAPS to explore suitable options across Mutual Funds, Specialized Investment Funds (SIFs), and retirement solutions.
                 </p>
 
                 <table width="100%" border="0" cellspacing="0" cellpadding="0">
                   <tr>
                     <td align="center">
                       <a href="{wa_url}" target="_blank" style="display: inline-block; background-color: #25D366; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 700; padding: 12px 24px; border-radius: 10px; margin-bottom: 8px; box-shadow: 0 4px 14px rgba(37, 211, 102, 0.35);">
-                        Chat with Advisor on WhatsApp &rarr;
+                        Chat with KNAPS Team on WhatsApp &rarr;
                       </a>
                     </td>
                   </tr>
