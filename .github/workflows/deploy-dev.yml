@@ -54,7 +54,10 @@ jobs:
           RUN_ID: ${{ steps.run.outputs.run_id }}
         run: |
           set -euo pipefail
-          gh run download "$RUN_ID" -n build-digest --dir "$RUNNER_TEMP/build-digest"
+          gh run download "$RUN_ID" \
+            --repo "$GITHUB_REPOSITORY" \
+            --name build-digest \
+            --dir "$RUNNER_TEMP/build-digest"
 
       - name: Validate the digest and commit
         id: digest
