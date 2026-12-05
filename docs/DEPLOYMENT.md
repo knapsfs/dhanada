@@ -100,8 +100,8 @@ One commit moves through these steps.
    job that can write Git refs.
 5. `build` checks out the tested commit and a pinned commit of
    `frappe/frappe_docker`. It writes `apps.json` and builds with the layered
-   Frappe Containerfile. It pushes `sha-<sha>`, `develop` and `run-<run_id>`
-   tags, then checks the digest and attests provenance.
+   Frappe Containerfile. It pushes `sha-<sha>` and `develop` tags, then checks
+   that the registry returns the same digest.
 6. The build writes the digest and the commit to `digest.txt` and `commit.txt`.
    It uploads both files as the `build-digest` artifact. `cleanup-tag` deletes
    the temporary tag. `record` prints the digest and the commit.
@@ -231,13 +231,16 @@ strict.
 | Environment | Settings |
 |---|---|
 | `deploy-bridge` | In `dhanada`. Secret `DEPLOY_DISPATCH_TOKEN`. No reviewer. Deployment branches allow `develop`. |
-| `development` | In `deployment`. Variables `TARGET_SERVER_HOST`, `CI_DEPLOY_USER` and `SSH_PORT`. Secret `CI_DEPLOY_SSH_KEY`. Optional secret `TAILSCALE_AUTH_KEY` with `vars.TAILSCALE_ENABLED`. No reviewer by default. |
-| `production` | The same variables and SSH key. One required reviewer. Deployment branches allow `develop`. |
+| `development` | In `deployment`. Variables `TARGET_SERVER_HOST`, `CI_DEPLOY_USER` and `SSH_PORT`. Secret `CI_DEPLOY_SSH_KEY`. Optional secret `TAILSCALE_AUTH_KEY` with `vars.TAILSCALE_ENABLED`. No reviewer by default. Deployment branches allow `main`. |
+| `production` | The same variables and SSH key. One required reviewer. Deployment branches allow `main`. |
 
 For now the repository owner is the only production approver. Turn prevent
 self-review off, because the owner starts the deployments. When a second
 maintainer joins, add that person as a reviewer and turn prevent self-review
-back on.
+back on. The deployment repository's `development` and `production`
+environments both use `main`, because the dispatch action targets `ref: main`.
+The `deploy-bridge` environment in `dhanada` stays on `develop`, because that is
+where the deploy workflow runs.
 
 The deployment default branch must contain `deploy-app.yml`. Both callers
 dispatch that workflow from `main`. Changes to it take effect on the next run.
