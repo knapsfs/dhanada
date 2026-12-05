@@ -1,0 +1,67 @@
+name: Dispatch deploy
+description: Dispatch the private deploy workflow and wait for its result
+
+inputs:
+  digest:
+    description: Image digest to deploy
+    required: true
+  environment:
+    description: Target environment
+    required: true
+  correlation_id:
+    description: Unique id used to find the remote run
+    required: true
+  token:
+    description: Token with Actions write access on knapsfs/deployment
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Dispatch
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        DIGEST: ${{ inputs.digest }}
+        ENVIRONMENT: ${{ inputs.environment }}
+        CORRELATION_ID: ${{ inputs.correlation_id }}
+      run: |
+        set -euo pipefail
+        jq -n \
+          --arg digest "$DIGEST" \
+          --arg environment "$ENVIRONMENT" \
+          --arg correlation_id "$CORRELATION_ID" \
+          '{ref: "main", inputs: {digest: $digest, environment: $environment, correlation_id: $correlation_id}}' \
+          | gh api -X POST repos/knapsfs/deployment/actions/workflows/deploy-app.yml/dispatches --input -
+        echo "Dispatched $ENVIRONMENT with correlation id $CORRELATION_ID"
+
+    - name: Wait for result
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        CORRELATION_ID: ${{ inputs.correlation_id }}
+      run: |
+        set -euo pipefail
+        # Six hours covers a production approval. A run older than this needs a
+        # fresh dispatch, so cancel stale runs in the deployment repository.
+        for _ in $(seq 1 2160); do
+          RUN_ID="$(gh api 'repos/knapsfs/deployment/actions/runs?event=workflow_dispatch&per_page=100' \
+            --jq '.workflow_runs[]' \
+            | jq -r --arg cid "$CORRELATION_ID" \
+              'select((.display_title // "") | contains($cid)) | .id' \
+            | head -n 1)"
+          if [[ -n "$RUN_ID" ]]; then
+            STATUS="$(gh api "repos/knapsfs/deployment/actions/runs/$RUN_ID" --jq .status)"
+            if [[ "$STATUS" == "completed" ]]; then
+              CONCLUSION="$(gh api "repos/knapsfs/deployment/actions/runs/$RUN_ID" --jq .conclusion)"
+              echo "Remote run $RUN_ID finished with $CONCLUSION"
+              if [[ "$CONCLUSION" != "success" ]]; then
+                exit 1
+              fi
+              exit 0
+            fi
+          fi
+          sleep 10
+        done
+        echo "::error::Timed out waiting for deployment run $CORRELATION_ID"
+        exit 1

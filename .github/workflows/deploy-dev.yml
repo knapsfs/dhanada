@@ -5,8 +5,9 @@ name: Deploy development
 # deploys that digest to development, checks that the commit is still current,
 # then deploys the same digest to production after approval.
 #
-# Third-party actions use version tags. The reusable deployment workflow is
-# read from the deployment default branch.
+# A public repository cannot call a reusable workflow in a private repository.
+# This workflow dispatches deploy-app.yml in knapsfs/deployment and waits for
+# the remote run to finish. A correlation id links the two run graphs.
 
 on:
   workflow_dispatch:
@@ -91,18 +92,20 @@ jobs:
   deploy-dev:
     name: Deploy development
     needs: resolve
-    # Only the two declared secrets are passed. Their values come from the
-    # development environment of the deployment repository.
-    uses: knapsfs/deployment/.github/workflows/deploy-app.yml@main
-    with:
-      digest: ${{ needs.resolve.outputs.digest }}
-      environment: development
-    secrets:
-      CI_DEPLOY_SSH_KEY: ${{ secrets.CI_DEPLOY_SSH_KEY }}
-      TAILSCALE_AUTH_KEY: ${{ secrets.TAILSCALE_AUTH_KEY }}
+    if: ${{ success() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: deploy-bridge
     permissions:
-      actions: read
       contents: read
+    steps:
+      - name: Dispatch and wait
+        uses: ./.github/actions/dispatch-deploy
+        with:
+          digest: ${{ needs.resolve.outputs.digest }}
+          environment: development
+          correlation_id: ${{ github.run_id }}-${{ github.run_attempt }}-dev
+          token: ${{ secrets.DEPLOY_DISPATCH_TOKEN }}
 
   check-latest:
     name: Check latest commit
@@ -137,16 +140,19 @@ jobs:
     name: Deploy production
     needs: [resolve, deploy-dev, check-latest]
     if: ${{ success() }}
-    uses: knapsfs/deployment/.github/workflows/deploy-app.yml@main
-    with:
-      digest: ${{ needs.resolve.outputs.digest }}
-      environment: production
-    secrets:
-      CI_DEPLOY_SSH_KEY: ${{ secrets.CI_DEPLOY_SSH_KEY }}
-      TAILSCALE_AUTH_KEY: ${{ secrets.TAILSCALE_AUTH_KEY }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    environment: deploy-bridge
     permissions:
-      actions: read
       contents: read
+    steps:
+      - name: Dispatch and wait
+        uses: ./.github/actions/dispatch-deploy
+        with:
+          digest: ${{ needs.resolve.outputs.digest }}
+          environment: production
+          correlation_id: ${{ github.run_id }}-${{ github.run_attempt }}-prod
+          token: ${{ secrets.DEPLOY_DISPATCH_TOKEN }}
 
   record:
     name: Record deployment
@@ -161,6 +167,8 @@ jobs:
           DEV_RESULT: ${{ needs.deploy-dev.result }}
           CHECK_RESULT: ${{ needs.check-latest.result }}
           PROD_RESULT: ${{ needs.deploy-prod.result }}
+          DEV_CORRELATION: ${{ github.run_id }}-${{ github.run_attempt }}-dev
+          PROD_CORRELATION: ${{ github.run_id }}-${{ github.run_attempt }}-prod
           ACTOR: ${{ github.actor }}
         run: |
           {
@@ -173,6 +181,8 @@ jobs:
             echo "| Development | \`$DEV_RESULT\` |"
             echo "| Latest commit check | \`$CHECK_RESULT\` |"
             echo "| Production | \`$PROD_RESULT\` |"
+            echo "| Development correlation | \`$DEV_CORRELATION\` |"
+            echo "| Production correlation | \`$PROD_CORRELATION\` |"
             echo "| Requested by | \`$ACTOR\` |"
             echo "| Run | ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} |"
           } >> "$GITHUB_STEP_SUMMARY"

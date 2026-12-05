@@ -1,8 +1,8 @@
 name: Rollback production
 
 # A rollback is a deploy of a previous digest, not a rebuild or a tag change.
-# This is a separate run by design. It calls the same reusable workflow, at the
-# same pinned commit, and uses the same production approval gate.
+# This is a separate run by design. It dispatches the same private workflow and
+# uses the same production approval gate.
 
 on:
   workflow_dispatch:
@@ -76,15 +76,16 @@ jobs:
   deploy:
     name: Deploy rollback to production
     needs: validate
-    # Only the two declared secrets are passed. Their values come from the
-    # production environment of the deployment repository.
-    uses: knapsfs/deployment/.github/workflows/deploy-app.yml@main
-    with:
-      digest: ${{ needs.validate.outputs.digest }}
-      environment: production
-    secrets:
-      CI_DEPLOY_SSH_KEY: ${{ secrets.CI_DEPLOY_SSH_KEY }}
-      TAILSCALE_AUTH_KEY: ${{ secrets.TAILSCALE_AUTH_KEY }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    environment: deploy-bridge
     permissions:
-      actions: read
       contents: read
+    steps:
+      - name: Dispatch and wait
+        uses: ./.github/actions/dispatch-deploy
+        with:
+          digest: ${{ needs.validate.outputs.digest }}
+          environment: production
+          correlation_id: rollback-${{ github.run_id }}-${{ github.run_attempt }}
+          token: ${{ secrets.DEPLOY_DISPATCH_TOKEN }}

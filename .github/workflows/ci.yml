@@ -1,7 +1,8 @@
 name: CI
 
 # A push to develop tests and lints the commit, then builds one image and
-# uploads its digest as an artifact. On a pull request only `tests` runs.
+# uploads its digest as an artifact. On a pull request `tests` runs here;
+# linters and the migration test run in their own workflows.
 # Deployment starts from the Deploy development workflow. That workflow reads
 # the digest from the latest successful build and needs no user input.
 
@@ -47,6 +48,36 @@ jobs:
     steps:
       - name: Clone
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Detect docs-only change
+        id: changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          BASE_REF="$BASE_SHA"
+          if [[ -z "$BASE_REF" || "$BASE_REF" =~ ^0+$ ]]; then
+            BASE_REF="$(git rev-parse HEAD~1)"
+          fi
+          # github.base_ref is a branch name with no local ref on a PR checkout.
+          # Use the event SHAs. A three-dot diff handles fork PRs and a base that
+          # moved after the PR branch was created.
+          if [[ "$EVENT" == "pull_request" ]]; then
+            CHANGED="$(git diff --name-only "$BASE_REF...$HEAD_SHA")"
+          else
+            CHANGED="$(git diff --name-only "$BASE_REF" "$HEAD_SHA")"
+          fi
+          NON_DOCS="$(printf '%s\n' "$CHANGED" | grep -Ev '^docs/|\.(md|po|pot)$' || true)"
+          if [[ -z "$NON_DOCS" ]]; then
+            echo "docs_only=true" >> "$GITHUB_OUTPUT"
+            echo "Docs-only change. Skip bench setup and tests."
+          else
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Find tests
         # Informational only. An app with no tests yet must not fail CI before
@@ -59,17 +90,20 @@ jobs:
           fi
 
       - name: Setup Python
+        if: steps.changes.outputs.docs_only != 'true'
         uses: actions/setup-python@v7
         with:
           python-version: '3.14'
 
       - name: Setup Node
+        if: steps.changes.outputs.docs_only != 'true'
         uses: actions/setup-node@v7
         with:
           node-version: 24
           check-latest: true
 
       - name: Cache npm
+        if: steps.changes.outputs.docs_only != 'true'
         uses: actions/cache@v5
         with:
           path: ~/.npm
@@ -78,6 +112,7 @@ jobs:
             ${{ runner.os }}-npm-
 
       - name: Build React frontend
+        if: steps.changes.outputs.docs_only != 'true'
         run: |
           cd frontend
           npm ci
@@ -86,6 +121,7 @@ jobs:
         # they are built at deploy time by the entrypoint / asset-syncer.
 
       - name: Cache pip
+        if: steps.changes.outputs.docs_only != 'true'
         uses: actions/cache@v5
         with:
           path: ~/.cache/pip
@@ -95,10 +131,12 @@ jobs:
             ${{ runner.os }}-
 
       - name: Get yarn cache directory path
+        if: steps.changes.outputs.docs_only != 'true'
         id: yarn-cache-dir-path
         run: 'echo "dir=$(yarn cache dir)" >> $GITHUB_OUTPUT'
 
       - name: Cache yarn
+        if: steps.changes.outputs.docs_only != 'true'
         uses: actions/cache@v5
         id: yarn-cache
         with:
@@ -108,16 +146,19 @@ jobs:
             ${{ runner.os }}-yarn-
 
       - name: Install MariaDB Client
+        if: steps.changes.outputs.docs_only != 'true'
         run: |
           sudo apt update
           sudo apt-get install mariadb-client
 
       - name: Setup
+        if: steps.changes.outputs.docs_only != 'true'
         run: |
           pip install frappe-bench
           bench init --skip-redis-config-generation --skip-assets --python "$(which python)" ~/frappe-bench
 
       - name: Install
+        if: steps.changes.outputs.docs_only != 'true'
         working-directory: /home/runner/frappe-bench
         run: |
           bench get-app dhanada $GITHUB_WORKSPACE
@@ -129,6 +170,7 @@ jobs:
           CI: 'Yes'
 
       - name: Run Tests
+        if: steps.changes.outputs.docs_only != 'true'
         working-directory: /home/runner/frappe-bench
         run: |
           bench --site test_site set-config allow_tests true
@@ -190,11 +232,8 @@ jobs:
     timeout-minutes: 90
     permissions:
       contents: read
-      id-token: write
-      attestations: write
     outputs:
       digest: ${{ steps.push.outputs.digest }}
-      previous_digest: ${{ steps.previous.outputs.digest }}
       sha: ${{ github.sha }}
     steps:
       - name: Checkout tested commit
@@ -212,17 +251,6 @@ jobs:
 
       - name: Set up Buildx
         uses: docker/setup-buildx-action@v4
-
-      - name: Capture previous digest for rollback
-        id: previous
-        continue-on-error: true
-        run: |
-          set -euo pipefail
-          PREV="$(docker buildx imagetools inspect knapsdocker/dhanada:develop \
-            --format '{{json .Manifest}}' 2>/dev/null | jq -r .digest || true)"
-          if [[ "$PREV" =~ ^sha256:[0-9a-f]{64}$ ]]; then
-            echo "digest=$PREV" >> "$GITHUB_OUTPUT"
-          fi
 
       - name: Write apps.json
         env:
@@ -258,7 +286,6 @@ jobs:
           tags: |
             knapsdocker/dhanada:sha-${{ github.sha }}
             knapsdocker/dhanada:develop
-            knapsdocker/dhanada:run-${{ github.run_id }}
 
       - name: Verify pushed digest
         env:
@@ -290,17 +317,9 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
-      - name: Attest build provenance
-        uses: actions/attest-build-provenance@v3
-        with:
-          subject-name: index.docker.io/knapsdocker/dhanada
-          subject-digest: ${{ steps.push.outputs.digest }}
-          push-to-registry: false
-
       - name: Summary
         env:
           DIGEST: ${{ steps.push.outputs.digest }}
-          PREVIOUS: ${{ steps.previous.outputs.digest }}
         run: |
           {
             echo "### Image built"
@@ -309,7 +328,6 @@ jobs:
             echo "|---|---|"
             echo "| Commit | \`${{ github.sha }}\` |"
             echo "| Digest | \`$DIGEST\` |"
-            echo "| Rollback digest | \`${PREVIOUS:-none}\` |"
             echo "| Base image | frappe/build:version-16 + frappe/base:version-16 |"
             echo ""
             echo "Deploy the digest, not \`develop\` or a version tag."
@@ -335,32 +353,3 @@ jobs:
         run: |
           set -euo pipefail
           git push origin --delete "refs/tags/$PIN_TAG"
-
-  record:
-    name: Record build
-    needs: build
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - name: Publish summary
-        env:
-          SHA: ${{ github.sha }}
-          DIGEST: ${{ needs.build.outputs.digest }}
-          PREVIOUS: ${{ needs.build.outputs.previous_digest }}
-          BUILD_RESULT: ${{ needs.build.result }}
-          ACTOR: ${{ github.actor }}
-        run: |
-          {
-            echo "### Build record"
-            echo ""
-            echo "| Field | Value |"
-            echo "|---|---|"
-            echo "| Commit | \`$SHA\` |"
-            echo "| Digest | \`$DIGEST\` |"
-            echo "| Build | \`$BUILD_RESULT\` |"
-            echo "| Requested by | \`$ACTOR\` |"
-            echo "| Run | ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} |"
-            echo "| Rollback digest | \`${PREVIOUS:-none}\` |"
-            echo ""
-            echo "Run **Deploy development** to deploy this digest. The workflow reads it from this build automatically."
-          } >> "$GITHUB_STEP_SUMMARY"

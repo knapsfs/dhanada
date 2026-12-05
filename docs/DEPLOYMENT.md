@@ -25,6 +25,7 @@ runs. It ends with the operating procedures and the open issues.
 |---|---|---|
 | Checks and image build | `knapsfs/dhanada` | `.github/workflows/ci.yml` |
 | Manual deployment | `knapsfs/dhanada` | `.github/workflows/deploy-dev.yml` |
+| Deploy dispatch and wait | `knapsfs/dhanada` | `.github/actions/dispatch-deploy/action.yml` |
 | Lint on the merged commit | `knapsfs/dhanada` | `.github/workflows/linter.yml` |
 | Deployment and smoke checks | `knapsfs/deployment` | `.github/workflows/deploy-app.yml` |
 | Environment approval | `knapsfs/deployment` | `development` and `production` environments |
@@ -33,18 +34,21 @@ runs. It ends with the operating procedures and the open issues.
 | Release tag | `knapsfs/dhanada` | `.github/workflows/release.yml` |
 | Rollback | `knapsfs/dhanada` | `.github/workflows/rollback.yml` |
 
-The app repo builds the image. The deployment repo deploys it. The digest is
-the only value that crosses the boundary. GitHub stores the digest in an
-artifact between the two runs.
+The public app repo builds the image and dispatches the deploy. The private
+deployment repo deploys it. The digest and a correlation id are the only values
+that cross the boundary. GitHub stores the digest in an artifact between the
+build run and the manual run.
 
 ## 3. Triggers
 
 | Event | Workflow | Jobs that run |
 |---|---|---|
 | `pull_request` | `ci.yml` | `tests` |
+| `pull_request` | `migration-test.yml` | `migration` |
 | `push` to `develop` | `ci.yml` | `tests`, `lint`, `pin-commit`, `build`, `cleanup-tag`, `record` |
 | `workflow_dispatch` | `deploy-dev.yml` | `resolve`, `deploy-dev`, `check-latest`, `deploy-prod`, `record` |
 | `workflow_dispatch` | `rollback.yml` | `validate`, `deploy` |
+| `workflow_dispatch` from `dhanada` | `deploy-app.yml` in `knapsfs/deployment` | `Validate`, `Deploy <environment>` |
 | `workflow_dispatch` | `release.yml` | `release` |
 | `pull_request_target` | `guard.yml`, `guard-github.yml`, `pr-title-check.yml` | one check each |
 | `pull_request` | `linter.yml` | `linter`, `deps-vulnerable-check` |
@@ -106,15 +110,15 @@ One commit moves through these steps.
 8. `resolve` asks the GitHub API for the latest successful `ci.yml` run on
    `develop`. It downloads the `build-digest` artifact from that run and
    validates the digest and the commit. The summary names the source run.
-9. `deploy-dev` calls `deploy-app.yml` with `environment: development` and
-   that digest. The called job runs `erp-deploy` and `erp-smoke` on the
-   development host.
+9. `deploy-dev` dispatches `deploy-app.yml` with `environment: development` and
+   that digest. It waits for the remote run to finish. The private job runs
+   `erp-deploy` and `erp-smoke` on the development host.
 10. `check-latest` compares the build commit with the current `develop` head.
     The run stops before production when a newer commit has landed. Press the
     button again after the newest build.
 11. `deploy-prod` starts only after development passes and the commit is
     current. The `production` environment requires review. After approval the
-    called job deploys the same digest and runs the same smoke checks.
+    private job deploys the same digest and runs the same smoke checks.
 12. `record` prints the digest, the job results and the actor.
 
 ## 5. Job reference
@@ -126,21 +130,30 @@ One commit moves through these steps.
 | `tests` | Pull request and push to `develop` | none | `contents: read` | none |
 | `lint` | Push to `develop` only | none | `contents: read` | none |
 | `pin-commit` | Push to `develop` only | `tests` | `contents: write` | `tag` |
-| `build` | Push to `develop` only | `tests`, `lint`, `pin-commit` | `contents: read`, `id-token: write`, `attestations: write` | `digest`, `previous_digest`, `sha` |
+| `build` | Push to `develop` only | `tests`, `lint`, `pin-commit` | `contents: read` | `digest`, `sha` |
 | `cleanup-tag` | Push to `develop`, always | `pin-commit`, `build` | `contents: write` | none |
-| `record` | Always after `build` | `build` | `contents: read` | none |
 
 The build uploads the `build-digest` artifact. The ruleset requires the check
-named `tests`. Do not rename that job without updating the ruleset.
+named `tests`. Do not rename that job without updating the ruleset. A
+docs-only change skips the bench work but still reports a successful `tests`
+check, because a skipped required check would block the PR.
+
+### `migration-test.yml` jobs
+
+| Job | Runs when | Token scope | What it does |
+|---|---|---|---|
+| `migration` | Pull request to `develop` and manual runs | `contents: read` | Installs the app from the base branch, swaps in the PR code, runs `bench migrate`, then runs `dhanada.tests.test_crm_migration` |
+
+Add `migration` to the required checks only after one green run on a sample PR.
 
 ### `deploy-dev.yml` jobs
 
 | Job | Runs when | Needs | Token scope | Outputs |
 |---|---|---|---|---|
 | `resolve` | Button press | none | `actions: read`, `contents: read` | `digest`, `sha`, `run_id` |
-| `deploy-dev` | Button press | `resolve` | `actions: read`, `contents: read` | called workflow outputs |
+| `deploy-dev` | Button press | `resolve` | `contents: read` | remote run result |
 | `check-latest` | After development passes | `resolve`, `deploy-dev` | `contents: read` | none |
-| `deploy-prod` | After the checks pass | `resolve`, `deploy-dev`, `check-latest` | `actions: read`, `contents: read` | called workflow outputs |
+| `deploy-prod` | After the checks pass | `resolve`, `deploy-dev`, `check-latest` | `contents: read` | remote run result |
 | `record` | Always | `resolve`, `deploy-dev`, `check-latest`, `deploy-prod` | `contents: read` | none |
 
 ### `deploy-app.yml` jobs
@@ -150,16 +163,15 @@ named `tests`. Do not rename that job without updating the ruleset.
 | `Validate` | `knapsfs/deployment` | Trims whitespace, checks the digest format, checks the environment name and prints the request summary |
 | `Deploy <environment>` | `knapsfs/deployment` | Checks the Tailscale key when enabled, connects to the tailnet, installs the SSH key, reads host variables, checks script markers, then runs `erp-deploy` and `erp-smoke` |
 
-The approval attaches to `Deploy production`. It does not attach to a job in
-the app repository. GitHub does not allow `environment:` on a job that calls a
-reusable workflow.
+The approval attaches to `Deploy production` in the private repository. The
+public job only reads the result of the remote run.
 
 ### `rollback.yml` jobs
 
 | Job | Runs in | What it does |
 |---|---|---|
 | `validate` | `knapsfs/dhanada` | Trims and checks the digest, confirms that the image exists in Docker Hub, then prints the rollback summary |
-| `deploy` | `knapsfs/deployment` | Calls the same reusable workflow with `environment: production` |
+| `deploy` | `knapsfs/dhanada` then `knapsfs/deployment` | Dispatches `deploy-app.yml` with `environment: production` and waits for the remote run |
 
 ## 6. Data and trust flow
 
@@ -168,17 +180,19 @@ from the latest successful build. The deploy jobs read
 `needs.resolve.outputs.digest`. Neither job resolves a tag and neither job
 rebuilds the image.
 
-The callers pass only `CI_DEPLOY_SSH_KEY` and `TAILSCALE_AUTH_KEY` by name.
-The called job sets `environment:` in the deployment repository, so it reads
-the values from that repository's environments. An environment secret with the
-same name takes precedence over the value passed by the caller.
+The callers pass only the digest, the environment and a correlation id. The
+private job sets `environment:` in the deployment repository, so it reads
+`CI_DEPLOY_SSH_KEY` and `TAILSCALE_AUTH_KEY` from that repository's
+environments. No host secret crosses into the public repository.
 
-The SSH key exists only in those environments. The pipeline holds no vault
-password and no sudo password.
+The public dispatch token lives in the `deploy-bridge` environment of
+`dhanada`. It grants Actions write access on `knapsfs/deployment` only. The SSH
+key exists only in the private repository. Neither pipeline holds a vault
+password or a sudo password.
 
-The called workflow uses the caller's Git ref. Both environments must allow
-deployments from `develop`. A branch policy that excludes `develop` blocks the
-deploy jobs.
+The `deploy-bridge` environment in `dhanada` and both environments in
+`deployment` must allow deployments from `develop`. A branch policy that
+excludes `develop` blocks the dispatch or the deploy job.
 
 The `frappe_docker` checkout is pinned to commit
 `305872d1881663307f6e811fad3377ea49214e19`. Third-party actions use version
@@ -193,10 +207,10 @@ Dhanada endpoints and static assets.
 
 ### Repository visibility
 
-`knapsfs/deployment` must be public while `dhanada` is public. GitHub does not
-let a public repository call a reusable workflow in a private repository. If
-the deployment repository is private, GitHub reports "workflow was not found"
-and no jobs run.
+`knapsfs/dhanada` is public. `knapsfs/deployment` is private. A public
+repository cannot call a reusable workflow in a private repository, so the
+deploy jobs dispatch `deploy-app.yml` through the GitHub API. The correlation
+id in the run name links the dispatch to its remote run.
 
 ### This repository
 
@@ -205,16 +219,19 @@ and no jobs run.
 | Secret | `DOCKERHUB_USERNAME` | Account that owns `knapsdocker/dhanada` |
 | Secret | `DOCKERHUB_TOKEN` | Token with push access to `knapsdocker/dhanada` |
 | Secret | `WHATSAPP_ACCESS_TOKEN` | Optional token used by the tests |
+| Environment secret in `deploy-bridge` | `DEPLOY_DISPATCH_TOKEN` | Fine-grained PAT scoped to `knapsfs/deployment`, with Actions read/write and Contents read |
 
-Keep the Docker Hub repository private. Delete `DEPLOYMENT_REPO_DISPATCH_TOKEN`
-because no workflow dispatches a deployment run. Allow this repository to call
-reusable workflows from `knapsfs/deployment`.
+Keep the Docker Hub repository private. Rotate `DEPLOY_DISPATCH_TOKEN` every
+90 days. The token grants deploy dispatch, not server access. A person who can
+merge workflow changes to `develop` can use it, so keep `develop` review
+strict.
 
 ### Deployment repository
 
 | Environment | Settings |
 |---|---|
-| `development` | Variables `TARGET_SERVER_HOST`, `CI_DEPLOY_USER` and `SSH_PORT`. Secret `CI_DEPLOY_SSH_KEY`. Optional secret `TAILSCALE_AUTH_KEY` with `vars.TAILSCALE_ENABLED`. No reviewer by default. |
+| `deploy-bridge` | In `dhanada`. Secret `DEPLOY_DISPATCH_TOKEN`. No reviewer. Deployment branches allow `develop`. |
+| `development` | In `deployment`. Variables `TARGET_SERVER_HOST`, `CI_DEPLOY_USER` and `SSH_PORT`. Secret `CI_DEPLOY_SSH_KEY`. Optional secret `TAILSCALE_AUTH_KEY` with `vars.TAILSCALE_ENABLED`. No reviewer by default. |
 | `production` | The same variables and SSH key. One required reviewer. Deployment branches allow `develop`. |
 
 For now the repository owner is the only production approver. Turn prevent
@@ -222,9 +239,8 @@ self-review off, because the owner starts the deployments. When a second
 maintainer joins, add that person as a reviewer and turn prevent self-review
 back on.
 
-Both callers use `deploy-app.yml@main`. The deployment default branch must
-contain the reusable workflow. Changes to that workflow take effect on the
-next run.
+The deployment default branch must contain `deploy-app.yml`. Both callers
+dispatch that workflow from `main`. Changes to it take effect on the next run.
 
 ### Host scripts
 
@@ -277,6 +293,9 @@ does not replace the pull request checks.
 | `check-latest` fails | Production is skipped | Wait for the newest build, then press the button again |
 | The reviewer rejects approval | Production keeps the old digest | Cancel the stale run |
 | Production `erp-smoke` fails | The host rolls back the image | Check the database state and restore the backup if a migration failed |
+| The dispatch is rejected | The public job stops before waiting | Check `DEPLOY_DISPATCH_TOKEN` and its repository scope |
+| The remote run cannot be found | The public job keeps polling until it times out | Check the correlation id in the deployment run name |
+| The approval outlasts the poller | The public job times out | Cancel the stale run and dispatch again |
 | An older digest is needed | Use the rollback workflow | Follow section 10 |
 
 ## 10. Operating procedures
@@ -342,16 +361,23 @@ These items are not done. They are the next improvements.
    Full digest pinning needs a local copy of the Containerfile.
 4. **Low. Third-party actions use tags that can move.** Dependabot was removed
    by choice. Update the tags by hand.
+5. **Medium. The dispatch token can be read by workflow changes.**
+   A merge to `develop` can print `DEPLOY_DISPATCH_TOKEN`. The token cannot read
+   the SSH key or the vault. Revisit this when a second maintainer gets merge
+   rights.
 
-## 12. Named secret map
+## 12. Deployment inputs
 
-Both deploy jobs in `deploy-dev.yml` use this map. The `deploy` job in
-`rollback.yml` uses it too. The values come from the deployment environments.
+Both deploy jobs in `deploy-dev.yml` use these inputs. The `deploy` job in
+`rollback.yml` uses them too. The private workflow reads its own environment
+secrets, so no host secret is passed by the caller.
 
 ```yaml
-    secrets:
-      CI_DEPLOY_SSH_KEY: ${{ secrets.CI_DEPLOY_SSH_KEY }}
-      TAILSCALE_AUTH_KEY: ${{ secrets.TAILSCALE_AUTH_KEY }}
+        with:
+          digest: ${{ needs.resolve.outputs.digest }}
+          environment: production
+          correlation_id: ${{ github.run_id }}-${{ github.run_attempt }}-prod
+          token: ${{ secrets.DEPLOY_DISPATCH_TOKEN }}
 ```
 
 ## 13. Reference
@@ -360,6 +386,8 @@ Both deploy jobs in `deploy-dev.yml` use this map. The `deploy` job in
 |---|---|
 | Build jobs | `.github/workflows/ci.yml` in `knapsfs/dhanada` |
 | Manual gate | `.github/workflows/deploy-dev.yml` in `knapsfs/dhanada` |
+| Deploy dispatch | `.github/actions/dispatch-deploy/action.yml` in `knapsfs/dhanada` |
+| Migration test | `.github/workflows/migration-test.yml` in `knapsfs/dhanada` |
 | Deployment lane | `.github/workflows/deploy-app.yml` in `knapsfs/deployment` |
 | Two-lane security model | `docs/ARCHITECTURE.md` in `knapsfs/deployment` |
 | Server setup and environments | `docs/RUNBOOK.md` section 13 in `knapsfs/deployment` |
