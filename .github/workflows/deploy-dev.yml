@@ -15,10 +15,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: deploy-development
-  cancel-in-progress: false
-
 jobs:
   resolve:
     name: Resolve build digest
@@ -98,6 +94,11 @@ jobs:
     environment: deploy-bridge
     permissions:
       contents: read
+    # Serialise development deploys only. A production run waiting for approval
+    # must not hold this group and block the next development deploy.
+    concurrency:
+      group: deploy-development
+      cancel-in-progress: false
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -150,6 +151,10 @@ jobs:
     environment: deploy-bridge
     permissions:
       contents: read
+    # Production has its own group, so it never blocks development deploys.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
     steps:
       - name: Checkout
         uses: actions/checkout@v7

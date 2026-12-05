@@ -117,8 +117,18 @@ jobs:
           cd frontend
           npm ci
           npm run build
-        # Validates the React app compiles. Assets are not baked into the image;
-        # they are built at deploy time by the entrypoint / asset-syncer.
+
+      - name: Verify committed frontend build
+        # Frappe serves dhanada/public/knaps directly, so a source change that
+        # is not rebuilt and committed ships an old UI. Fail the build instead.
+        if: steps.changes.outputs.docs_only != 'true'
+        run: |
+          set -euo pipefail
+          if [[ -n "$(git status --porcelain -- dhanada/public/knaps)" ]]; then
+            git status --short -- dhanada/public/knaps
+            echo "::error::The committed frontend build is stale. Run 'npm run build' in frontend/ and commit dhanada/public/knaps."
+            exit 1
+          fi
 
       - name: Cache pip
         if: steps.changes.outputs.docs_only != 'true'
