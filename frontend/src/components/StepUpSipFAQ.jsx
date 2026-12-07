@@ -1,0 +1,114 @@
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faPlus, faMinus } from '@fortawesome/free-solid-svg-icons';
+
+const faqs = [
+  {
+    "question": "What is a Step-Up SIP?",
+    "answer": "A Step-Up SIP (also known as Top-up SIP) allows you to automatically increase your SIP contribution by a fixed percentage or amount every year. This helps you align your investments with your growing income."
+  },
+  {
+    "question": "Why should I use a Step-Up SIP instead of a normal SIP?",
+    "answer": "As your income increases annually, your capacity to save and invest also increases. A Step-Up SIP automates this process, helping you build a significantly larger corpus over time and easily beat inflation."
+  },
+  {
+    "question": "How much should I step up my SIP every year?",
+    "answer": "A good rule of thumb is to increase your SIP amount by 10% to 15% every year. Even a modest 10% annual step-up can drastically reduce the time it takes to reach your financial goals compared to a flat SIP."
+  },
+  {
+    "question": "Can I change my Step-Up percentage later?",
+    "answer": "Yes, most mutual fund platforms allow you to modify or cancel the step-up mandate at any time. You have full control over your investment."
+  },
+  {
+    "question": "How is the future value calculated here?",
+    "answer": "The calculator finds the future value of each year’s monthly contributions separately using the compound interest formula, taking into account that every year the monthly contribution increases by your chosen step-up percentage."
+  }
+];
+
+export default function StepUpSipFAQ() {
+  const [openIndex, setOpenIndex] = useState(0);
+
+  const toggleAccordion = (index) => {
+    setOpenIndex(openIndex === index ? null : index);
+  };
+
+  const renderFaqColumn = (faqsList, startIndex) => (
+    <div className="flex flex-col space-y-4">
+      {faqsList.map((faq, localIndex) => {
+        const index = startIndex + localIndex;
+        return (
+          <div
+            key={index}
+            className={`rounded-2xl border transition-all duration-300 ${openIndex === index ? 'border-[#032e92] bg-white shadow-lg shadow-blue-900/5' : 'border-gray-100 bg-gray-50 hover:bg-white hover:border-gray-200'}`}
+          >
+            <button
+              type="button"
+              className="w-full text-left px-6 py-5 flex items-center justify-between gap-4 focus:outline-none cursor-pointer"
+              onClick={() => toggleAccordion(index)}
+            >
+              <span className={`text-md font-bold transition-colors duration-300 ${openIndex === index ? 'text-[#032e92]' : 'text-gray-900'}`}>
+                {faq.question}
+              </span>
+              <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-colors duration-300 ${openIndex === index ? 'bg-[#032e92] text-white' : 'bg-white text-gray-600 border border-gray-200'}`}>
+                <FontAwesomeIcon icon={openIndex === index ? faMinus : faPlus} className="text-sm" />
+              </div>
+            </button>
+
+            <AnimatePresence>
+              {openIndex === index && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.3, ease: "easeInOut" }}
+                  className="overflow-hidden"
+                >
+                  <div className="px-6 pb-6 pt-2 text-[14px] md:text-md text-gray-600 leading-relaxed border-t border-gray-100/50 mt-2">
+                    {faq.answer}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        );
+      })}
+    </div>
+  );
+
+  const mid = Math.ceil(faqs.length / 2);
+
+  return (
+    <section className="py-12 sm:py-16 bg-white relative">
+      <div className="max-w-7xl mx-auto px-6 lg:px-8">
+
+        <div className="text-center mb-10 sm:mb-12 max-w-3xl mx-auto">
+
+          <motion.h2
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.1 }}
+            className="text-2xl sm:text-3xl md:text-4xl lg:text-4xl font-bold text-black tracking-tight leading-tight max-w-4xl mx-auto"
+          >
+            Frequently Asked <span className="text-[#032e92]">Questions</span>
+          </motion.h2>
+        </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+          className="grid md:grid-cols-2 gap-6 lg:gap-8 items-start"
+        >
+          {/* Left Column */}
+          {renderFaqColumn(faqs.slice(0, mid), 0)}
+
+          {/* Right Column */}
+          {renderFaqColumn(faqs.slice(mid), mid)}
+        </motion.div>
+      </div>
+    </section>
+  );
+}

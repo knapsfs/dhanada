@@ -60,21 +60,24 @@ def get_crm_bootstrap():
 		"today_date": str(get_ist_date()),
 		"timezone": "Asia/Kolkata",
 		"products": [
+			"Long-term wealth creation",
+			"Short-term goal (3-5 years)",
+			"Regular income",
+			"Marriage/ education/ buying house",
+			"Retirement planning",
+			"Other",
+			"Mutual Funds (Lumpsum / SIP)",
+			"Specialized Investment Fund (SIF)",
 			"NPS (National Pension System)",
-			"SIF (Specialized Investment Fund)",
-			"Life Insurance",
-			"General Insurance",
-			"Health Insurance",
-			"Fixed Deposits",
-			"Recurring Deposits",
-			"Small Savings Schemes",
-			"General Financial Advisory",
+			"General Financial Services",
 		],
 	}
 
 
 @frappe.whitelist()
-def get_leads(status=None, search=None, product=None, limit=100):
+def get_leads(
+	status: str | None = None, search: str | None = None, product: str | None = None, limit: int = 100
+):
 	"""Returns leads list with computed interaction counts."""
 	_check_crm_permission()
 	filters = {}
@@ -161,7 +164,7 @@ def get_leads(status=None, search=None, product=None, limit=100):
 
 
 @frappe.whitelist()
-def get_lead_details(lead_name):
+def get_lead_details(lead_name: str):
 	"""Returns full lead details including interactions, tasks, and submission status."""
 	_check_crm_permission()
 	if not frappe.db.exists("Lead", lead_name):
@@ -242,8 +245,15 @@ def get_lead_details(lead_name):
 	}
 
 
-@frappe.whitelist()
-def create_crm_lead(lead_name, mobile_no, email=None, product_interest=None, source="Manual", notes=None):
+@frappe.whitelist(methods=["POST"])
+def create_crm_lead(
+	lead_name: str,
+	mobile_no: str,
+	email: str | None = None,
+	product_interest: str | None = None,
+	source: str = "Manual",
+	notes: str | None = None,
+):
 	"""Creates a new Lead in the system."""
 	_check_crm_permission()
 	if not lead_name or not mobile_no:
@@ -257,7 +267,7 @@ def create_crm_lead(lead_name, mobile_no, email=None, product_interest=None, sou
 			"email": str(email).strip() if email else "",
 			"product_interest": str(product_interest).strip()
 			if product_interest
-			else "General Financial Advisory",
+			else "General Financial Services",
 			"source": str(source).strip() if source else "Manual",
 			"notes": str(notes).strip() if notes else "",
 			"status": "New",
@@ -268,8 +278,8 @@ def create_crm_lead(lead_name, mobile_no, email=None, product_interest=None, sou
 	return doc.as_dict()
 
 
-@frappe.whitelist()
-def update_crm_lead_status(lead_name, status, reason=None):
+@frappe.whitelist(methods=["POST"])
+def update_crm_lead_status(lead_name: str, status: str, reason: str | None = None):
 	"""Updates lead status and triggers appropriate lifecycle hooks."""
 	_check_crm_permission()
 	if not frappe.db.exists("Lead", lead_name):
@@ -298,16 +308,16 @@ def update_crm_lead_status(lead_name, status, reason=None):
 	return doc.as_dict()
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def quick_log_interaction(
-	related_lead=None,
-	related_client=None,
-	interaction_type="Phone Call",
-	direction="Outbound",
-	summary="",
-	details="",
-	outcome="",
-	next_step=None,
+	related_lead: str | None = None,
+	related_client: str | None = None,
+	interaction_type: str = "Phone Call",
+	direction: str = "Outbound",
+	summary: str = "",
+	details: str | None = "",
+	outcome: str | None = "",
+	next_step: str | None = None,
 ):
 	"""Logs a CRM Interaction and updates the last contacted date."""
 	_check_crm_permission()
@@ -367,7 +377,7 @@ def _mask_pan(pan: str | None) -> str:
 
 
 @frappe.whitelist()
-def get_client_linked_leads(client_name):
+def get_client_linked_leads(client_name: str):
 	"""
 	Returns all Leads associated with a given Client.
 	Aggregates Leads mapped via Lead.client, Lead.converted_client, or Client.lead.
@@ -419,7 +429,7 @@ def get_client_linked_leads(client_name):
 
 
 @frappe.whitelist()
-def search_clients_for_mapping(lead_id, query=None):
+def search_clients_for_mapping(lead_id: str, query: str | None = None):
 	"""
 	Search existing Clients to map a Lead to.
 	Returns:
@@ -566,8 +576,8 @@ def search_clients_for_mapping(lead_id, query=None):
 	}
 
 
-@frappe.whitelist()
-def map_lead_to_client(lead_id, client_id):
+@frappe.whitelist(methods=["POST"])
+def map_lead_to_client(lead_id: str, client_id: str):
 	"""
 	Associates an existing Lead with an existing Client record.
 	- Validates server-side permissions: Lead write & Client read.
@@ -635,7 +645,7 @@ def map_lead_to_client(lead_id, client_id):
 			"logged_by": frappe.session.user,
 			"summary": f"Mapped to Client: {client.client_name} ({client_id})",
 			"details": (
-				f"Lead {lead_id} (Product Interest: {lead.product_interest or 'General Advisory'}, "
+				f"Lead {lead_id} (Product Interest: {lead.product_interest or 'General Inquiry'}, "
 				f"Status: {lead.status}) was explicitly mapped to Client {client_id} "
 				f"by {frappe.session.user}."
 			),
@@ -657,7 +667,7 @@ def map_lead_to_client(lead_id, client_id):
 
 
 @frappe.whitelist()
-def get_clients(search=None, limit=100):
+def get_clients(search: str | None = None, limit: int = 100):
 	"""Returns clients list."""
 	_check_crm_permission()
 	or_filters = []
@@ -761,7 +771,7 @@ def _get_client_submission_doc(client_name, client_doc=None):
 
 
 @frappe.whitelist()
-def get_client_details(client_name):
+def get_client_details(client_name: str):
 	"""Returns full client details including submission, interactions, tasks, and contact overdue info."""
 	_check_crm_permission()
 	if not frappe.db.exists("Client", client_name):
@@ -966,7 +976,7 @@ def _normalize_capacity(val, target="sub"):
 	else:
 		try:
 			return float(val)
-		except (ValueError, TypeError):
+		except ValueError, TypeError:
 			pass
 		if "below" in lower_val or "5-10" in lower_val or "< 10" in lower_val:
 			return 500000.0
@@ -981,8 +991,8 @@ def _normalize_capacity(val, target="sub"):
 		return 0.0
 
 
-@frappe.whitelist()
-def update_client_onboarding_details(client_name, payload):
+@frappe.whitelist(methods=["POST"])
+def update_client_onboarding_details(client_name: str, payload: dict | str | None):
 	"""Updates client onboarding submission and synchronizes matching client fields."""
 	_check_crm_permission()
 	if not frappe.db.exists("Client", client_name):
@@ -1229,8 +1239,8 @@ def sync_crm_incoming_emails(force: bool = False):
 	return {"status": "success", "synced_accounts": synced}
 
 
-@frappe.whitelist()
-def sync_crm_emails(doctype=None, name=None):
+@frappe.whitelist(methods=["POST"])
+def sync_crm_emails(doctype: str | None = None, name: str | None = None):
 	"""
 	API endpoint to trigger on-demand email sync for KNAPS CRM.
 	Optionally returns refreshed conversation history if doctype and name are provided.
@@ -1243,7 +1253,9 @@ def sync_crm_emails(doctype=None, name=None):
 
 
 @frappe.whitelist()
-def get_crm_conversations(doctype, name, page=1, page_length=20, sync=False):
+def get_crm_conversations(
+	doctype: str, name: str, page: int = 1, page_length: int = 20, sync: int | bool = False
+):
 	"""
 	Paginated API to retrieve email conversations for a specific Lead or Client.
 	- Validates doctype is 'Lead' or 'Client'
@@ -1319,18 +1331,20 @@ def get_crm_conversations(doctype, name, page=1, page_length=20, sync=False):
 
 	where_clause = " OR ".join(conditions)
 
-	total_count = frappe.db.sql(
-		f"""
+	total_count = (
+		frappe.db.sql(  # nosemgrep: frappe-sql-format-injection - parameterized dynamic where clause
+			f"""
 		SELECT COUNT(*)
 		FROM `tabCommunication`
 		WHERE ({where_clause})
 		  AND communication_medium = 'Email'
 		  AND communication_type = 'Communication'
 		""",
-		params,
-	)[0][0]
+			params,
+		)[0][0]
+	)
 
-	select_query = f"""
+	select_query = f"""  # nosemgrep: frappe-sql-format-injection - parameterized dynamic where clause
 		SELECT
 			name,
 			subject,
@@ -1393,8 +1407,8 @@ def get_crm_conversations(doctype, name, page=1, page_length=20, sync=False):
 	}
 
 
-@frappe.whitelist()
-def save_contact_remark(doctype, name, remark):
+@frappe.whitelist(methods=["POST"])
+def save_contact_remark(doctype: str, name: str, remark: str = ""):
 	"""
 	Saves the latest contact remark for a Lead or Client.
 	- Validates doctype is 'Lead' or 'Client'
@@ -1470,7 +1484,7 @@ def save_contact_remark(doctype, name, remark):
 
 
 @frappe.whitelist()
-def get_tasks(status=None, limit=100):
+def get_tasks(status: str | None = None, limit: int = 100):
 	"""Returns tasks list."""
 	_check_crm_permission()
 	filters = {}
@@ -1499,8 +1513,8 @@ def get_tasks(status=None, limit=100):
 	)
 
 
-@frappe.whitelist()
-def update_task_status(task_name, status, outcome=None):
+@frappe.whitelist(methods=["POST"])
+def update_task_status(task_name: str, status: str, outcome: str | None = None):
 	"""Updates task status."""
 	_check_crm_permission()
 	doc = frappe.get_doc("Task", task_name)
@@ -1513,16 +1527,16 @@ def update_task_status(task_name, status, outcome=None):
 	return doc.as_dict()
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def create_crm_task(
-	title,
-	activity_type="Follow-up Call",
-	priority="Medium",
-	due_date=None,
-	due_time=None,
-	related_lead=None,
-	related_client=None,
-	description="",
+	title: str,
+	activity_type: str = "Follow-up Call",
+	priority: str = "Medium",
+	due_date: str | None = None,
+	due_time: str | None = None,
+	related_lead: str | None = None,
+	related_client: str | None = None,
+	description: str | None = "",
 ):
 	"""Creates a new Task."""
 	_check_crm_permission()
@@ -1550,7 +1564,7 @@ def create_crm_task(
 
 
 @frappe.whitelist()
-def get_renewals(status=None, limit=100):
+def get_renewals(status: str | None = None, limit: int = 100):
 	"""Returns renewals list."""
 	_check_crm_permission()
 	filters = {}
@@ -1576,46 +1590,46 @@ def get_renewals(status=None, limit=100):
 	)
 
 
-@frappe.whitelist()
-def trigger_welcome_email(lead_name):
+@frappe.whitelist(methods=["POST"])
+def trigger_welcome_email(lead_name: str):
 	"""Dispatches welcome email to the lead."""
 	_check_crm_permission()
 	return lifecycle_api.send_welcome_message(lead_name)
 
 
-@frappe.whitelist()
-def trigger_risk_profiler(lead_name):
+@frappe.whitelist(methods=["POST"])
+def trigger_risk_profiler(lead_name: str):
 	"""Dispatches Risk Profiler link to the lead."""
 	_check_crm_permission()
 	return lifecycle_api.send_risk_profiler(lead_name)
 
 
-@frappe.whitelist()
-def trigger_onboarding_and_profiler(lead_name):
+@frappe.whitelist(methods=["POST"])
+def trigger_onboarding_and_profiler(lead_name: str):
 	"""Dispatches onboarding form and risk profiler link to the lead."""
 	_check_crm_permission()
 	return lifecycle_api.send_onboarding_and_risk_profiler(lead_name)
 
 
-@frappe.whitelist()
-def trigger_convert_to_client(lead_name):
+@frappe.whitelist(methods=["POST"])
+def trigger_convert_to_client(lead_name: str):
 	"""Converts qualified lead to a full client."""
 	_check_crm_permission()
 	return lifecycle_api.convert_lead_to_client(lead_name)
 
 
-@frappe.whitelist(allow_guest=True)
+@frappe.whitelist(allow_guest=True, methods=["POST"])  # fmt: skip # nosemgrep: guest-whitelisted-method - logout allows guest
 def crm_logout():
 	"""Logs out the user from Frappe Desk and CRM session, deleting the session from DB and cache."""
 	if frappe.session and frappe.session.user != "Guest":
 		if getattr(frappe.local, "login_manager", None):
 			frappe.local.login_manager.logout()
-		frappe.db.commit()
+		frappe.db.commit()  # nosemgrep: frappe-manual-commit - session cleanup
 	return {"status": "ok", "message": "Logged out successfully"}
 
 
-@frappe.whitelist()
-def delete_crm_lead(lead_name):
+@frappe.whitelist(methods=["POST"])
+def delete_crm_lead(lead_name: str):
 	"""Deletes a lead and its associated interactions and tasks."""
 	_check_crm_permission()
 	if not lead_name or not frappe.db.exists("Lead", lead_name):
@@ -1627,14 +1641,19 @@ def delete_crm_lead(lead_name):
 
 	# Delete the Lead document
 	frappe.delete_doc("Lead", lead_name, ignore_permissions=True, force=True)
-	frappe.db.commit()
+	frappe.db.commit()  # nosemgrep: frappe-manual-commit - lead deletion
 
 	return {"status": "ok", "message": f"Lead {lead_name} deleted successfully"}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def generate_crm_form_link(
-	reference_doctype, reference_name, workflow_type, expires_in_days=7, send_email=True, custom_message=None
+	reference_doctype: str,
+	reference_name: str,
+	workflow_type: str,
+	expires_in_days: int = 7,
+	send_email: int = 1,
+	custom_message: str | None = None,
 ):
 	"""Generates a secure, expiring form link for Risk Profiler, Onboarding, or Combined workflow and sends email."""
 	_check_crm_permission()
@@ -1650,8 +1669,8 @@ def generate_crm_form_link(
 	)
 
 
-@frappe.whitelist()
-def send_crm_form_email(token, custom_message=None):
+@frappe.whitelist(methods=["POST"])
+def send_crm_form_email(token: str, custom_message: str | None = None):
 	"""Dispatches the generated form workflow link to customer email address."""
 	_check_crm_permission()
 	import dhanada.form_workflow_api as form_workflow_api
@@ -1662,7 +1681,7 @@ def send_crm_form_email(token, custom_message=None):
 	)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def send_crm_email(
 	doctype: str,
 	name: str,
@@ -1704,8 +1723,35 @@ def send_crm_email(
 	cc_list = [c.strip() for c in cc.split(",") if c.strip() and "@" in c] if cc else None
 	bcc_list = [b.strip() for b in bcc.split(",") if b.strip() and "@" in b] if bcc else None
 
+	sender = (
+		getattr(frappe.session, "user", None)
+		if frappe.session and "@" in (frappe.session.user or "")
+		else None
+	) or "advisor@knaps.in"
+
+	# Create linked Communication record
+	comm = frappe.get_doc(
+		{
+			"doctype": "Communication",
+			"communication_type": "Communication",
+			"communication_medium": "Email",
+			"sent_or_received": "Sent",
+			"sender": sender,
+			"recipients": recipient_email,
+			"cc": cc,
+			"bcc": bcc,
+			"subject": str(subject).strip(),
+			"content": content,
+			"reference_doctype": doctype,
+			"reference_name": name,
+			"in_reply_to": in_reply_to,
+		}
+	)
+	comm.flags.ignore_permissions = True
+	comm.insert()
+
 	# Send via Frappe email infrastructure
-	queue_entry = frappe.sendmail(
+	frappe.sendmail(
 		recipients=[recipient_email],
 		cc=cc_list,
 		bcc=bcc_list,
@@ -1714,18 +1760,17 @@ def send_crm_email(
 		reference_doctype=doctype,
 		reference_name=name,
 		in_reply_to=in_reply_to,
+		communication=comm.name,
 		delayed=False,
 		now=True,
 	)
 
-	comm_name = getattr(queue_entry, "communication", None)
-	if not comm_name and queue_entry:
-		comm_name = frappe.db.get_value("Email Queue", queue_entry.name, "communication")
+	comm_name = comm.name
 
 	# Update contact timestamp
 	frappe.db.set_value(doctype, name, "last_contacted_on", now_datetime())
 	frappe.db.set_value(doctype, name, "last_contacted_by", frappe.session.user)
-	frappe.db.commit()
+	frappe.db.commit()  # nosemgrep: frappe-manual-commit - update last contacted timestamp
 
 	return {
 		"status": "success",
@@ -1744,13 +1789,13 @@ def get_crm_whatsapp_conversations(doctype: str, name: str, page: int = 1, page_
 	return whatsapp_api.get_crm_whatsapp_conversations(doctype, name, page=page, page_length=page_length)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def send_crm_whatsapp_message(
 	doctype: str,
 	name: str,
 	message: str | None = None,
 	template_name: str | None = None,
-	template_params=None,
+	template_params: list | dict | str | None = None,
 ):
 	"""Sends an outbound WhatsApp message or approved template to a Lead or Client."""
 	_check_crm_permission()
@@ -1784,4 +1829,3 @@ from dhanada.appointment_api import (
 	reschedule_appointment,
 	update_appointment_status,
 )
-

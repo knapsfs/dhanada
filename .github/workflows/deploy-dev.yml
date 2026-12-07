@@ -1,0 +1,203 @@
+name: Deploy development
+
+# Manual gate for the delivery pipeline. This workflow takes no input.
+# It reads the digest uploaded by the latest successful CI build on develop,
+# deploys that digest to development, checks that the commit is still current,
+# then deploys the same digest to production after approval.
+#
+# A public repository cannot call a reusable workflow in a private repository.
+# This workflow dispatches deploy-app.yml in knapsfs/deployment and waits for
+# the remote run to finish. A correlation id links the two run graphs.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  resolve:
+    name: Resolve build digest
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      digest: ${{ steps.digest.outputs.digest }}
+      sha: ${{ steps.digest.outputs.sha }}
+      run_id: ${{ steps.run.outputs.run_id }}
+    steps:
+      - name: Find the latest successful build
+        id: run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          RUN_ID="$(gh api "repos/$REPO/actions/workflows/ci.yml/runs" \
+            --jq '.workflow_runs[] | select(.event=="push" and .head_branch=="develop" and .conclusion=="success") | .id' \
+            | head -n 1)"
+          if [[ ! "$RUN_ID" =~ ^[0-9]+$ ]]; then
+            echo "::error::No successful CI build on develop was found."
+            exit 1
+          fi
+          echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
+          echo "Using build run $RUN_ID"
+
+      - name: Download the build digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ steps.run.outputs.run_id }}
+        run: |
+          set -euo pipefail
+          gh run download "$RUN_ID" \
+            --repo "$GITHUB_REPOSITORY" \
+            --name build-digest \
+            --dir "$RUNNER_TEMP/build-digest"
+
+      - name: Validate the digest and commit
+        id: digest
+        env:
+          DIGEST_FILE: ${{ runner.temp }}/build-digest/digest.txt
+          SHA_FILE: ${{ runner.temp }}/build-digest/commit.txt
+        run: |
+          set -euo pipefail
+          DIGEST="$(tr -d '[:space:]' < "$DIGEST_FILE")"
+          SHA="$(tr -d '[:space:]' < "$SHA_FILE")"
+          if [[ ! "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::The build digest is invalid: '$DIGEST'."
+            exit 1
+          fi
+          if [[ ! "$SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::The build commit is invalid: '$SHA'."
+            exit 1
+          fi
+          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Deployment source"
+            echo ""
+            echo "| Field | Value |"
+            echo "|---|---|"
+            echo "| Commit | \`$SHA\` |"
+            echo "| Digest | \`$DIGEST\` |"
+            echo "| Build run | ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ steps.run.outputs.run_id }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy-dev:
+    name: Deploy development
+    needs: resolve
+    if: ${{ success() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: deploy-bridge
+    permissions:
+      contents: read
+    # Serialise development deploys only. A production run waiting for approval
+    # must not hold this group and block the next development deploy.
+    concurrency:
+      group: deploy-development
+      cancel-in-progress: false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Dispatch and wait
+        uses: ./.github/actions/dispatch-deploy
+        with:
+          digest: ${{ needs.resolve.outputs.digest }}
+          environment: development
+          correlation_id: ${{ github.run_id }}-${{ github.run_attempt }}-dev
+          token: ${{ secrets.DEPLOY_DISPATCH_TOKEN }}
+
+  check-latest:
+    name: Check latest commit
+    needs: [resolve, deploy-dev]
+    if: ${{ success() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout develop
+        uses: actions/checkout@v7
+        with:
+          ref: develop
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Compare the build commit with the develop head
+        env:
+          SHA: ${{ needs.resolve.outputs.sha }}
+        run: |
+          set -euo pipefail
+          HEAD_SHA="$(git rev-parse origin/develop)"
+          if [[ "$SHA" != "$HEAD_SHA" ]]; then
+            echo "::error::This build uses $SHA. develop now points at $HEAD_SHA."
+            echo "::error::Run Deploy development again to use the newest build."
+            exit 1
+          fi
+          echo "Commit $SHA is the develop head."
+
+  deploy-prod:
+    name: Deploy production
+    needs: [resolve, deploy-dev, check-latest]
+    if: ${{ success() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    environment: deploy-bridge
+    permissions:
+      contents: read
+    # Production has its own group, so it never blocks development deploys.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Dispatch and wait
+        uses: ./.github/actions/dispatch-deploy
+        with:
+          digest: ${{ needs.resolve.outputs.digest }}
+          environment: production
+          correlation_id: ${{ github.run_id }}-${{ github.run_attempt }}-prod
+          token: ${{ secrets.DEPLOY_DISPATCH_TOKEN }}
+
+  record:
+    name: Record deployment
+    needs: [resolve, deploy-dev, check-latest, deploy-prod]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish summary
+        env:
+          SHA: ${{ needs.resolve.outputs.sha }}
+          DIGEST: ${{ needs.resolve.outputs.digest }}
+          DEV_RESULT: ${{ needs.deploy-dev.result }}
+          CHECK_RESULT: ${{ needs.check-latest.result }}
+          PROD_RESULT: ${{ needs.deploy-prod.result }}
+          DEV_CORRELATION: ${{ github.run_id }}-${{ github.run_attempt }}-dev
+          PROD_CORRELATION: ${{ github.run_id }}-${{ github.run_attempt }}-prod
+          ACTOR: ${{ github.actor }}
+        run: |
+          {
+            echo "### Deployment record"
+            echo ""
+            echo "| Field | Value |"
+            echo "|---|---|"
+            echo "| Commit | \`$SHA\` |"
+            echo "| Digest | \`$DIGEST\` |"
+            echo "| Development | \`$DEV_RESULT\` |"
+            echo "| Latest commit check | \`$CHECK_RESULT\` |"
+            echo "| Production | \`$PROD_RESULT\` |"
+            echo "| Development correlation | \`$DEV_CORRELATION\` |"
+            echo "| Production correlation | \`$PROD_CORRELATION\` |"
+            echo "| Requested by | \`$ACTOR\` |"
+            echo "| Run | ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} |"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -18,7 +18,7 @@ add_to_apps_screen = [
 		"name": "knaps_crm",
 		"logo": "/assets/dhanada/images/CRM.jpg",
 		"title": "KNAPS CRM",
-		"route": "/knaps-crm",
+		"route": "/desk/knaps-crm",
 	},
 ]
 
@@ -97,10 +97,21 @@ website_route_rules = [
 	{"from_route": "/contact-us", "to_route": "knaps"},
 	{"from_route": "/privacy-policy", "to_route": "knaps"},
 	{"from_route": "/terms-and-conditions", "to_route": "knaps"},
+	{"from_route": "/regulatory-disclosures", "to_route": "knaps"},
+	{"from_route": "/regulatory-disclosures/<path:app_path>", "to_route": "knaps"},
+	{"from_route": "/regulatory-disclosure", "to_route": "knaps"},
+	{"from_route": "/registrations", "to_route": "knaps"},
+	{"from_route": "/post-office-small-savings-schemes", "to_route": "knaps"},
+	{"from_route": "/life-insurance", "to_route": "knaps"},
+	{"from_route": "/general-insurance", "to_route": "knaps"},
+	{"from_route": "/health-insurance", "to_route": "knaps"},
+	{"from_route": "/fixed-income-products", "to_route": "knaps"},
+	{"from_route": "/nps", "to_route": "knaps"},
+	{"from_route": "/national-pension-system", "to_route": "knaps"},
 	{"from_route": "/knaps-crm", "to_route": "knaps"},
 	{"from_route": "/knaps-crm/<path:app_path>", "to_route": "knaps"},
-	{"from_route": "/crm", "to_route": "knaps"},
-	{"from_route": "/crm/<path:app_path>", "to_route": "knaps"},
+	# {"from_route": "/crm", "to_route": "knaps"},
+	# {"from_route": "/crm/<path:app_path>", "to_route": "knaps"},
 	{"from_route": "/forms", "to_route": "knaps"},
 	{"from_route": "/forms/<path:app_path>", "to_route": "knaps"},
 ]
@@ -136,6 +147,7 @@ home_page = "knaps"
 
 # before_install = "dhanada.install.before_install"
 after_install = "dhanada.setup.bootstrap.after_install"
+before_migrate = ["dhanada.setup.bootstrap.before_migrate"]
 after_migrate = ["dhanada.utils.patch_crm_layout.patch_layout", "dhanada.setup.bootstrap.after_migrate"]
 
 
@@ -191,7 +203,6 @@ get_desktop_icons = "dhanada.config.desktop.get_data"
 # Document Events
 # ---------------
 # Hook on document methods and events
-
 doc_events = {
 	"Email Queue": {
 		"on_update": "dhanada.lifecycle.api.on_email_queue_update",
@@ -201,7 +212,7 @@ doc_events = {
 		"before_insert": "dhanada.email_association.link_communication_to_crm_record",
 	},
 	"WA Message": {
-		"before_insert": "dhanada.whatsapp_adapter.link_inbound_wa_message",
+		"before_insert": "dhanada.whatsapp_adapter.match_and_link_inbound_message",
 	},
 }
 
@@ -234,7 +245,10 @@ before_tests = "dhanada.setup.bootstrap.before_tests"
 # 	"Task": "dhanada.custom.task.CustomTaskMixin"
 # }
 
-override_doctype_class = {"Email Account": "dhanada.overrides.custom_email_account.CustomEmailAccount"}
+# Advanced Email Account override is reserved for feat/crm
+override_doctype_class = {  # nosemgrep: override-doctype-class - required for custom email account integration
+	"Email Account": "dhanada.overrides.custom_email_account.CustomEmailAccount"
+}
 
 # Overriding Methods
 # ------------------------------
@@ -318,6 +332,7 @@ after_request = ["dhanada.utils.login.fix_login_response"]
 fixtures = [
 	"Workflow",
 	"Workflow State",
+	"Category",
 	{
 		"dt": "SIF Investment Strategy Subcategory",
 		"filters": [

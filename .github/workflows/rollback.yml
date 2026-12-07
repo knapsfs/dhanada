@@ -1,0 +1,96 @@
+name: Rollback production
+
+# A rollback is a deploy of a previous digest, not a rebuild or a tag change.
+# This is a separate run by design. It dispatches the same private workflow and
+# uses the same production approval gate.
+
+on:
+  workflow_dispatch:
+    inputs:
+      digest:
+        description: 'Previous known-good digest (sha256:<64 lowercase hex characters>)'
+        required: true
+        type: string
+      note:
+        description: 'Why roll back'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rollback-production
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate rollback digest
+    runs-on: ubuntu-latest
+    outputs:
+      digest: ${{ steps.validate.outputs.digest }}
+    steps:
+      - name: Validate
+        id: validate
+        env:
+          DIGEST: ${{ inputs.digest }}
+          NOTE: ${{ inputs.note }}
+        run: |
+          set -euo pipefail
+          set +x
+          DIGEST="${DIGEST#"${DIGEST%%[![:space:]]*}"}"
+          DIGEST="${DIGEST%"${DIGEST##*[![:space:]]}"}"
+          if [[ ! "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::Rollback digest must be sha256: followed by 64 lowercase hex characters."
+            exit 1
+          fi
+          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Rollback requested"
+            echo ""
+            echo "| Field | Value |"
+            echo "|---|---|"
+            echo "| Digest | \`$DIGEST\` |"
+            echo "| Note | ${NOTE:-none} |"
+            echo ""
+            echo "Approve the production environment in knapsfs/deployment to continue."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Check that the image exists
+        env:
+          DIGEST: ${{ steps.validate.outputs.digest }}
+        run: |
+          set -euo pipefail
+          if ! docker manifest inspect "knapsdocker/dhanada@$DIGEST" >/dev/null 2>&1; then
+            echo "::error::No image with digest $DIGEST in knapsdocker/dhanada."
+            exit 1
+          fi
+          echo "Image $DIGEST is available."
+
+  deploy:
+    name: Deploy rollback to production
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    environment: deploy-bridge
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Dispatch and wait
+        uses: ./.github/actions/dispatch-deploy
+        with:
+          digest: ${{ needs.validate.outputs.digest }}
+          environment: production
+          correlation_id: rollback-${{ github.run_id }}-${{ github.run_attempt }}
+          token: ${{ secrets.DEPLOY_DISPATCH_TOKEN }}

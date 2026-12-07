@@ -1,0 +1,97 @@
+name: Migration
+
+# A fresh install does not prove that an upgrade works. Create a site from the
+# base branch, swap in the PR code, then migrate it. This catches broken patches
+# and schema changes before an image is built.
+
+on:
+  pull_request:
+    branches:
+      - develop
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+      - '**.po'
+      - '**.pot'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: migration-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  migration:
+    name: migration
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    services:
+      redis-cache:
+        image: redis:alpine
+        ports:
+          - 13000:6379
+      redis-queue:
+        image: redis:alpine
+        ports:
+          - 11000:6379
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: --health-cmd="mariadb-admin ping" --health-interval=5s --health-timeout=2s --health-retries=3
+
+    steps:
+      - name: Check out base branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.base_ref || 'develop' }}
+          path: base-dhanada
+          fetch-depth: 0
+
+      - name: Check out PR code
+        uses: actions/checkout@v7
+        with:
+          path: pr-dhanada
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+
+      - name: Install MariaDB Client
+        run: |
+          sudo apt update
+          sudo apt-get install mariadb-client rsync
+
+      - name: Setup bench
+        run: |
+          pip install frappe-bench
+          bench init --skip-redis-config-generation --skip-assets --python "$(which python)" ~/frappe-bench
+
+      - name: Create site from base branch
+        working-directory: /home/runner/frappe-bench
+        env:
+          CI: 'Yes'
+        run: |
+          bench get-app dhanada "$GITHUB_WORKSPACE/base-dhanada"
+          bench setup requirements
+          bench new-site --db-root-password root --admin-password admin test_site
+          bench --site test_site install-app dhanada
+          mkdir -p sites/assets && echo '{}' > sites/assets/assets.json
+
+      - name: Swap in PR code and migrate
+        working-directory: /home/runner/frappe-bench
+        env:
+          CI: 'Yes'
+        run: |
+          set -euo pipefail
+          rsync -a --delete --exclude='.git' "$GITHUB_WORKSPACE/pr-dhanada/" apps/dhanada/
+          bench setup requirements
+          bench --site test_site migrate
+          bench --site test_site set-config allow_tests true
+          bench --site test_site run-tests --app dhanada --module dhanada.tests.test_crm_migration

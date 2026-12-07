@@ -1,0 +1,8 @@
+# Code owners for the dhanada application repository.
+#
+# Everything under .github/ is owned here so a review is requested for changes
+# to CODEOWNERS, workflows, and PR templates. The guard-github check, not a
+# CODEOWNERS ruleset, enforces that review: a change authored by someone other
+# than the owner cannot merge without the owner's approval.
+
+.github/    @piyush-sawhney

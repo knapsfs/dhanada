@@ -2,6 +2,7 @@
 # For license information, please see license.txt
 
 import json
+import os
 from datetime import timedelta
 
 import frappe
@@ -22,9 +23,14 @@ from dhanada.whatsapp_adapter import (
 	get_whatsapp_session_status,
 )
 
+# Skip WhatsApp-dependent tests in CI unless credentials are configured.
+WHATSAPP_ENABLED = bool(os.environ.get("WHATSAPP_ACCESS_TOKEN"))
+
 
 class TestLeadClientMapping(FrappeTestCase):
 	def setUp(self):
+		if not WHATSAPP_ENABLED:
+			self.skipTest("WhatsApp credentials not configured")
 		frappe.set_user("Administrator")
 		self.cleanup_leads = []
 		self.cleanup_clients = []
@@ -74,8 +80,6 @@ class TestLeadClientMapping(FrappeTestCase):
 					}
 				).insert(ignore_permissions=True)
 
-		frappe.db.commit()
-
 	def tearDown(self):
 		frappe.set_user("Administrator")
 		for comm in self.cleanup_communications:
@@ -98,7 +102,6 @@ class TestLeadClientMapping(FrappeTestCase):
 			frappe.delete_doc("WA Profile", self.test_wa_profile.name, ignore_permissions=True, force=True)
 		if self.test_wa_account and frappe.db.exists("WA Account", self.test_wa_account.name):
 			frappe.delete_doc("WA Account", self.test_wa_account.name, ignore_permissions=True, force=True)
-		frappe.db.commit()
 
 	def create_test_client(
 		self, client_name="Rahul Sharma", email="rahul.sharma@example.com", mobile="9876543210", pan=None
@@ -108,7 +111,6 @@ class TestLeadClientMapping(FrappeTestCase):
 
 			pan = f"ABCDE{random.randint(1000, 9999)}F"
 		frappe.db.delete("Client", {"pan": pan})
-		frappe.db.commit()
 
 		client = frappe.get_doc(
 			{

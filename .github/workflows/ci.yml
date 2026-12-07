@@ -1,21 +1,32 @@
 name: CI
 
+# A push to develop tests and lints the commit, then builds one image and
+# uploads its digest as an artifact. On a pull request `tests` runs here;
+# linters and the migration test run in their own workflows.
+# Deployment starts from the Deploy development workflow. That workflow reads
+# the digest from the latest successful build and needs no user input.
+
 on:
   push:
     branches:
       - develop
   pull_request:
 
+permissions:
+  contents: read
+
 concurrency:
-  group: develop-dhanada-${{ github.event.number }}
-  cancel-in-progress: true
+  # Queued pushes wait for the current build. Pull request runs stay disposable.
+  group: pipeline-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   tests:
+    # The check name is the job name. The ruleset requires `tests`, so do not
+    # rename this job without updating the required status checks.
+    name: tests
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-    name: Server
+    timeout-minutes: 45
 
     services:
       redis-cache:
@@ -36,26 +47,92 @@ jobs:
 
     steps:
       - name: Clone
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Detect docs-only change
+        id: changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          BASE_REF="$BASE_SHA"
+          if [[ -z "$BASE_REF" || "$BASE_REF" =~ ^0+$ ]]; then
+            BASE_REF="$(git rev-parse HEAD~1)"
+          fi
+          # github.base_ref is a branch name with no local ref on a PR checkout.
+          # Use the event SHAs. A three-dot diff handles fork PRs and a base that
+          # moved after the PR branch was created.
+          if [[ "$EVENT" == "pull_request" ]]; then
+            CHANGED="$(git diff --name-only "$BASE_REF...$HEAD_SHA")"
+          else
+            CHANGED="$(git diff --name-only "$BASE_REF" "$HEAD_SHA")"
+          fi
+          NON_DOCS="$(printf '%s\n' "$CHANGED" | grep -Ev '^docs/|\.(md|po|pot)$' || true)"
+          if [[ -z "$NON_DOCS" ]]; then
+            echo "docs_only=true" >> "$GITHUB_OUTPUT"
+            echo "Docs-only change. Skip bench setup and tests."
+          else
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Find tests
+        # Informational only. An app with no tests yet must not fail CI before
+        # the test runner has had a chance to report.
         run: |
-          echo "Finding tests"
-          grep -rn "def test" > /dev/null
+          if grep -rq "def test" --include="*.py" .; then
+            echo "Python tests found"
+          else
+            echo "::warning::No Python tests found in this app yet"
+          fi
 
       - name: Setup Python
-        uses: actions/setup-python@v6
+        if: steps.changes.outputs.docs_only != 'true'
+        uses: actions/setup-python@v7
         with:
           python-version: '3.14'
 
       - name: Setup Node
-        uses: actions/setup-node@v6
+        if: steps.changes.outputs.docs_only != 'true'
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           check-latest: true
 
+      - name: Cache npm
+        if: steps.changes.outputs.docs_only != 'true'
+        uses: actions/cache@v5
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('frontend/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
+
+      - name: Build React frontend
+        if: steps.changes.outputs.docs_only != 'true'
+        run: |
+          cd frontend
+          npm ci
+          npm run build
+
+      - name: Verify committed frontend build
+        # Frappe serves dhanada/public/knaps directly, so a source change that
+        # is not rebuilt and committed ships an old UI. Fail the build instead.
+        if: steps.changes.outputs.docs_only != 'true'
+        run: |
+          set -euo pipefail
+          if [[ -n "$(git status --porcelain -- dhanada/public/knaps)" ]]; then
+            git status --short -- dhanada/public/knaps
+            echo "::error::The committed frontend build is stale. Run 'npm run build' in frontend/ and commit dhanada/public/knaps."
+            exit 1
+          fi
+
       - name: Cache pip
-        uses: actions/cache@v4
+        if: steps.changes.outputs.docs_only != 'true'
+        uses: actions/cache@v5
         with:
           path: ~/.cache/pip
           key: ${{ runner.os }}-pip-${{ hashFiles('**/*requirements.txt', '**/pyproject.toml', '**/setup.py', '**/setup.cfg') }}
@@ -64,10 +141,13 @@ jobs:
             ${{ runner.os }}-
 
       - name: Get yarn cache directory path
+        if: steps.changes.outputs.docs_only != 'true'
         id: yarn-cache-dir-path
         run: 'echo "dir=$(yarn cache dir)" >> $GITHUB_OUTPUT'
 
-      - uses: actions/cache@v4
+      - name: Cache yarn
+        if: steps.changes.outputs.docs_only != 'true'
+        uses: actions/cache@v5
         id: yarn-cache
         with:
           path: ${{ steps.yarn-cache-dir-path.outputs.dir }}
@@ -76,19 +156,21 @@ jobs:
             ${{ runner.os }}-yarn-
 
       - name: Install MariaDB Client
+        if: steps.changes.outputs.docs_only != 'true'
         run: |
           sudo apt update
           sudo apt-get install mariadb-client
 
       - name: Setup
+        if: steps.changes.outputs.docs_only != 'true'
         run: |
           pip install frappe-bench
           bench init --skip-redis-config-generation --skip-assets --python "$(which python)" ~/frappe-bench
 
       - name: Install
+        if: steps.changes.outputs.docs_only != 'true'
         working-directory: /home/runner/frappe-bench
         run: |
-          bench get-app crm https://github.com/frappe/crm.git --branch main
           bench get-app dhanada $GITHUB_WORKSPACE
           bench setup requirements --dev
           bench new-site --db-root-password root --admin-password admin test_site
@@ -98,9 +180,186 @@ jobs:
           CI: 'Yes'
 
       - name: Run Tests
+        if: steps.changes.outputs.docs_only != 'true'
         working-directory: /home/runner/frappe-bench
         run: |
           bench --site test_site set-config allow_tests true
           bench --site test_site run-tests --app dhanada
         env:
           TYPE: server
+          WHATSAPP_ACCESS_TOKEN: ${{ secrets.WHATSAPP_ACCESS_TOKEN || '' }}
+
+  lint:
+    name: lint
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    # Re-run the PR checks on the exact commit that is built. A merge can
+    # change the tree after the PR checks ran.
+    uses: ./.github/workflows/linter.yml
+    permissions:
+      contents: read
+
+  pin-commit:
+    name: Pin commit
+    needs: tests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # This job is the only job with write access to Git refs.
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.pin.outputs.tag }}
+    steps:
+      - name: Checkout tested commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Tag the tested commit for apps.json
+        id: pin
+        env:
+          SHA: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          # bench clones apps with `git clone --branch`, which accepts a tag
+          # but not a raw commit SHA. This tag points at the exact commit that
+          # passed tests, so the image cannot pick up a later develop commit.
+          # The run id keeps concurrent builds of one SHA from sharing a tag.
+          TAG="ci-build-${SHA}-${RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag "$TAG" "$SHA"
+          git push origin "refs/tags/$TAG"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: build
+    needs: [tests, lint, pin-commit]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+      sha: ${{ github.sha }}
+    steps:
+      - name: Checkout tested commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Checkout frappe_docker
+        uses: actions/checkout@v7
+        with:
+          repository: frappe/frappe_docker
+          ref: 305872d1881663307f6e811fad3377ea49214e19 # main
+          path: builds
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Write apps.json
+        env:
+          PIN_TAG: ${{ needs.pin-commit.outputs.tag }}
+        run: |
+          cat <<EOF > "$RUNNER_TEMP/apps.json"
+          [
+            {"url": "https://github.com/frappe/blog", "branch": "version-16"},
+            {"url": "https://github.com/knapsfs/dhanada", "branch": "$PIN_TAG"}
+          ]
+          EOF
+          python3 -m json.tool "$RUNNER_TEMP/apps.json" >/dev/null
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push
+        id: push
+        uses: docker/build-push-action@v7
+        with:
+          context: builds
+          file: builds/images/layered/Containerfile
+          platforms: linux/amd64
+          push: true
+          build-args: |
+            FRAPPE_BRANCH=version-16
+            CACHE_BUST=${{ github.sha }}
+          secret-files: |
+            apps_json=${{ runner.temp }}/apps.json
+          tags: |
+            knapsdocker/dhanada:sha-${{ github.sha }}
+            knapsdocker/dhanada:develop
+
+      - name: Verify pushed digest
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::Build did not return an immutable sha256 digest (got '$DIGEST')."
+            exit 1
+          fi
+          docker buildx imagetools inspect "knapsdocker/dhanada@$DIGEST" >/dev/null
+
+      - name: Save the digest for the deploy workflow
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          printf '%s\n' "$DIGEST" > digest.txt
+          printf '%s\n' "$SHA" > commit.txt
+
+      - name: Upload the digest artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: build-digest
+          path: |
+            digest.txt
+            commit.txt
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Summary
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          {
+            echo "### Image built"
+            echo ""
+            echo "| Field | Value |"
+            echo "|---|---|"
+            echo "| Commit | \`${{ github.sha }}\` |"
+            echo "| Digest | \`$DIGEST\` |"
+            echo "| Base image | frappe/build:version-16 + frappe/base:version-16 |"
+            echo ""
+            echo "Deploy the digest, not \`develop\` or a version tag."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  cleanup-tag:
+    name: Clean up tag
+    needs: [pin-commit, build]
+    if: ${{ always() && needs.pin-commit.outputs.tag != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Delete temporary commit tag
+        env:
+          PIN_TAG: ${{ needs.pin-commit.outputs.tag }}
+        run: |
+          set -euo pipefail
+          git push origin --delete "refs/tags/$PIN_TAG"

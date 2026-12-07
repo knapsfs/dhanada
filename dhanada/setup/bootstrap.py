@@ -1,17 +1,31 @@
 import frappe
 
 
+def _clear_assets_json_cache():
+	frappe.cache.delete_value("assets_json", shared=True)
+	frappe.db.commit()  # nosemgrep: frappe-manual-commit - persist migration cache invalidation
+
+
 def after_install():
 	ensure_master_data()
 
 
+@frappe.whitelist()
+def before_migrate():
+	_clear_assets_json_cache()
+
+
+@frappe.whitelist()
 def after_migrate():
+	_clear_assets_json_cache()
 	ensure_master_data()
 
 
 def before_tests():
 	from frappe.utils.fixtures import sync_fixtures
 
+	ensure_roles()
+	ensure_email_accounts()
 	sync_fixtures("dhanada")
 	ensure_master_data()
 
@@ -22,14 +36,69 @@ def ensure_master_data():
 	Call all specific ensure_* functions from here.
 	"""
 	frappe.logger().info("Starting Dhanada bootstrap process...")
+	ensure_roles()
+	ensure_email_accounts()
 	ensure_lead_sources()
 	ensure_crm_sources()
+	ensure_sif_categories()
 	ensure_sif_subcategories()
 	ensure_knaps_crm_workspace()
 	ensure_sif_desktop_icon()
 	ensure_knaps_crm_desktop_icon()
 	ensure_appointment_settings()
 	frappe.logger().info("Finished Dhanada bootstrap process.")
+
+
+def ensure_email_accounts():
+	"""
+	Ensure default outgoing Email Account ('Knaps Official') exists for tests and notifications.
+	"""
+	if not frappe.db.exists("DocType", "Email Account"):
+		return
+
+	if not frappe.db.exists("Email Account", "Knaps Official"):
+		try:
+			doc = frappe.get_doc(
+				{
+					"doctype": "Email Account",
+					"email_account_name": "Knaps Official",
+					"email_id": "advisor@knaps.in",
+					"enable_outgoing": 1,
+					"default_outgoing": 1,
+					"enable_incoming": 1,
+					"default_incoming": 1,
+				}
+			)
+			doc.flags.ignore_permissions = True
+			doc.flags.ignore_mandatory = True
+			doc.insert()
+			frappe.logger().info("Created default Email Account: Knaps Official")
+		except Exception as e:
+			frappe.logger().error(f"Failed to create Email Account 'Knaps Official': {e!s}")
+
+
+def ensure_roles():
+	"""
+	Ensure canonical roles required by Dhanada workflows exist.
+	"""
+	canonical_roles = ["Permissions Manager"]
+	if not frappe.db.exists("DocType", "Role"):
+		return
+
+	for role in canonical_roles:
+		if not frappe.db.exists("Role", role):
+			try:
+				doc = frappe.get_doc(
+					{
+						"doctype": "Role",
+						"role_name": role,
+						"desk_access": 1,
+					}
+				)
+				doc.insert(ignore_permissions=True)
+				frappe.logger().info(f"Created Role: {role}")
+			except Exception as e:
+				frappe.logger().error(f"Failed to create Role '{role}': {e!s}")
 
 
 def ensure_lead_sources():
@@ -68,25 +137,78 @@ def ensure_lead_sources():
 				frappe.logger().error(f"Failed to create Lead Source '{source}': {e!s}")
 
 
+SUBCATEGORY_CATEGORY_MAP = {
+	"Equity Long-Short Fund": "Equity",
+	"Equity Ex-Top 100 Long-Short Fund": "Equity",
+	"Sector Rotation Long-Short Fund": "Equity",
+	"Debt Long-Short Fund": "Debt",
+	"Sectoral Debt Long-Short Fund": "Debt",
+	"Active Asset Allocator Long-Short Fund": "Hybrid",
+	"Hybrid Long-Short Fund": "Hybrid",
+}
+
+
+def ensure_sif_categories():
+	"""
+	Ensure canonical Categories (Equity, Hybrid, Debt) exist.
+	"""
+	canonical_categories = ["Equity", "Hybrid", "Debt"]
+
+	if not frappe.db.exists("DocType", "Category"):
+		return
+
+	for cat in canonical_categories:
+		if not frappe.db.exists("Category", cat):
+			try:
+				doc = frappe.get_doc(
+					{
+						"doctype": "Category",
+						"category_name": cat,
+					}
+				)
+				doc.insert(ignore_permissions=True)
+				frappe.logger().info(f"Created Category: {cat}")
+			except Exception as e:
+				frappe.logger().error(f"Failed to create Category '{cat}': {e!s}")
+
+
 def ensure_sif_subcategories():
 	"""
-	Ensure all 7 canonical SIF Investment Strategy Subcategories exist from fixtures.
+	Ensure all 7 canonical SIF Investment Strategy Subcategories exist with their Category assigned.
 	"""
-	from dhanada.sif.sync.constants import APPROVED_SUBCATEGORIES
+	ensure_sif_categories()
 
-	for sub in APPROVED_SUBCATEGORIES:
+	if not frappe.db.exists("DocType", "SIF Investment Strategy Subcategory"):
+		return
+
+	for sub, cat in SUBCATEGORY_CATEGORY_MAP.items():
 		if not frappe.db.exists("SIF Investment Strategy Subcategory", sub):
 			try:
 				doc = frappe.get_doc(
 					{
 						"doctype": "SIF Investment Strategy Subcategory",
 						"subcategory_name": sub,
+						"category": cat,
 					}
 				)
 				doc.insert(ignore_permissions=True)
-				frappe.logger().info(f"Created SIF Subcategory: {sub}")
+				frappe.logger().info(f"Created SIF Subcategory: {sub} ({cat})")
 			except Exception as e:
 				frappe.logger().error(f"Failed to create SIF Subcategory '{sub}': {e!s}")
+		else:
+			# If category is missing or different on existing record, update it
+			curr_cat = frappe.db.get_value("SIF Investment Strategy Subcategory", sub, "category")
+			if curr_cat != cat:
+				try:
+					frappe.db.set_value(
+						"SIF Investment Strategy Subcategory",
+						sub,
+						"category",
+						cat,
+						update_modified=False,
+					)
+				except Exception as e:
+					frappe.logger().error(f"Failed to update Category for '{sub}': {e!s}")
 
 
 def ensure_crm_sources():
@@ -124,7 +246,7 @@ def ensure_knaps_crm_workspace():
 	card_pattern = frappe.get_app_path("dhanada", "dhanada", "number_card", "*", "*.json")
 	for cf in sorted(glob.glob(card_pattern)):
 		try:
-			with open(cf) as f:
+			with open(cf) as f:  # nosemgrep: frappe-security-file-traversal - trusted internal file
 				data = json.load(f)
 			name = data.get("name")
 			if not name:
@@ -143,7 +265,7 @@ def ensure_knaps_crm_workspace():
 	ws_path = frappe.get_app_path("dhanada", "dhanada", "workspace", "knaps_crm", "knaps_crm.json")
 	if os.path.exists(ws_path):
 		try:
-			with open(ws_path) as f:
+			with open(ws_path) as f:  # nosemgrep: frappe-security-file-traversal - trusted internal file
 				ws_data = json.load(f)
 			ws_name = ws_data.get("name", "KNAPS CRM")
 			if frappe.db.exists("Workspace", ws_name):
@@ -160,7 +282,7 @@ def ensure_knaps_crm_workspace():
 	sb_path = frappe.get_app_path("dhanada", "workspace_sidebar", "knaps_crm.json")
 	if os.path.exists(sb_path):
 		try:
-			with open(sb_path) as f:
+			with open(sb_path) as f:  # nosemgrep: frappe-security-file-traversal - trusted internal file
 				sb_data = json.load(f)
 			sb_name = sb_data.get("name", "KNAPS CRM")
 			if frappe.db.exists("Workspace Sidebar", sb_name):
@@ -190,7 +312,7 @@ def ensure_knaps_crm_desktop_icon():
 		"icon_type": "App",
 		"idx": 5,
 		"label": "KNAPS CRM",
-		"link": "/knaps-crm",
+		"link": "/desk/knaps-crm",
 		"link_type": "External",
 		"logo_url": "/assets/dhanada/images/CRM.jpg",
 		"name": "KNAPS CRM",
@@ -200,8 +322,10 @@ def ensure_knaps_crm_desktop_icon():
 
 	if os.path.exists(icon_path):
 		try:
-			with open(icon_path) as f:
+			with open(icon_path) as f:  # nosemgrep: frappe-security-file-traversal - trusted internal file
 				loaded_data = json.load(f)
+				loaded_data.pop("modified", None)
+				loaded_data.pop("creation", None)
 				icon_data.update(loaded_data)
 		except Exception as e:
 			frappe.logger().error(f"Failed to read Desktop Icon file {icon_path}: {e!s}")
@@ -253,8 +377,10 @@ def ensure_sif_desktop_icon():
 
 	if os.path.exists(icon_path):
 		try:
-			with open(icon_path) as f:
+			with open(icon_path) as f:  # nosemgrep: frappe-security-file-traversal - trusted internal file
 				loaded_data = json.load(f)
+				loaded_data.pop("modified", None)
+				loaded_data.pop("creation", None)
 				icon_data.update(loaded_data)
 		except Exception as e:
 			frappe.logger().error(f"Failed to read Desktop Icon file {icon_path}: {e!s}")
@@ -301,8 +427,10 @@ def boot_knaps_crm(bootinfo):
 				{
 					"app_name": "knaps_crm",
 					"app_title": "KNAPS CRM",
-					"app_route": "/knaps-crm",
+					"app_route": "/desk/knaps-crm",
 					"app_logo_url": "/assets/dhanada/images/CRM.jpg",
+					"on_apps_screen": True,
+					"sequence_id": 200,
 					"modules": ["Dhanada"],
 					"workspaces": ["KNAPS CRM"],
 				}
@@ -313,14 +441,14 @@ def boot_knaps_crm(bootinfo):
 		existing = next((d for d in bootinfo.desktop_icons if d.get("label") == "KNAPS CRM"), None)
 		if existing:
 			existing["logo_url"] = "/assets/dhanada/images/CRM.jpg"
-			existing["link"] = "/knaps-crm"
+			existing["link"] = "/desk/knaps-crm"
 			existing["hidden"] = 0
 		else:
 			bootinfo.desktop_icons.append(
 				{
 					"label": "KNAPS CRM",
 					"bg_color": "gray",
-					"link": "/knaps-crm",
+					"link": "/desk/knaps-crm",
 					"link_type": "External",
 					"app": "dhanada",
 					"icon_type": "App",
