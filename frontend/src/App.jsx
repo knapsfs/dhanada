@@ -31,9 +31,6 @@ import NationalPensionSystem from './pages/NationalPensionSystem';
 import SmallSavingsSchemes from './pages/SmallSavingsSchemes';
 import MutualFunds from './pages/MutualFunds';
 
-// CRM Portal
-import KnapsCrmPortal from './pages/KnapsCrmPortal';
-
 // Customer-Facing Form Workflows
 import RiskProfilerWorkflowPage from './pages/forms/RiskProfilerWorkflowPage';
 import ClientOnboardingWorkflowPage from './pages/forms/ClientOnboardingWorkflowPage';
@@ -49,8 +46,6 @@ import ErrorBoundary from './components/ErrorBoundary';
 
 function App() {
   const isExcludedRoute = typeof window !== 'undefined' && (
-    window.location.pathname.startsWith('/knaps-crm') ||
-    window.location.pathname.startsWith('/crm') ||
     window.location.pathname.startsWith('/forms')
   );
 
@@ -131,12 +126,6 @@ function App() {
             {/* Post Office Small Savings Schemes Routes */}
             <Route path="/post-office-small-savings-schemes" element={<SmallSavingsSchemes />} />
             <Route path="/products/post-office-small-savings-schemes" element={<SmallSavingsSchemes />} />
-
-            {/* Modern KNAPS CRM Portal Routes */}
-            <Route path="/knaps-crm" element={<KnapsCrmPortal />} />
-            <Route path="/knaps-crm/*" element={<KnapsCrmPortal />} />
-            <Route path="/crm" element={<KnapsCrmPortal />} />
-            <Route path="/crm/*" element={<KnapsCrmPortal />} />
 
             {/* Dedicated Customer Form Workflow Routes */}
             <Route path="/forms/risk-profiler/:token" element={<RiskProfilerWorkflowPage />} />

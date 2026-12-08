@@ -108,10 +108,8 @@ website_route_rules = [
 	{"from_route": "/fixed-income-products", "to_route": "knaps"},
 	{"from_route": "/nps", "to_route": "knaps"},
 	{"from_route": "/national-pension-system", "to_route": "knaps"},
-	{"from_route": "/knaps-crm", "to_route": "knaps"},
-	{"from_route": "/knaps-crm/<path:app_path>", "to_route": "knaps"},
-	# {"from_route": "/crm", "to_route": "knaps"},
-	# {"from_route": "/crm/<path:app_path>", "to_route": "knaps"},
+	{"from_route": "/knaps-crm", "to_route": "knaps_crm"},
+	{"from_route": "/knaps-crm/<path:app_path>", "to_route": "knaps_crm"},
 	{"from_route": "/forms", "to_route": "knaps"},
 	{"from_route": "/forms/<path:app_path>", "to_route": "knaps"},
 ]
