@@ -469,11 +469,11 @@ def search_clients_for_mapping(lead_id: str, query: str | None = None):
 		return {
 			"name": row.name,
 			"client_name": row.client_name,
-			"client_type": row.client_type or "Individual",
-			"client_status": row.client_status or "Active",
+			"client_type": row.type or "Individual",
+			"client_status": row.status or "Active",
 			"kyc_status": row.kyc_status or "Pending",
-			"email": row.email or "",
-			"mobile_no": row.mobile_no or "",
+			"email": row.primary_email or "",
+			"mobile_no": row.primary_mobile or "",
 			"pan": _mask_pan(row.pan),
 			"risk_profile": row.risk_profile or "Not Assessed",
 			"match_reason": match_reason or "",
@@ -493,13 +493,13 @@ def search_clients_for_mapping(lead_id: str, query: str | None = None):
 		if last10 and len(last10) >= 7:
 			matches = frappe.db.sql(
 				"""
-				SELECT name, client_name, client_type, client_status, kyc_status, email, mobile_no, pan, risk_profile, lead
+				SELECT name, client_name, type, status, kyc_status, primary_email, primary_mobile, pan, risk_profile, lead
 				FROM `tabClient`
-				WHERE mobile_no LIKE %s OR alternate_mobile_no LIKE %s
+				WHERE primary_mobile LIKE %s OR whatsapp_number LIKE %s OR alternate_mobile_no LIKE %s
 				ORDER BY client_name ASC
 				LIMIT 10
 				""",
-				(f"%{last10}%", f"%{last10}%"),
+				(f"%{last10}%", f"%{last10}%", f"%{last10}%"),
 				as_dict=True,
 			)
 			for m in matches:
@@ -511,9 +511,9 @@ def search_clients_for_mapping(lead_id: str, query: str | None = None):
 	if lead_email and "@" in lead_email:
 		matches = frappe.db.sql(
 			"""
-			SELECT name, client_name, client_type, client_status, kyc_status, email, mobile_no, pan, risk_profile, lead
+			SELECT name, client_name, type, status, kyc_status, primary_email, primary_mobile, pan, risk_profile, lead
 			FROM `tabClient`
-			WHERE LOWER(TRIM(email)) = %s
+			WHERE LOWER(TRIM(primary_email)) = %s
 			ORDER BY client_name ASC
 			LIMIT 10
 			""",
@@ -529,7 +529,7 @@ def search_clients_for_mapping(lead_id: str, query: str | None = None):
 	if lead_name and len(lead_name) >= 3:
 		matches = frappe.db.sql(
 			"""
-			SELECT name, client_name, client_type, client_status, kyc_status, email, mobile_no, pan, risk_profile, lead
+			SELECT name, client_name, type, status, kyc_status, primary_email, primary_mobile, pan, risk_profile, lead
 			FROM `tabClient`
 			WHERE LOWER(TRIM(client_name)) = %s
 			ORDER BY client_name ASC
@@ -550,18 +550,19 @@ def search_clients_for_mapping(lead_id: str, query: str | None = None):
 		q_wild = f"%{q}%"
 		search_rows = frappe.db.sql(
 			"""
-			SELECT name, client_name, client_type, client_status, kyc_status, email, mobile_no, pan, risk_profile, lead
+			SELECT name, client_name, type, status, kyc_status, primary_email, primary_mobile, pan, risk_profile, lead
 			FROM `tabClient`
 			WHERE name LIKE %s
 			   OR client_name LIKE %s
-			   OR email LIKE %s
-			   OR mobile_no LIKE %s
+			   OR primary_email LIKE %s
+			   OR primary_mobile LIKE %s
+			   OR whatsapp_number LIKE %s
 			   OR alternate_mobile_no LIKE %s
 			   OR pan LIKE %s
 			ORDER BY client_name ASC
 			LIMIT 25
 			""",
-			(q_wild, q_wild, q_wild, q_wild, q_wild, q_wild),
+			(q_wild, q_wild, q_wild, q_wild, q_wild, q_wild, q_wild),
 			as_dict=True,
 		)
 		for r in search_rows:
@@ -675,8 +676,9 @@ def get_clients(search: str | None = None, limit: int = 100):
 		s = f"%{search.strip()}%"
 		or_filters = [
 			["Client", "client_name", "like", s],
-			["Client", "email", "like", s],
-			["Client", "mobile_no", "like", s],
+			["Client", "primary_email", "like", s],
+			["Client", "primary_mobile", "like", s],
+			["Client", "whatsapp_number", "like", s],
 			["Client", "pan", "like", s],
 			["Client", "name", "like", s],
 		]
@@ -687,10 +689,12 @@ def get_clients(search: str | None = None, limit: int = 100):
 		fields=[
 			"name",
 			"client_name",
-			"client_type",
-			"client_status",
-			"email",
-			"mobile_no",
+			"type",
+			"classification",
+			"status",
+			"primary_email",
+			"primary_mobile",
+			"whatsapp_number",
 			"pan",
 			"kyc_status",
 			"city",
@@ -713,6 +717,10 @@ def get_clients(search: str | None = None, limit: int = 100):
 
 	now = now_datetime()
 	for c in clients:
+		c["client_type"] = c.get("type") or "Individual"
+		c["client_status"] = c.get("status") or "Active"
+		c["email"] = c.get("primary_email") or ""
+		c["mobile_no"] = c.get("primary_mobile") or ""
 		if c.get("last_contacted_on"):
 			contact_dt = get_datetime(c["last_contacted_on"])
 			days = (now - contact_dt).days
@@ -779,6 +787,10 @@ def get_client_details(client_name: str):
 
 	client_doc = frappe.get_doc("Client", client_name)
 	client = client_doc.as_dict()
+	client["client_type"] = client.get("type") or "Individual"
+	client["client_status"] = client.get("status") or "Active"
+	client["email"] = client.get("primary_email") or ""
+	client["mobile_no"] = client.get("primary_mobile") or ""
 
 	now = now_datetime()
 	if client.get("last_contacted_on"):
@@ -1127,8 +1139,8 @@ def update_client_onboarding_details(client_name: str, payload: dict | str | Non
 		"first_name": "first_name",
 		"last_name": "last_name",
 		"salutation": "salutation",
-		"email": "email",
-		"mobile_no": "mobile_no",
+		"email": "primary_email",
+		"mobile_no": "primary_mobile",
 		"alternate_mobile_no": "alternate_mobile_no",
 		"pan": "pan",
 		"dob": "dob",
@@ -1155,7 +1167,7 @@ def update_client_onboarding_details(client_name: str, payload: dict | str | Non
 
 	# Apply normalizations to client_doc Select fields
 	if "client_type" in payload:
-		client_doc.client_type = _normalize_client_type(payload.get("client_type"))
+		client_doc.type = _normalize_client_type(payload.get("client_type"))
 	if "kyc_status" in payload:
 		client_doc.kyc_status = _normalize_kyc_status(payload.get("kyc_status"), "client")
 	if "investor_category" in payload:

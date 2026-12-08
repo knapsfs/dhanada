@@ -331,6 +331,7 @@ fixtures = [
 	"Workflow",
 	"Workflow State",
 	"Category",
+	"Relation",
 	{
 		"dt": "SIF Investment Strategy Subcategory",
 		"filters": [

@@ -431,7 +431,7 @@ def boot_knaps_crm(bootinfo):
 					"app_logo_url": "/assets/dhanada/images/CRM.jpg",
 					"on_apps_screen": True,
 					"sequence_id": 200,
-					"modules": ["Dhanada"],
+					"modules": ["Knaps CRM"],
 					"workspaces": ["KNAPS CRM"],
 				}
 			)

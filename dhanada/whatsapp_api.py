@@ -98,7 +98,9 @@ def find_crm_record_by_phone(phone_digits: str) -> tuple[str | None, str | None]
 	if not last10:
 		return None, None
 
-	client = frappe.db.get_value("Client", {"mobile_no": ["like", f"%{last10}%"]}, "name")
+	client = frappe.db.get_value("Client", {"primary_mobile": ["like", f"%{last10}%"]}, "name")
+	if not client:
+		client = frappe.db.get_value("Client", {"whatsapp_number": ["like", f"%{last10}%"]}, "name")
 	if client:
 		return "Client", client
 
@@ -227,7 +229,13 @@ def get_crm_whatsapp_conversations(doctype: str, name: str, page: int = 1, page_
 			m.sent_at_formatted = ""
 
 	doc = frappe.get_doc(doctype, name)
-	raw_phone = getattr(doc, "mobile_no", None) or getattr(doc, "phone", None) or ""
+	raw_phone = (
+		getattr(doc, "whatsapp_number", None)
+		or getattr(doc, "primary_mobile", None)
+		or getattr(doc, "mobile_no", None)
+		or getattr(doc, "phone", None)
+		or ""
+	)
 	clean_phone = clean_phone_number(raw_phone)
 	is_session_active, session_expires_at = get_whatsapp_session_status(doctype, name)
 

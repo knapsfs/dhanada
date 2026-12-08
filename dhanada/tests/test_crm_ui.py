@@ -13,12 +13,12 @@ class TestCRMUI(FrappeTestCase):
 
 	def test_workspace_exists_and_configured(self):
 		"""
-		Verify KNAPS CRM Desk Workspace exists, is public, and is mapped to module Dhanada.
+		Verify KNAPS CRM Desk Workspace exists, is public, and is mapped to module Knaps CRM.
 		"""
 		self.assertTrue(frappe.db.exists("Workspace", "KNAPS CRM"))
 		ws = frappe.get_doc("Workspace", "KNAPS CRM")
 		self.assertEqual(ws.title, "KNAPS CRM")
-		self.assertEqual(ws.module, "Dhanada")
+		self.assertEqual(ws.module, "Knaps CRM")
 		self.assertEqual(ws.public, 1)
 
 		# Verify shortcuts
@@ -150,7 +150,7 @@ class TestCRMUI(FrappeTestCase):
 			card = frappe.get_doc("Number Card", name)
 			self.assertEqual(card.document_type, doctype)
 			self.assertEqual(card.function, fn)
-			self.assertEqual(card.module, "Dhanada")
+			self.assertEqual(card.module, "Knaps CRM")
 
 	def test_lead_and_client_links_configured(self):
 		"""

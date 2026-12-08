@@ -1525,16 +1525,22 @@ def convert_lead_to_client(lead_id: str):
 	valid_kyc_options = ["Pending", "Submitted", "Verified", "Rejected"]
 	mapped_kyc = raw_kyc if raw_kyc in valid_kyc_options else "Pending"
 
+	client_type_val = ob_data.client_type or lead.lead_type or "Individual"
+	if client_type_val == "Family Office":
+		client_type_val = "Family"
+
 	client_doc = frappe.get_doc(
 		{
 			"doctype": "Client",
-			"client_type": ob_data.client_type or lead.lead_type or "Individual",
+			"type": client_type_val,
+			"classification": "Resident" if client_type_val == "Individual" else client_type_val,
 			"salutation": ob_data.salutation or lead.salutation or "",
 			"first_name": first_name or lead.first_name or "Valued",
 			"last_name": last_name or lead.last_name or "Client",
 			"client_name": ob_data.full_name or lead.lead_name or f"{first_name} {last_name}".strip(),
-			"email": ob_data.email or lead.email or "",
-			"mobile_no": ob_data.mobile_no or lead.mobile_no or "",
+			"primary_email": ob_data.email or lead.email or "",
+			"primary_mobile": ob_data.mobile_no or lead.mobile_no or "",
+			"is_whatsapp_no": 1,
 			"alternate_mobile_no": ob_data.alternate_mobile_no or lead.alternate_mobile_no or "",
 			"pan": ob_data.pan,
 			"pan_verification_status": "Verified",
@@ -1547,7 +1553,7 @@ def convert_lead_to_client(lead_id: str):
 			"state": ob_data.state or "",
 			"pincode": ob_data.pincode or "",
 			"country": ob_data.country or lead.country or "India",
-			"client_status": "Active",
+			"status": "Active",
 			"client_owner": client_owner,
 			"acquisition_source": lead.source or "Website",
 			"onboarding_date": nowdate(),

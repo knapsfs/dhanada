@@ -1,0 +1,662 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "allow_rename": 1,
+ "creation": "2026-10-15 12:47:00.000000",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "column_break_icgq",
+  "label",
+  "column_break_jbps",
+  "status",
+  "section_break_awva",
+  "client_name",
+  "classification",
+  "type",
+  "column_break_ojny",
+  "pan",
+  "pan_verification_status",
+  "kyc_status",
+  "dob",
+  "pob",
+  "column_break_luyo",
+  "primary_mobile",
+  "mobile_declaration",
+  "is_whatsapp_no",
+  "whatsapp_number",
+  "alternate_mobile_no",
+  "column_break_iftc",
+  "primary_email",
+  "email_declaration",
+  "salutation",
+  "first_name",
+  "last_name",
+  "gender",
+  "section_break_rker",
+  "proprietor",
+  "section_break_fnia",
+  "uuid",
+  "column_break_mawq",
+  "client_image",
+  "contact_details_tab",
+  "email_addresses",
+  "address_and_contact_tab",
+  "address_section",
+  "address_line1",
+  "address_line2",
+  "city",
+  "column_break_address",
+  "state",
+  "pincode",
+  "country",
+  "address_and_contact_section",
+  "address_html",
+  "relationship_tab",
+  "client_owner",
+  "acquisition_source",
+  "onboarding_date",
+  "column_break_rel",
+  "lead",
+  "family",
+  "family_role",
+  "contact",
+  "organization",
+  "notes_section",
+  "notes",
+  "latest_remark",
+  "last_contacted_on",
+  "last_contacted_by",
+  "investment_tab",
+  "investor_category",
+  "risk_profile",
+  "investment_objectives",
+  "column_break_inv",
+  "investment_horizon",
+  "investment_experience",
+  "investment_capacity",
+  "financial_tab",
+  "total_invested_value",
+  "current_portfolio_value",
+  "column_break_fin",
+  "total_invested_amount",
+  "total_current_valuation",
+  "last_investment_date",
+  "dashboard_tab"
+ ],
+ "fields": [
+  {
+   "fieldname": "column_break_icgq",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "label",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Label"
+  },
+  {
+   "fieldname": "column_break_jbps",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Active",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Active\nInactive\nDeceased",
+   "sort_options": 1
+  },
+  {
+   "fieldname": "section_break_awva",
+   "fieldtype": "Section Break"
+  },
+  {
+   "allow_in_quick_entry": 1,
+   "columns": 2,
+   "fieldname": "client_name",
+   "fieldtype": "Data",
+   "in_filter": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Name",
+   "placeholder": "Client Name",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "default": "Resident",
+   "fieldname": "classification",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Classification",
+   "options": "Resident\nNRI\nMinor\nSole Proprietor\nOrganization\nFamily",
+   "reqd": 1
+  },
+  {
+   "default": "Individual",
+   "fieldname": "type",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Type",
+   "options": "Individual\nOrganization\nFamily",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_ojny",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_in_quick_entry": 1,
+   "fieldname": "pan",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "PAN",
+   "placeholder": "Enter PAN Number",
+   "search_index": 1
+  },
+  {
+   "default": "Unverified",
+   "fieldname": "pan_verification_status",
+   "fieldtype": "Select",
+   "label": "PAN Verification Status",
+   "options": "Unverified\nVerified\nFailed"
+  },
+  {
+   "default": "Pending",
+   "fieldname": "kyc_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "KYC Status",
+   "options": "Pending\nSubmitted\nVerified\nRejected",
+   "search_index": 1
+  },
+  {
+   "depends_on": "eval:doc.classification != \"Sole Proprietor\"",
+   "fieldname": "dob",
+   "fieldtype": "Date",
+   "label": "Date Of Birth/Incorporation",
+   "placeholder": "DD-MM-YYYY"
+  },
+  {
+   "depends_on": "eval:doc.classification != \"Sole Proprietor\"",
+   "fieldname": "pob",
+   "fieldtype": "Data",
+   "label": "Place of Birth/Incorporation",
+   "placeholder": "City/District"
+  },
+  {
+   "fieldname": "column_break_luyo",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_in_quick_entry": 1,
+   "fieldname": "primary_mobile",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Primary Mobile",
+   "options": "Phone",
+   "search_index": 1
+  },
+  {
+   "default": "Self",
+   "fieldname": "mobile_declaration",
+   "fieldtype": "Select",
+   "label": "Mobile Declaration",
+   "options": "Self\nSpouse\nParent\nSibling\nChildren\nPOA\nCustodian\nOthers"
+  },
+  {
+   "default": "1",
+   "fieldname": "is_whatsapp_no",
+   "fieldtype": "Check",
+   "label": "Is Whatsapp No?"
+  },
+  {
+   "fieldname": "whatsapp_number",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Whatsapp Number",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "alternate_mobile_no",
+   "fieldtype": "Data",
+   "label": "Alternate Mobile No",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "column_break_iftc",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_in_quick_entry": 1,
+   "columns": 3,
+   "fieldname": "primary_email",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Primary Email",
+   "options": "Email",
+   "search_index": 1
+  },
+  {
+   "default": "Self",
+   "fieldname": "email_declaration",
+   "fieldtype": "Select",
+   "label": "Email Declaration",
+   "options": "Self\nSpouse\nParent\nSibling\nChildren\nPOA\nCustodian\nOthers"
+  },
+  {
+   "fieldname": "salutation",
+   "fieldtype": "Link",
+   "label": "Salutation",
+   "options": "Salutation"
+  },
+  {
+   "fieldname": "first_name",
+   "fieldtype": "Data",
+   "label": "First Name"
+  },
+  {
+   "fieldname": "last_name",
+   "fieldtype": "Data",
+   "label": "Last Name"
+  },
+  {
+   "fieldname": "gender",
+   "fieldtype": "Link",
+   "label": "Gender",
+   "options": "Gender"
+  },
+  {
+   "fieldname": "section_break_rker",
+   "fieldtype": "Section Break"
+  },
+  {
+   "depends_on": "eval: doc.classification == \"Sole Proprietor\"",
+   "fieldname": "proprietor",
+   "fieldtype": "Link",
+   "label": "Proprietor Details",
+   "link_filters": "[[\"Client\",\"classification\",\"=\",\"Resident\"]]",
+   "mandatory_depends_on": "eval: doc.classification == \"Sole Proprietor\"",
+   "options": "Client"
+  },
+  {
+   "fieldname": "section_break_fnia",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "uuid",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "UUID",
+   "read_only": 1,
+   "report_hide": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "column_break_mawq",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "client_image",
+   "fieldtype": "Attach Image",
+   "hidden": 1,
+   "label": "Client Image"
+  },
+  {
+   "depends_on": "eval: !doc.__islocal;",
+   "fieldname": "contact_details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Contact Details"
+  },
+  {
+   "fieldname": "email_addresses",
+   "fieldtype": "Table",
+   "label": "Email Addresses",
+   "options": "Contact Email"
+  },
+  {
+   "fieldname": "address_and_contact_tab",
+   "fieldtype": "Tab Break",
+   "label": "Addresses"
+  },
+  {
+   "fieldname": "address_section",
+   "fieldtype": "Section Break",
+   "label": "Address Details"
+  },
+  {
+   "fieldname": "address_line1",
+   "fieldtype": "Data",
+   "label": "Address Line 1"
+  },
+  {
+   "fieldname": "address_line2",
+   "fieldtype": "Data",
+   "label": "Address Line 2"
+  },
+  {
+   "fieldname": "city",
+   "fieldtype": "Data",
+   "label": "City"
+  },
+  {
+   "fieldname": "column_break_address",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Data",
+   "label": "State"
+  },
+  {
+   "fieldname": "pincode",
+   "fieldtype": "Data",
+   "label": "Pincode"
+  },
+  {
+   "default": "India",
+   "fieldname": "country",
+   "fieldtype": "Link",
+   "label": "Country",
+   "options": "Country"
+  },
+  {
+   "depends_on": "eval: !doc.__islocal",
+   "fieldname": "address_and_contact_section",
+   "fieldtype": "Section Break",
+   "label": "Linked Addresses"
+  },
+  {
+   "depends_on": "eval: !doc.__islocal",
+   "fieldname": "address_html",
+   "fieldtype": "HTML",
+   "label": "Address HTML",
+   "read_only": 1
+  },
+  {
+   "fieldname": "relationship_tab",
+   "fieldtype": "Tab Break",
+   "label": "Relationship Management"
+  },
+  {
+   "fieldname": "client_owner",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Client Owner / RM",
+   "options": "User"
+  },
+  {
+   "fieldname": "acquisition_source",
+   "fieldtype": "Link",
+   "label": "Acquisition Source",
+   "options": "Lead Source"
+  },
+  {
+   "fieldname": "onboarding_date",
+   "fieldtype": "Date",
+   "label": "Onboarding Date"
+  },
+  {
+   "fieldname": "column_break_rel",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "lead",
+   "fieldtype": "Link",
+   "label": "Converted From Lead",
+   "options": "Lead"
+  },
+  {
+   "fieldname": "family",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Family Group",
+   "options": "Family"
+  },
+  {
+   "fieldname": "family_role",
+   "fieldtype": "Data",
+   "label": "Family Role"
+  },
+  {
+   "fieldname": "contact",
+   "fieldtype": "Link",
+   "label": "Linked Contact",
+   "options": "Contact"
+  },
+  {
+   "fieldname": "organization",
+   "fieldtype": "Link",
+   "label": "Organization",
+   "options": "Client"
+  },
+  {
+   "fieldname": "notes_section",
+   "fieldtype": "Section Break",
+   "label": "Notes & Activity"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "latest_remark",
+   "fieldtype": "Small Text",
+   "label": "Latest Remark"
+  },
+  {
+   "fieldname": "last_contacted_on",
+   "fieldtype": "Datetime",
+   "label": "Last Contacted On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_contacted_by",
+   "fieldtype": "Link",
+   "label": "Last Contacted By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "investment_tab",
+   "fieldtype": "Tab Break",
+   "label": "Investment Profile"
+  },
+  {
+   "fieldname": "investor_category",
+   "fieldtype": "Select",
+   "label": "Investor Category",
+   "options": "\nRetail\nHNI\nUHNI\nCorporate\nNRI\nFamily Office"
+  },
+  {
+   "fieldname": "risk_profile",
+   "fieldtype": "Select",
+   "label": "Risk Profile",
+   "options": "\nConservative\nModerate\nAggressive\nVery Aggressive"
+  },
+  {
+   "fieldname": "investment_objectives",
+   "fieldtype": "Select",
+   "label": "Investment Objectives",
+   "options": "\nWealth Creation\nCapital Preservation\nRegular Income\nTax Planning\nRetirement Planning"
+  },
+  {
+   "fieldname": "column_break_inv",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "investment_horizon",
+   "fieldtype": "Select",
+   "label": "Investment Horizon",
+   "options": "\nShort Term (< 1 Year)\nMedium Term (1-3 Years)\nLong Term (3-5 Years)\nVery Long Term (5+ Years)"
+  },
+  {
+   "fieldname": "investment_experience",
+   "fieldtype": "Select",
+   "label": "Investment Experience",
+   "options": "\nBeginner\nIntermediate\nExperienced\nExpert"
+  },
+  {
+   "fieldname": "investment_capacity",
+   "fieldtype": "Currency",
+   "label": "Investment Capacity"
+  },
+  {
+   "fieldname": "financial_tab",
+   "fieldtype": "Tab Break",
+   "label": "Financial Summary"
+  },
+  {
+   "default": "0",
+   "fieldname": "total_invested_value",
+   "fieldtype": "Currency",
+   "label": "Total Invested Value",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "current_portfolio_value",
+   "fieldtype": "Currency",
+   "label": "Current Portfolio Value",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_fin",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "total_invested_amount",
+   "fieldtype": "Currency",
+   "label": "Total Invested Amount",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "total_current_valuation",
+   "fieldtype": "Currency",
+   "label": "Total Current Valuation",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_investment_date",
+   "fieldtype": "Date",
+   "label": "Last Investment Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dashboard_tab",
+   "fieldtype": "Tab Break",
+   "label": "Dashboard",
+   "show_dashboard": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "image_field": "client_image",
+ "index_web_pages_for_search": 1,
+ "links": [
+  {
+   "group": "Family",
+   "link_doctype": "Family",
+   "link_fieldname": "family_head"
+  },
+  {
+   "group": "CRM",
+   "link_doctype": "Task",
+   "link_fieldname": "related_client"
+  },
+  {
+   "group": "CRM",
+   "link_doctype": "CRM Interaction",
+   "link_fieldname": "related_client"
+  },
+  {
+   "group": "Portfolio",
+   "link_doctype": "Renewal",
+   "link_fieldname": "client"
+  },
+  {
+   "group": "CRM",
+   "link_doctype": "Lead",
+   "link_fieldname": "client"
+  }
+ ],
+ "modified": "2026-12-08 17:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Knaps CRM",
+ "name": "Client",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales User",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "search_fields": "pan, primary_mobile, primary_email, label",
+ "show_name_in_global_search": 1,
+ "show_title_field_in_link": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [
+  {
+   "color": "Green",
+   "title": "Active"
+  },
+  {
+   "color": "Purple",
+   "title": "Inactive"
+  },
+  {
+   "color": "Red",
+   "title": "Deceased"
+  }
+ ],
+ "title_field": "client_name",
+ "track_changes": 1,
+ "track_seen": 1
+}

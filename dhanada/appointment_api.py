@@ -1,12 +1,12 @@
 # Copyright (c) 2026, KNAPS Private Limited and contributors
 # For license information, please see license.txt
 
-from datetime import datetime, timedelta
 import json
 import re
-import pytz
+from datetime import datetime, timedelta
 
 import frappe
+import pytz
 from frappe import _
 from frappe.utils import (
 	cint,
@@ -314,8 +314,12 @@ def get_available_slots(appointment_date=None):
 			for apt in existing_appointments:
 				apt_st_parts = [int(x) for x in str(apt.start_time).split(":")[:2]]
 				apt_et_parts = [int(x) for x in str(apt.end_time).split(":")[:2]]
-				apt_st = datetime(target_date.year, target_date.month, target_date.day, apt_st_parts[0], apt_st_parts[1])
-				apt_et = datetime(target_date.year, target_date.month, target_date.day, apt_et_parts[0], apt_et_parts[1])
+				apt_st = datetime(
+					target_date.year, target_date.month, target_date.day, apt_st_parts[0], apt_st_parts[1]
+				)
+				apt_et = datetime(
+					target_date.year, target_date.month, target_date.day, apt_et_parts[0], apt_et_parts[1]
+				)
 
 				# Apply buffer if configured
 				if buffer_mins > 0:
@@ -328,13 +332,15 @@ def get_available_slots(appointment_date=None):
 					unavailable_reason = "Booked"
 					break
 
-		slots.append({
-			"start_time": slot_start_str,
-			"end_time": slot_end_str,
-			"display_label": display_label,
-			"available": available,
-			"unavailable_reason": unavailable_reason,
-		})
+		slots.append(
+			{
+				"start_time": slot_start_str,
+				"end_time": slot_end_str,
+				"display_label": display_label,
+				"available": available,
+				"unavailable_reason": unavailable_reason,
+			}
+		)
 
 		# Step by slot interval
 		curr_dt = curr_dt + timedelta(minutes=interval)
@@ -432,9 +438,9 @@ def book_appointment_internal(
 	if conflicts:
 		conflict = conflicts[0]
 		frappe.throw(
-			_("The requested slot ({0} – {1}) has just been booked. Please choose another available slot.").format(
-				_format_time_label(start_time_clean), _format_time_label(end_time_clean)
-			),
+			_(
+				"The requested slot ({0} – {1}) has just been booked. Please choose another available slot."
+			).format(_format_time_label(start_time_clean), _format_time_label(end_time_clean)),
 			frappe.DuplicateEntryError,
 		)
 
@@ -442,21 +448,23 @@ def book_appointment_internal(
 	status = "Confirmed" if settings.get("auto_confirm") else "Pending"
 
 	# Build appointment document
-	apt_doc = frappe.get_doc({
-		"doctype": "Appointment",
-		"customer_name": customer_name.strip(),
-		"email": (email or "").strip().lower(),
-		"mobile_number": (phone or "").strip(),
-		"appointment_date": date_str,
-		"start_time": start_time_clean,
-		"end_time": end_time_clean,
-		"meeting_type": meeting_type or "Online",
-		"status": status,
-		"lead": lead_id or None,
-		"assigned_to": assigned_to or None,
-		"created_from": created_from,
-		"meeting_notes": notes or None,
-	})
+	apt_doc = frappe.get_doc(
+		{
+			"doctype": "Appointment",
+			"customer_name": customer_name.strip(),
+			"email": (email or "").strip().lower(),
+			"mobile_number": (phone or "").strip(),
+			"appointment_date": date_str,
+			"start_time": start_time_clean,
+			"end_time": end_time_clean,
+			"meeting_type": meeting_type or "Online",
+			"status": status,
+			"lead": lead_id or None,
+			"assigned_to": assigned_to or None,
+			"created_from": created_from,
+			"meeting_notes": notes or None,
+		}
+	)
 	apt_doc.insert(ignore_permissions=True)
 
 	if auto_commit:
@@ -698,7 +706,9 @@ def get_appointments(
 	for apt in appointments:
 		start_val = apt.get("start_time") if isinstance(apt, dict) else getattr(apt, "start_time", None)
 		end_val = apt.get("end_time") if isinstance(apt, dict) else getattr(apt, "end_time", None)
-		date_val = apt.get("appointment_date") if isinstance(apt, dict) else getattr(apt, "appointment_date", None)
+		date_val = (
+			apt.get("appointment_date") if isinstance(apt, dict) else getattr(apt, "appointment_date", None)
+		)
 		apt["start_time"] = str(start_val or "")
 		apt["end_time"] = str(end_val or "")
 		apt["appointment_date"] = str(date_val or "")
@@ -956,4 +966,3 @@ def update_appointment_status():
 	frappe.db.commit()
 
 	return {"success": True, "appointment": apt.as_dict()}
-
