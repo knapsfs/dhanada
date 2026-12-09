@@ -66,9 +66,6 @@
 											{{ client.client_name }}
 										</div>
 										<div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
-											<span class="text-[11px] text-ink-gray-5 font-medium">{{
-												client.name
-											}}</span>
 											<Badge
 												v-if="contactInfo(client).isOverdue"
 												:label="contactInfo(client).label"
@@ -83,9 +80,9 @@
 													/>
 												</template>
 											</Badge>
-											<span v-else class="text-[11px] text-ink-gray-5"
-												>· {{ contactInfo(client).label }}</span
-											>
+											<span v-else class="text-[11px] text-ink-gray-5">{{
+												contactInfo(client).label
+											}}</span>
 										</div>
 										<p
 											v-if="client.latest_remark"
@@ -106,10 +103,10 @@
 								>
 									<div class="min-w-0">
 										<div class="font-semibold text-ink-gray-9">
-											{{ client.mobile_no || "—" }}
+											{{ maskMobile(client.mobile_no) }}
 										</div>
 										<div class="text-xs text-ink-gray-6 truncate">
-											{{ client.email || "" }}
+											{{ maskEmail(client.email) }}
 										</div>
 									</div>
 								</ListCell>
@@ -425,7 +422,7 @@ import {
 import { List, ListCell, ListHeader, ListHeaderCell, ListRow, ListRows } from "frappe-ui/list";
 import { useCrmStore } from "../composables/useCrmStore";
 import { crmService } from "../services/crmService";
-import { formatContactDate, getContactStatus } from "../utils/crmContactUtils";
+import { formatContactDate, getContactStatus, maskEmail, maskMobile } from "../utils/crmContactUtils";
 import SendFormDialog from "../components/modals/SendFormDialog.vue";
 import EmailConversations from "../components/conversations/EmailConversations.vue";
 import WhatsAppConversations from "../components/conversations/WhatsAppConversations.vue";

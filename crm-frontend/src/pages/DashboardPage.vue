@@ -123,57 +123,48 @@
 						class="p-4 hover:bg-surface-blue-1/50 transition-colors cursor-pointer flex items-center justify-between gap-3 group"
 						@click="router.push(`/leads/${encodeURIComponent(lead.name)}`)"
 					>
-						<div class="flex items-center gap-3 min-w-0 flex-1">
-							<Avatar
-								:label="lead.lead_name || lead.name"
-								size="lg"
-								shape="circle"
-								theme="blue"
-								class="shrink-0"
-							/>
-							<div class="min-w-0 flex-1">
-								<div class="flex items-center gap-2 mb-1 flex-wrap">
-									<h3
-										class="text-[13px] font-bold text-ink-gray-9 group-hover:text-[#032e92] transition-colors truncate"
-									>
-										{{ lead.lead_name }}
-									</h3>
-									<Badge
-										:label="lead.status || 'New'"
-										:theme="getLeadStatusTheme(lead.status)"
-										variant="subtle"
-										size="md"
-									>
-										<template #prefix>
-											<span
-												:class="[
-													'w-1.5 h-1.5 rounded-full',
-													getStatusDotClass(lead.status),
-												]"
-												aria-hidden="true"
-											/>
-										</template>
-									</Badge>
-								</div>
-								<div
-									class="flex items-center gap-2 text-xs text-ink-gray-6 flex-wrap"
+						<div class="min-w-0 flex-1">
+							<div class="flex items-center gap-2 mb-1 flex-wrap">
+								<h3
+									class="text-[13px] font-bold text-ink-gray-9 group-hover:text-[#032e92] transition-colors truncate"
 								>
-									<Badge
-										:label="lead.product_interest || lead.source || 'General'"
-										theme="gray"
-										variant="outline"
-										size="sm"
-									/>
-									<span
-										class="font-medium shrink-0 inline-flex items-center gap-1 text-ink-gray-6"
-									>
+									{{ lead.lead_name }}
+								</h3>
+								<Badge
+									:label="lead.status || 'New'"
+									:theme="getLeadStatusTheme(lead.status)"
+									variant="subtle"
+									size="md"
+								>
+									<template #prefix>
 										<span
-											class="lucide-phone size-3 text-ink-gray-4"
+											:class="[
+												'w-1.5 h-1.5 rounded-full',
+												getStatusDotClass(lead.status),
+											]"
 											aria-hidden="true"
 										/>
-										<span>{{ lead.mobile_no || "No Phone" }}</span>
-									</span>
-								</div>
+									</template>
+								</Badge>
+							</div>
+							<div
+								class="flex items-center gap-2 text-xs text-ink-gray-6 flex-wrap"
+							>
+								<Badge
+									:label="lead.product_interest || lead.source || 'General'"
+									theme="gray"
+									variant="outline"
+									size="sm"
+								/>
+								<span
+									class="font-medium shrink-0 inline-flex items-center gap-1 text-ink-gray-6"
+								>
+									<span
+										class="lucide-phone size-3 text-ink-gray-4"
+										aria-hidden="true"
+									/>
+									<span>{{ lead.mobile_no || "No Phone" }}</span>
+								</span>
 							</div>
 						</div>
 
@@ -363,7 +354,7 @@
 <script setup>
 import { computed } from "vue";
 import { useRouter } from "vue-router";
-import { Avatar, Badge, Button } from "frappe-ui";
+import { Badge, Button } from "frappe-ui";
 import { useCrmStore } from "../composables/useCrmStore";
 
 const router = useRouter();

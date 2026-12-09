@@ -208,9 +208,6 @@
 											{{ lead.lead_name }}
 										</div>
 										<div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
-											<span class="text-[11px] text-ink-gray-5 font-medium">{{
-												lead.name
-											}}</span>
 											<Badge
 												v-if="contactInfo(lead).isOverdue"
 												:label="contactInfo(lead).label"
@@ -225,9 +222,9 @@
 													/>
 												</template>
 											</Badge>
-											<span v-else class="text-[11px] text-ink-gray-5"
-												>· {{ contactInfo(lead).label }}</span
-											>
+											<span v-else class="text-[11px] text-ink-gray-5">{{
+												contactInfo(lead).label
+											}}</span>
 										</div>
 										<p
 											v-if="lead.latest_remark"
@@ -246,10 +243,10 @@
 								>
 									<div class="min-w-0">
 										<div class="font-semibold text-ink-gray-9">
-											{{ lead.mobile_no || "—" }}
+											{{ maskMobile(lead.mobile_no) }}
 										</div>
 										<div class="text-xs text-ink-gray-6 truncate">
-											{{ lead.email || "" }}
+											{{ maskEmail(lead.email) }}
 										</div>
 									</div>
 								</ListCell>
@@ -263,6 +260,7 @@
 										theme="blue"
 										variant="subtle"
 										size="sm"
+										class="max-w-full"
 									/>
 								</ListCell>
 
@@ -441,7 +439,7 @@ import {
 import { List, ListCell, ListHeader, ListHeaderCell, ListRow, ListRows } from "frappe-ui/list";
 import { useCrmStore } from "../composables/useCrmStore";
 import { crmService } from "../services/crmService";
-import { formatShortDate, getContactStatus } from "../utils/crmContactUtils";
+import { formatShortDate, getContactStatus, maskEmail, maskMobile } from "../utils/crmContactUtils";
 
 const router = useRouter();
 const { state, openNewLeadModal, handleLeadDeleted } = useCrmStore();

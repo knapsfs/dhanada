@@ -79,3 +79,16 @@ export function formatShortDate(dateStr) {
 		return String(dateStr);
 	}
 }
+
+export function maskMobile(mobile) {
+	if (!mobile) return "—";
+	const digits = String(mobile).replace(/\D/g, "");
+	if (!digits) return "—";
+	if (digits.length <= 4) return "*".repeat(digits.length);
+	return "*****" + digits.slice(-4);
+}
+
+export function maskEmail(email) {
+	if (!email || !String(email).trim()) return "";
+	return "*****@*****";
+}
