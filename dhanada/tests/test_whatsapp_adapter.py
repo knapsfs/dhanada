@@ -7,7 +7,7 @@ from datetime import timedelta
 from unittest.mock import MagicMock, patch
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 from frappe.utils import now_datetime
 
 from dhanada.whatsapp_adapter import (
@@ -41,7 +41,7 @@ WHATSAPP_ENABLED = bool(os.environ.get("WHATSAPP_ACCESS_TOKEN"))
 WHATSAPP_ENABLED = bool(os.environ.get("WHATSAPP_ACCESS_TOKEN"))
 
 
-class TestWhatsAppAdapter(FrappeTestCase):
+class TestWhatsAppAdapter(IntegrationTestCase):
 	def setUp(self):
 		if not WHATSAPP_ENABLED:
 			self.skipTest("WhatsApp credentials not configured")

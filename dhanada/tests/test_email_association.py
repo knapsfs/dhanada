@@ -5,7 +5,7 @@ import os
 import unittest
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 
 from dhanada.crm_api import (
 	get_crm_conversations,
@@ -28,7 +28,7 @@ from dhanada.overrides.custom_email_account import CustomEmailAccount
 WHATSAPP_ENABLED = bool(os.environ.get("WHATSAPP_ACCESS_TOKEN"))
 
 
-class TestEmailAssociation(FrappeTestCase):
+class TestEmailAssociation(IntegrationTestCase):
 	def setUp(self):
 		super().setUp()
 		self.cleanup_test_records()
@@ -408,12 +408,16 @@ class TestEmailAssociation(FrappeTestCase):
 			}
 		).insert(ignore_permissions=True)
 
-		res = send_crm_email(
-			doctype="Lead",
-			name=lead.name,
-			subject="SIF Investment Strategy Discussion",
-			content="Hello from KNAPS CRM. Here are your requested investment documents.",
-		)
+		with unittest.mock.patch(
+			"frappe.email.doctype.email_queue.email_queue.EmailQueue.send",
+			return_value=None,
+		):
+			res = send_crm_email(
+				doctype="Lead",
+				name=lead.name,
+				subject="SIF Investment Strategy Discussion",
+				content="Hello from KNAPS CRM. Here are your requested investment documents.",
+			)
 
 		self.assertEqual(res["status"], "success")
 		self.assertIsNotNone(res["communication"])

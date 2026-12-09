@@ -2,11 +2,11 @@
 # See license.txt
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 from frappe.utils import now_datetime
 
 
-class TestCRMInteraction(FrappeTestCase):
+class TestCRMInteraction(IntegrationTestCase):
 	def setUp(self):
 		frappe.set_user("Administrator")
 		self.lead = frappe.get_doc(
