@@ -2,7 +2,7 @@
 # See license.txt
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 
 from dhanada.migration.crm_migration import (
 	map_legacy_status,
@@ -14,7 +14,7 @@ from dhanada.migration.crm_migration import (
 )
 
 
-class TestCRMMigration(FrappeTestCase):
+class TestCRMMigration(IntegrationTestCase):
 	def setUp(self):
 		frappe.set_user("Administrator")
 

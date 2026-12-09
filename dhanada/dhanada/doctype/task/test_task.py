@@ -2,11 +2,11 @@
 # See license.txt
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 from frappe.utils import today
 
 
-class TestTask(FrappeTestCase):
+class TestTask(IntegrationTestCase):
 	def setUp(self):
 		frappe.set_user("Administrator")
 		self.lead = frappe.get_doc(
