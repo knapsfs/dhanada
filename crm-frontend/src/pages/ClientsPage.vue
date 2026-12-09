@@ -59,55 +59,42 @@
 										router.push(`/clients/${encodeURIComponent(client.name)}`)
 									"
 								>
-									<div class="flex items-start gap-2.5 min-w-0">
-										<Avatar
-											:label="client.client_name || client.name"
-											size="md"
-											shape="circle"
-											theme="blue"
-											class="mt-0.5 shrink-0"
-										/>
-										<div class="min-w-0">
-											<div
-												class="text-[13px] font-bold text-ink-gray-9 hover:text-[#032e92] transition-colors truncate"
-											>
-												{{ client.client_name }}
-											</div>
-											<div
-												class="flex items-center gap-1.5 mt-0.5 flex-wrap"
-											>
-												<span
-													class="text-[11px] text-ink-gray-5 font-medium"
-													>{{ client.name }}</span
-												>
-												<Badge
-													v-if="contactInfo(client).isOverdue"
-													:label="contactInfo(client).label"
-													theme="amber"
-													variant="subtle"
-													size="sm"
-												>
-													<template #prefix>
-														<span
-															class="lucide-alert-triangle size-3"
-															aria-hidden="true"
-														/>
-													</template>
-												</Badge>
-												<span v-else class="text-[11px] text-ink-gray-5"
-													>· {{ contactInfo(client).label }}</span
-												>
-											</div>
-											<p
-												v-if="client.latest_remark"
-												class="text-xs text-ink-gray-6 italic mt-1 line-clamp-1 max-w-xs"
-											>
-												<span
-													class="font-semibold not-italic text-ink-gray-9"
-													>Remark: </span
-												>{{ client.latest_remark }}
-											</p>
+									<div class="min-w-0">
+										<div
+											class="text-[13px] font-bold text-ink-gray-9 hover:text-[#032e92] transition-colors truncate"
+										>
+											{{ client.client_name }}
 										</div>
+										<div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+											<span class="text-[11px] text-ink-gray-5 font-medium">{{
+												client.name
+											}}</span>
+											<Badge
+												v-if="contactInfo(client).isOverdue"
+												:label="contactInfo(client).label"
+												theme="amber"
+												variant="subtle"
+												size="sm"
+											>
+												<template #prefix>
+													<span
+														class="lucide-alert-triangle size-3"
+														aria-hidden="true"
+													/>
+												</template>
+											</Badge>
+											<span v-else class="text-[11px] text-ink-gray-5"
+												>· {{ contactInfo(client).label }}</span
+											>
+										</div>
+										<p
+											v-if="client.latest_remark"
+											class="text-xs text-ink-gray-6 italic mt-1 line-clamp-1 max-w-xs"
+										>
+											<span class="font-semibold not-italic text-ink-gray-9"
+												>Remark: </span
+											>{{ client.latest_remark }}
+										</p>
 									</div>
 								</ListCell>
 
@@ -427,7 +414,6 @@ import { ref, computed } from "vue";
 import { useRouter } from "vue-router";
 import {
 	Alert,
-	Avatar,
 	Badge,
 	Button,
 	Dialog,

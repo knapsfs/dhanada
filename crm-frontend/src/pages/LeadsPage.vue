@@ -201,55 +201,42 @@
 									class="cursor-pointer"
 									@click="router.push(`/leads/${encodeURIComponent(lead.name)}`)"
 								>
-									<div class="flex items-start gap-2.5 min-w-0">
-										<Avatar
-											:label="lead.lead_name || lead.name"
-											size="md"
-											shape="circle"
-											theme="blue"
-											class="mt-0.5 shrink-0"
-										/>
-										<div class="min-w-0">
-											<div
-												class="text-[13px] font-bold text-ink-gray-9 hover:text-[#032e92] transition-colors truncate"
-											>
-												{{ lead.lead_name }}
-											</div>
-											<div
-												class="flex items-center gap-1.5 mt-0.5 flex-wrap"
-											>
-												<span
-													class="text-[11px] text-ink-gray-5 font-medium"
-													>{{ lead.name }}</span
-												>
-												<Badge
-													v-if="contactInfo(lead).isOverdue"
-													:label="contactInfo(lead).label"
-													theme="amber"
-													variant="subtle"
-													size="sm"
-												>
-													<template #prefix>
-														<span
-															class="lucide-alert-triangle size-3"
-															aria-hidden="true"
-														/>
-													</template>
-												</Badge>
-												<span v-else class="text-[11px] text-ink-gray-5"
-													>· {{ contactInfo(lead).label }}</span
-												>
-											</div>
-											<p
-												v-if="lead.latest_remark"
-												class="text-xs text-ink-gray-6 italic mt-1 line-clamp-1"
-											>
-												<span
-													class="font-semibold not-italic text-ink-gray-9"
-													>Remark: </span
-												>{{ lead.latest_remark }}
-											</p>
+									<div class="min-w-0">
+										<div
+											class="text-[13px] font-bold text-ink-gray-9 hover:text-[#032e92] transition-colors truncate"
+										>
+											{{ lead.lead_name }}
 										</div>
+										<div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+											<span class="text-[11px] text-ink-gray-5 font-medium">{{
+												lead.name
+											}}</span>
+											<Badge
+												v-if="contactInfo(lead).isOverdue"
+												:label="contactInfo(lead).label"
+												theme="amber"
+												variant="subtle"
+												size="sm"
+											>
+												<template #prefix>
+													<span
+														class="lucide-alert-triangle size-3"
+														aria-hidden="true"
+													/>
+												</template>
+											</Badge>
+											<span v-else class="text-[11px] text-ink-gray-5"
+												>· {{ contactInfo(lead).label }}</span
+											>
+										</div>
+										<p
+											v-if="lead.latest_remark"
+											class="text-xs text-ink-gray-6 italic mt-1 line-clamp-1"
+										>
+											<span class="font-semibold not-italic text-ink-gray-9"
+												>Remark: </span
+											>{{ lead.latest_remark }}
+										</p>
 									</div>
 								</ListCell>
 
@@ -442,7 +429,6 @@
 import { reactive, ref, computed } from "vue";
 import { useRouter } from "vue-router";
 import {
-	Avatar,
 	Badge,
 	Button,
 	DatePicker,

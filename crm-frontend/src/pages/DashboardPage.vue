@@ -11,34 +11,17 @@
 				]"
 				@click="router.push(kpi.to)"
 			>
-				<div class="flex items-start justify-between gap-2 mb-3">
+				<div class="mb-2.5">
 					<span
-						class="text-[11px] font-bold text-ink-gray-6 uppercase tracking-wider leading-snug"
+						class="text-[11px] font-bold text-ink-gray-6 uppercase tracking-wider leading-snug block"
 					>
 						{{ kpi.label }}
 					</span>
-					<div
-						:class="[
-							'w-8 h-8 rounded-5 flex items-center justify-center shrink-0 transition-transform group-hover:scale-110 ring-1 ring-inset',
-							kpi.iconBgClass,
-							kpi.iconColorClass,
-						]"
-					>
-						<span :class="[kpi.icon, 'size-4']" aria-hidden="true" />
-					</div>
 				</div>
-				<div class="flex items-end justify-between gap-2">
-					<div
-						class="text-2xl sm:text-[26px] font-extrabold text-ink-gray-9 group-hover:text-[#032e92] transition-colors tabular-nums leading-none"
-					>
-						{{ kpi.value }}
-					</div>
-					<span
-						class="text-[11px] font-semibold text-ink-gray-4 group-hover:text-[#032e92] transition-colors inline-flex items-center gap-0.5"
-					>
-						<span>View</span>
-						<span class="lucide-arrow-right size-3" aria-hidden="true" />
-					</span>
+				<div
+					class="text-2xl sm:text-[26px] font-extrabold text-ink-gray-9 group-hover:text-[#032e92] transition-colors tabular-nums leading-none"
+				>
+					{{ kpi.value }}
 				</div>
 			</div>
 		</div>
