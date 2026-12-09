@@ -1,258 +1,193 @@
 ```mermaid
 flowchart TD
-    subgraph P1_Entry["Phase 1: Entry Points"]
-        E_WEB["Website Lead (Form / Risk Profiler / Appointment)"]
-        E_MAN["Manual Lead (Phone / Walk-in / Referral / Campaign)"]
-        E_XSELL["Existing Client Cross-Sell (New Lead Linked to Existing Client)"]
-        E_REF_LEAD["Referral Lead (Demat / CASA / Loan)"]
-        E_MAN_CL["Manual Client Creation (No Lead Required)"]
-        E_REL_PROMO["Related Person Promotion (Existing Party Without Client)"]
-        E_DIR_HLD["Direct Holding / Migration Entry (Entry Reason Required)"]
+    subgraph Entry["1. Customer Entry"]
+        E_LEAD["New Lead (Website / Manual / Referral)"]
+        E_XSELL["Existing Client Cross-Sell (New Lead)"]
+        E_MAN_CL["Direct Client Onboarding (No Lead)"]
+        E_PROMO["Related Person Becoming Client"]
+        E_DIRECT["Direct Investment / Migration Entry"]
     end
 
-    subgraph P1_Lead["Phase 1: Lead Lifecycle and Unresolved Won Timing"]
-        L_NEW["Lead: New"]
-        L_CONT["Lead: Contacted"]
-        L_NURT["Lead: Nurturing"]
-        L_QUAL["Lead: Qualified"]
-        L_PROP["Lead: Proposal"]
-        L_OUT{"Lead Outcome?"}
-        L_LOST["Lead: Lost (Terminal)"]
-        L_JUNK["Lead: Junk (Terminal)"]
-        L_WON_TIME{"Unresolved Doc Rule: When Does Lead Become Won?"}
-        L_WON_EARLY["Lead: Won at Onboarding Agreement (New Client Scenario)"]
-        L_WON_LATE["Lead: Won After Application Issued (Cross-Sell Scenario)"]
+    subgraph Sales["2. Sales & Qualification"]
+        L_QUAL["Lead Qualification & Outcome (New -> Contacted / Nurturing -> Qualified -> Proposal)"]
+        L_DEC{"Lead Outcome?"}
+        L_LOST["Closed as Lost or Junk"]
+        L_WON_NOTE{"When Lead Marks Won (Unresolved Rule)"}
+        L_WON_EARLY["Won at Onboarding Agreement"]
     end
 
-    subgraph P1_Identity["Phase 1: Party, Client, and Family (Grouping Only)"]
-        DUP{"Party Duplicate Check (Strong / Medium / Weak / Minor)"}
-        P_NEW["Create New Party (UUID) + Identity Document (No Aadhaar in P1)"]
-        P_EXIST["Reuse Existing Party (or Review Queue if Duplicate Match)"]
-        C_EXIST_REUSE["Reuse Existing Client (Cross-Sell)"]
-        C_NEW["Create Client on Party (CL-000001: Onboarding -> Active <-> Dormant -> Closed)"]
-        C_TYPE{"Client Type?"}
-        C_IND["Individual / Minor Client"]
-        C_ORG["Organization Client (Company / HUF / Partnership / LLP / Trust / Society)"]
-        FAM["Optional Family & Family Membership (Grouping Only, Never Legal Owner)"]
+    subgraph Identity["3. Customer Identification & Setup"]
+        DUP{"Duplicate Check"}
+        P_NEW["Create Person or Entity Profile"]
+        P_EXIST["Reuse Existing Profile (Same Person)"]
+        C_REUSE["Reuse Existing Client"]
+        C_ONB["Client Onboarding & KYC (Onboarding -> Active)"]
+        C_TYPE{"Customer Type?"}
+        C_IND["Individual or Minor"]
+        C_ORG["Organization (Company / HUF / Trust / LLP / Partnership / Society)"]
+        REL["Family Grouping or Organization Governance"]
     end
 
-    subgraph P1_Catalog["Phase 1: Product Catalog (Regular Plans Only)"]
-        CAT_PRV["Provider (AMC / Insurer / Bank / NBFC / DP)"]
-        CAT_PRD["Product (15 Lines in 3 Commercial Shapes)"]
-        CAT_PLN["Plan (Unit of Sale + Category Detail + Transaction Rules + Rate Card / NAV History)"]
-        CAT_PRV --> CAT_PRD --> CAT_PLN
+    subgraph Product["4. Product Selection & Processing"]
+        CAT["Product Selection (Provider -> Product -> Plan)"]
+        SHAPE{"Product Path?"}
+        REF["Referral Case (Demat / Bank Account / Loan -> Opened or Disbursed -> Closed)"]
+        REF_NO["No Investment or AUM Created"]
+        APP["Application Processing (Draft -> Submitted -> In Process -> Approved / Rejected -> Issued / Cancelled)"]
+        L_WON_LATE["Won After Investment Issued"]
     end
 
-    subgraph P1_Fulfill["Phase 1: Commercial Shape and Application Lifecycle"]
-        SHAPE{"Commercial Shape?"}
-        REF_CASE["Referral Case (REF-2026-00001: Referred -> In Process -> Underwriting/Sanctioned/Disbursed or Opened -> Closed/Rejected)"]
-        REF_NO_HLD["No Holding and No AUM Created"]
-        APP_DRAFT["Application: Draft"]
-        APP_SUB["Application: Submitted"]
-        APP_PROC["Application: In Process"]
-        APP_DEC{"Application Decision?"}
-        APP_REJ["Application: Rejected (Terminal)"]
-        APP_APP["Application: Approved"]
-        APP_CAN["Application: Cancelled (Terminal)"]
-        APP_ISS["Application: Issued (Terminal) + Application Party Snapshot"]
+    subgraph Portfolio["5. Investment, Ownership & AUM"]
+        HLD["Investment / Holding (Active -> Matured / Lapsed / Claimed / Closed)"]
+        OWN["Ownership Assignment (Primary Owner, Joint Holders, Guardians, Nominees)"]
+        VAL["Valuation & Ongoing Servicing (Value Updates, Reviews, Reminders, Requests & Claims)"]
+        AUM{"Primary Owner Type? (Protection & Referrals Excluded)"}
+        AUM_P["Personal AUM"]
+        AUM_E["Entity AUM (Reported Separately)"]
     end
 
-    subgraph P1_Holding["Phase 1: Holding, Valuation, Servicing, and AUM"]
-        DIR_ID["Identify Existing Party / Client (or Create Party / Client) & Assign Ownership"]
-        HLD["Holding / Investment (HLD-2026-00001: Active -> Matured / Lapsed / Surrendered / Claimed / Closed)"]
-        HP["Holding Party (Owners Rank 1-3, Nominees 100%, Minor Guardian acts_for)"]
-        VAL["Valuation (Dated Rows, Reason Required if Below Invested Amount)"]
-        AUM_SPLIT{"AUM Attribution (Rank 1 Owner Only; Protection & Referrals Excluded)"}
-        AUM_PERS["Personal AUM"]
-        AUM_ENT["Entity AUM (Reported Separately)"]
-        SRV["Servicing (Service Request / Review / Reminder / Consent / Ownership Event)"]
+    subgraph Future["Phase 2 Future Scope"]
+        P2["Transactions & SIPs  |  Commission Reconciliation  |  Client Portal & Consent"]
     end
 
-    subgraph P2_Future["Phase 2: Transactions, Commission, and Portal"]
-        P2_TXN["Transactions (SIP / STP / SWP / Redemption / Switch / Premium / Maturity)"]
-        P2_COMM["Commission Rules, Earnings, Statements, and Reconciliation"]
-        P2_PORTAL["Client Portal & Visibility Grant (Explicit Consent for Family Sharing)"]
-        P2_FEEDS["External Feeds (RTA / AMFI / BSE Star / Insurer / NBFC)"]
-    end
-
-    E_WEB --> L_NEW
-    E_MAN --> L_NEW
-    E_XSELL --> L_NEW
-    E_REF_LEAD --> L_NEW
-
-    L_NEW --> L_CONT
-    L_CONT <--> L_NURT
-    L_CONT --> L_QUAL
-    L_QUAL --> L_PROP
-    L_CONT --> L_OUT
-    L_QUAL --> L_OUT
-    L_PROP --> L_OUT
-    L_OUT -->|Lost| L_LOST
-    L_OUT -->|Junk| L_JUNK
-    L_OUT -->|Proceed| L_WON_TIME
-    L_WON_TIME -->|Path A| L_WON_EARLY --> DUP
-    L_WON_TIME -->|Path B| DUP
+    E_LEAD --> L_QUAL
+    E_XSELL --> L_QUAL
+    L_QUAL --> L_DEC
+    L_DEC -->|"Lost / Junk"| L_LOST
+    L_DEC -->|"Proceed"| L_WON_NOTE
+    L_WON_NOTE -->|"New Client Path"| L_WON_EARLY --> DUP
+    L_WON_NOTE -->|"Cross-Sell Path"| DUP
 
     E_MAN_CL --> DUP
-    E_REL_PROMO --> P_EXIST
-    E_DIR_HLD --> DIR_ID --> HLD
+    E_PROMO --> P_EXIST
 
-    DUP -->|New Person or Entity| P_NEW --> C_NEW
-    DUP -->|Existing Party, No Client| P_EXIST --> C_NEW
-    DUP -->|Existing Client| C_EXIST_REUSE --> C_TYPE
-    P_EXIST --> C_NEW
-    C_NEW --> C_TYPE
+    DUP -->|"New"| P_NEW --> C_ONB
+    DUP -->|"Existing Person, No Client"| P_EXIST --> C_ONB
+    DUP -->|"Existing Client"| C_REUSE --> C_TYPE
+    C_ONB --> C_TYPE
 
-    C_TYPE -->|Individual or Minor| C_IND --> FAM
-    C_TYPE -->|Organization| C_ORG --> FAM
+    C_TYPE -->|"Individual / Minor"| C_IND --> REL
+    C_TYPE -->|"Organization"| C_ORG --> REL
     C_IND --> SHAPE
     C_ORG --> SHAPE
-    CAT_PLN --> SHAPE
+    CAT --> SHAPE
 
-    SHAPE -->|"Referral (Demat / CASA / Loan)"| REF_CASE --> REF_NO_HLD
-    SHAPE -->|"Investment / Deposit / Protection"| APP_DRAFT
-    APP_DRAFT --> APP_SUB --> APP_PROC --> APP_DEC
-    APP_DEC -->|Rejected| APP_REJ
-    APP_DEC -->|Approved| APP_APP
-    APP_APP -->|Cancelled| APP_CAN
-    APP_APP -->|Issued| APP_ISS
-    APP_ISS --> L_WON_LATE
-    APP_ISS --> HLD
+    SHAPE -->|"Referral"| REF --> REF_NO
+    SHAPE -->|"Investment / Deposit / Protection"| APP
+    APP -->|"Issued"| HLD
+    APP -->|"Issued"| L_WON_LATE
 
-    HLD --> HP --> VAL --> AUM_SPLIT
-    AUM_SPLIT -->|Individual / Minor Rank 1| AUM_PERS
-    AUM_SPLIT -->|Organization Rank 1| AUM_ENT
-    HLD --> SRV
+    E_DIRECT --> HLD
+    HLD --> OWN --> VAL --> AUM
+    AUM -->|"Individual / Minor"| AUM_P
+    AUM -->|"Organization"| AUM_E
 
-    HLD -.-> P2_TXN
-    P2_TXN -.-> P2_COMM
-    REF_CASE -.-> P2_COMM
-    FAM -.-> P2_PORTAL
-    P2_FEEDS -.-> P2_TXN
+    HLD -.-> P2
+    REF -.-> P2
 ```
 
 ```mermaid
 flowchart TD
-    subgraph Identity["Party Layer and Promotion"]
-        P_IND["Party (Individual: Legal Name, DOB, Mobile, Email, Address)"]
-        P_MIN["Party (Minor: DOB, Birth Certificate, No PAN Required)"]
-        P_REL["Related Person (Existing Party Without Client, e.g. Newborn)"]
-        PROMO["Related Person Promotion (Create Client on Same Party; No Data Copy)"]
-        P_REL -->|"Becomes Client Later"| PROMO
+    subgraph People["1. People & Client Lifecycle"]
+        REL_P["Related Person (e.g. Newborn: No Client, No KYC, No AUM)"]
+        PROMO["Becomes Client Later (Reuses Same Person Record)"]
+        IND["Individual Client (Onboarding -> Active <-> Dormant -> Closed)"]
+        MIN["Minor Client (No PAN Needed; Can Be Active with Zero Investments)"]
+        MAJ["Reaches Age 18 (Guardian Authority Expires; KYC & PAN Refresh Review)"]
+
+        REL_P -->|"Starts Investing"| PROMO
+        PROMO --> MIN
+        PROMO --> IND
+        MIN -->|"Turns 18"| MAJ --> IND
     end
 
-    subgraph Clients["Individual and Minor Clients"]
-        C_IND["Individual Client (CL-000001: Onboarding -> Active <-> Dormant -> Closed)"]
-        C_MIN["Minor Client (CL-000001: Type Minor, majority_date Required)"]
-        MAJ["Minor Reaches majority_date: Guardian Roles Expire, Type -> Individual, Review Task for PAN/KYC/Bank"]
-        P_IND -->|"1:1"| C_IND
-        P_MIN -->|"1:1"| C_MIN
-        PROMO -->|"1:1 Same Party"| C_MIN
-        PROMO -->|"1:1 Same Party"| C_IND
-        C_MIN -->|"On majority_date"| MAJ --> C_IND
+    subgraph Family["2. Family Grouping (Never Owns Investments)"]
+        FAM["Family (Grouping Only — No PAN, No Assets, No Ownership)"]
+        F_HEAD["Family Head (Mandatory Active Individual Client in Primary Family)"]
+        F_MEM["Family Membership (Spouse / Parent / Child; Multiple Families Allowed, One Primary)"]
+        P_REL["Personal Relationships (Spouse / Parent / Child — Family Map Only, No Legal Power)"]
+
+        IND -->|"Heads Primary Family"| F_HEAD --> FAM
+        IND -->|"Primary or Secondary"| F_MEM --> FAM
+        MIN -->|"Member Only (Never Head)"| F_MEM
+        REL_P -->|"Member Without Client or AUM"| F_MEM
+        IND <--> P_REL
+        MIN <--> P_REL
+        REL_P <--> P_REL
     end
 
-    subgraph FamilyModel["Family Grouping and Multi-Family Lineage"]
-        FAM_A["Family A (Draft -> Active; Grouping Only, Never Legal Owner)"]
-        FAM_B["Family B (Draft -> Active; Derived Lineage via Shared Parties)"]
-        FM_HEAD["Family Membership: Head (Individual Client, Primary Family Only, Max 1 Active Headed)"]
-        FM_MEM["Family Membership: Spouse / Child / Parent (Supports Clients & Related Persons)"]
-        PR_FAM["Party Relationship: Spouse / Parent / Child"]
-        C_IND -->|"Heads Primary Family"| FM_HEAD --> FAM_A
-        P_IND -->|"Multi-Family Membership Allowed"| FM_MEM --> FAM_A
-        P_IND -->|"Primary or Secondary Family"| FM_MEM --> FAM_B
-        P_REL -->|"Member Without Client or AUM"| FM_MEM
-        P_IND <-->|"Global Family Links"| PR_FAM
+    subgraph Ownership["3. Actual Investment Ownership (Holding Party)"]
+        HLD["Investment / Holding"]
+        OWN1["Primary Owner (100% Personal AUM)"]
+        OWN2["Joint Holders (Up to 2 Co-Owners; Joint Badge, Zero AUM)"]
+        MIN_OWN["Minor as Sole Owner (Cannot Have Joint Holders)"]
+        GRD["Minor Guardian (Per-Investment Authority Only; Expires at 18)"]
+        NOM["Nominees (Shares Total 100%; Not an Owner; Minor Nominee Needs Guardian)"]
+
+        HLD --> OWN1
+        HLD --> OWN2
+        HLD --> MIN_OWN
+        HLD --> GRD
+        HLD --> NOM
+
+        IND --> OWN1
+        IND --> OWN2
+        MIN --> MIN_OWN
+        IND -->|"Acts For Minor Owner or Nominee"| GRD
+        REL_P -->|"Can Be Guardian or Nominee"| NOM
     end
 
-    subgraph Ownership["Holding, Guardians, Joint Holders, and Nominees"]
-        H_IND["Holding (Investment / Policy)"]
-        HP_OWN1["Holding Party: Owner Rank 1 (Primary Holder, 100% Personal AUM)"]
-        HP_OWN2["Holding Party: Owner Rank 2-3 (Joint Holder, Mode of Holding, Joint Badge, 0 AUM)"]
-        HP_MIN_OWN["Holding Party: Minor as Sole Owner (Rank 1 Only, Joint Holders Forbidden)"]
-        HP_GRD["Holding Party: Guardian (acts_for Minor Party, Effective Until majority_date)"]
-        HP_NOM["Holding Party: Nominee (Shares Total 100% if >1; Minor Nominee Requires Guardian)"]
-        H_IND --> HP_OWN1
-        H_IND --> HP_OWN2
-        H_IND --> HP_MIN_OWN
-        H_IND --> HP_GRD
-        H_IND --> HP_NOM
-        P_IND --> HP_OWN1
-        P_IND --> HP_OWN2
-        P_MIN --> HP_MIN_OWN
-        P_IND -->|"Acts For Minor Owner or Nominee"| HP_GRD
-        P_REL -->|"Can Be Guardian or Nominee"| HP_NOM
-    end
-
-    subgraph LifeEvents["Death, Survivor Transfer, and Claim Flow"]
-        DEATH["Death of Primary Holder (Client -> Closed Deceased)"]
-        JOINT_CHK{"Holding Type / Mode?"}
-        SURV["Joint Holding: Rank 2 -> Rank 1, Nominee/Guardian Inactive, Ownership Event (Survivor Transfer)"]
-        CLAIM["Insurance / Claim: Service Request (Claim) -> Old Holding Closed -> New Holding for Nominee"]
+    subgraph Events["4. Death, Survivor Transfer & Claim Settlement"]
+        DEATH["Death of Primary Owner (Client Closed as Deceased)"]
+        TYPE{"Investment Type?"}
+        SURV["Joint Holding: Joint Holder Becomes Primary Owner (Nominees & Guardian Deactivated)"]
+        CLAIM["Insurance / Single Policy: Claim Filed -> Old Policy Closed -> Proceeds to Nominee as New Owner"]
         HEAD_CHK{"Was Deceased the Family Head?"}
-        NEW_HEAD["Employee Assigns New Active Individual Client as Family Head"]
-        DEATH --> JOINT_CHK
-        JOINT_CHK -->|Joint Holding| SURV
-        JOINT_CHK -->|Policy / Single| CLAIM
+        NEW_HEAD["Assign New Active Individual Client as Family Head"]
+
+        DEATH --> TYPE
+        TYPE -->|"Joint"| SURV
+        TYPE -->|"Policy / Single"| CLAIM
         DEATH --> HEAD_CHK
-        HEAD_CHK -->|Yes| NEW_HEAD --> FAM_A
+        HEAD_CHK -->|"Yes"| NEW_HEAD --> FAM
     end
 ```
 
 ```mermaid
-flowchart LR
-    subgraph OrgIdentity["Organization Party, Identity Documents, and Client"]
-        P_CO["Party (Organization: Company, Date of Incorporation)"]
-        ID_CO["Identity Document (PAN + CIN)"]
-        C_CO["Client (CL-000001, Type: Company)"]
+flowchart TD
+    subgraph Types["1. Organization Types & Identity"]
+        CO["Company (PAN & CIN)"]
+        HUF["HUF (PAN)"]
+        OTH["Partnership / LLP / Trust / Society / Other (PAN & Registration / LLPIN)"]
+        ORG_CL["Organization Profile & Client (Separate Legal Person)"]
 
-        P_HUF["Party (Organization: HUF)"]
-        ID_HUF["Identity Document (PAN)"]
-        C_HUF["Client (CL-000001, Type: HUF)"]
-
-        P_OTH["Party (Organization: Partnership / LLP / Trust / Society / Other)"]
-        ID_OTH["Identity Document (PAN + LLPIN / Registration Number)"]
-        C_OTH["Client (CL-000001, Type: Partnership / LLP / Trust / Society / Other)"]
-
-        P_CO --> ID_CO
-        P_CO -->|"1:1"| C_CO
-        P_HUF --> ID_HUF
-        P_HUF -->|"1:1"| C_HUF
-        P_OTH --> ID_OTH
-        P_OTH -->|"1:1"| C_OTH
+        CO --> ORG_CL
+        HUF --> ORG_CL
+        OTH --> ORG_CL
     end
 
-    subgraph Governance["Individual Parties and Organization Governance Roles"]
-        P_PEOPLE["Individual Parties (Directors / Partners / Trustees / Members)"]
-        PR_UBO["Party Relationship: Beneficial Owner (share_percentage; Does Not Own Entity Holdings)"]
-        PR_SIG["Party Relationship: Authorized Signatory (scope & Optional end_date)"]
-        PR_KAR["Party Relationship: Karta (Dated History Preserved on HUF)"]
+    subgraph Gov["2. Governance Roles (Not Investment Owners)"]
+        PEOPLE["Individual People (Directors / Partners / Trustees / Family Members)"]
+        UBO["Beneficial Owners (Ownership % for Compliance Only)"]
+        SIG["Authorized Signatories (Acts Within Scope for Entity)"]
+        KARTA["Karta (Manages HUF; History Preserved on Change)"]
 
-        P_PEOPLE --> PR_UBO --> P_CO
-        P_PEOPLE --> PR_SIG --> P_CO
-        P_PEOPLE --> PR_UBO --> P_OTH
-        P_PEOPLE --> PR_SIG --> P_OTH
-        P_PEOPLE --> PR_KAR --> P_HUF
+        PEOPLE --> UBO --> ORG_CL
+        PEOPLE --> SIG --> ORG_CL
+        PEOPLE --> KARTA --> HUF
     end
 
-    subgraph FamilyLink["Optional Family Membership"]
-        FAM["Family (Grouping Only)"]
-        P_CO -.->|"Family Membership: Family Business"| FAM
-        P_HUF -.->|"Family Membership: HUF"| FAM
-        P_OTH -.->|"Family Membership: Family Trust (If Applicable)"| FAM
+    subgraph FamLink["3. Optional Family Grouping"]
+        FAM["Family (Grouping Only — Organization Cannot Be Family Head)"]
+        ORG_CL -.->|"Member: Family Business / HUF / Family Trust"| FAM
     end
 
-    subgraph OrgHoldings["Organization-Owned Holdings and AUM Separation"]
-        H_CO["Holding: Company Investment (e.g. Corporate FD)"]
-        H_HUF["Holding: HUF Investment (e.g. HUF FD)"]
-        H_OTH["Holding: Trust / LLP / Partnership Investment"]
-        HP_ORG["Holding Party: Entity Party as Owner Rank 1"]
-        AUM_ENT["Entity AUM (Aggregated per Organization / Family Entity Line)"]
-        AUM_PERS["Personal AUM (Strictly Separate; Never Combined with Entity AUM)"]
+    subgraph AUM["4. Organization-Owned Investments & AUM Separation"]
+        H_ORG["Organization-Owned Investment (Entity Itself is Sole Primary Owner)"]
+        E_AUM["Entity AUM (Reported on Separate Entity Line)"]
+        P_AUM["Personal AUM (Individual Holdings Only — Strictly Separate from Entity AUM)"]
 
-        P_CO --> HP_ORG --> H_CO --> AUM_ENT
-        P_HUF --> HP_ORG --> H_HUF --> AUM_ENT
-        P_OTH --> HP_ORG --> H_OTH --> AUM_ENT
-        P_PEOPLE -.->|"Personal Holdings Only"| AUM_PERS
+        ORG_CL -->|"Sole Legal Owner"| H_ORG --> E_AUM
+        PEOPLE -.->|"Personal Investments Only"| P_AUM
     end
 ```
