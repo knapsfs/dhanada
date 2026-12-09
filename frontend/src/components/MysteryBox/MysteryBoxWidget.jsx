@@ -349,9 +349,8 @@ export default function MysteryBoxWidget() {
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               transition={{ type: 'spring', damping: 25, stiffness: 300 }}
               onClick={(e) => e.stopPropagation()}
-              className={`w-full ${
-                activeModal === 'sip-corpus' ? 'max-w-6xl' : 'max-w-4xl'
-              } max-h-[92vh] bg-white rounded-3xl shadow-2xl border border-gray-100 flex flex-col overflow-hidden my-auto`}
+              className={`w-full ${activeModal === 'sip-corpus' ? 'max-w-6xl' : 'max-w-4xl'
+                } max-h-[92vh] bg-white rounded-3xl shadow-2xl border border-gray-100 flex flex-col overflow-hidden my-auto`}
             >
               {/* Modal Header */}
               <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-[#f8faff] flex-shrink-0">
