@@ -6,4 +6,5 @@ dhanada.patches.add_knaps_crm_module
 [post_model_sync]
 dhanada.patches.populate_sif_category
 dhanada.patches.migrate_client_family_to_wms_structure
+dhanada.patches.backfill_client_phone_numbers
 # Patches added in this section will be executed after doctypes are migrated

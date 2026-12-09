@@ -265,7 +265,7 @@ class TestLeadLifecycle(FrappeTestCase):
 				"client_name": "Existing Client",
 				"email": "client@example.com",
 				"mobile_no": "9876543299",
-				"pan": "ABCDE1111A",
+				"pan": "ABCPK1111A",
 				"pan_verification_status": "Verified",
 				"client_owner": "Administrator",
 			}
@@ -395,7 +395,7 @@ class TestLeadLifecycle(FrappeTestCase):
 			token,
 			{
 				"full_name": "Test Lead",
-				"pan": "ABCDE1234F",
+				"pan": "ABCPK1234F",
 				"email": "test@example.com",
 				"mobile_no": "9876543210",
 				"address_line1": "123 Business Bay",
@@ -477,7 +477,7 @@ class TestLeadLifecycle(FrappeTestCase):
 			token,
 			{
 				"full_name": "Incomplete Client",
-				"pan": "ABCDE5678H",
+				"pan": "ABCPK5678H",
 				"email": "inc@example.com",
 				"mobile_no": "9876543211",
 				"address_line1": "456 High Street",
@@ -510,7 +510,7 @@ class TestLeadLifecycle(FrappeTestCase):
 			token,
 			{
 				"full_name": "Rohan Sharma",
-				"pan": "ABCDE9999Z",
+				"pan": "ABCPK9999Z",
 				"email": "rohan.verified@example.com",
 				"mobile_no": "+919876543222",
 				"address_line1": "78 Marine Drive",
@@ -538,7 +538,7 @@ class TestLeadLifecycle(FrappeTestCase):
 		# Verify Client DocType
 		client = frappe.get_doc("Client", client_name)
 		self.assertEqual(client.lead, lead.name)
-		self.assertEqual(client.pan, "ABCDE9999Z")
+		self.assertEqual(client.pan, "ABCPK9999Z")
 		self.assertEqual(client.primary_email, "rohan.verified@example.com")
 		self.assertEqual(client.primary_mobile, "9876543222")
 		self.assertEqual(client.risk_profile, "Aggressive")
@@ -569,7 +569,7 @@ class TestLeadLifecycle(FrappeTestCase):
 			token,
 			{
 				"full_name": "Pooja Verma",
-				"pan": "ABCDE8888Y",
+				"pan": "ABCPK8888Y",
 				"email": "pooja@example.com",
 				"mobile_no": "9876543233",
 				"address_line1": "12 Residency Road",

@@ -25,7 +25,7 @@ class TestClient(FrappeTestCase):
 				"last_name": "Kumar",
 				"email": "rajesh.kumar@example.com",
 				"mobile_no": "9876543210",
-				"pan": "ABCDE1234F",
+				"pan": "ABCPK1234F",
 				"risk_profile": "Moderate",
 				"client_status": "Active",
 			}
@@ -34,7 +34,7 @@ class TestClient(FrappeTestCase):
 
 		self.assertRegex(client.name, r"^CL[A-Z]{4}\d{3}$")
 		self.assertEqual(client.client_name, "Rajesh Kumar")
-		self.assertEqual(client.pan, "ABCDE1234F")
+		self.assertEqual(client.pan, "ABCPK1234F")
 		self.assertEqual(client.onboarding_date, frappe.utils.today())
 
 	def test_client_requires_client_name(self):
@@ -50,38 +50,70 @@ class TestClient(FrappeTestCase):
 		with self.assertRaises(frappe.MandatoryError):
 			client.insert()
 
+	def _create_ubo_resident(self, suffix="1"):
+		return frappe.get_doc(
+			{
+				"doctype": "Client",
+				"type": "Individual",
+				"classification": "Resident",
+				"first_name": f"UBO{suffix}",
+				"last_name": "Director",
+				"primary_email": f"ubo{suffix}@example.com",
+			}
+		).insert()
+
 	def test_create_organization_client_success(self):
+		ubo = self._create_ubo_resident("Org")
 		client = frappe.get_doc(
 			{
 				"doctype": "Client",
-				"client_type": "Organization",
-				"client_name": "Acme Capital Advisors LLP",
-				"email": "contact@acmecapital.com",
-				"mobile_no": "+919876543211",
+				"type": "Organization",
+				"classification": "Private Limited Company",
+				"client_name": "Acme Capital Advisors Pvt Ltd",
+				"primary_email": "contact@acmecapital.com",
+				"primary_mobile": "+919876543211",
 				"pan": "AAACA1234B",
-				"client_status": "Active",
+				"status": "Active",
+				"ubos": [{"ubo": ubo.name}],
 			}
 		)
 		client.insert()
 
-		self.assertEqual(client.client_name, "Acme Capital Advisors LLP")
+		self.assertEqual(client.client_name, "Acme Capital Advisors Pvt Ltd")
 		self.assertEqual(client.type, "Organization")
+		self.assertEqual(client.classification, "Private Limited Company")
+		self.assertEqual(len(client.ubos), 1)
 
-	def test_create_family_client_success(self):
+	def test_organization_requires_explicit_classification(self):
+		client = frappe.get_doc(
+			{
+				"doctype": "Client",
+				"type": "Organization",
+				"client_name": "Missing Class Corp",
+				"primary_email": "corp@example.com",
+			}
+		)
+		with self.assertRaises(frappe.MandatoryError):
+			client.insert()
+
+	def test_legacy_family_client_type_maps_to_huf_organization(self):
+		karta = self._create_ubo_resident("Huf")
 		client = frappe.get_doc(
 			{
 				"doctype": "Client",
 				"client_type": "Family",
-				"client_name": "Mehta Family Trust",
+				"client_name": "Mehta Family HUF",
 				"email": "trust@mehta.com",
 				"mobile_no": "9876543212",
 				"client_status": "Active",
+				"ubos": [{"ubo": karta.name}],
 			}
 		)
 		client.insert()
 
-		self.assertEqual(client.client_name, "Mehta Family Trust")
-		self.assertEqual(client.type, "Family")
+		self.assertEqual(client.client_name, "Mehta Family HUF")
+		self.assertEqual(client.type, "Organization")
+		self.assertEqual(client.classification, "Hindu Undivided Family (HUF)")
 
 	def test_pan_validation_invalid_format(self):
 		client = frappe.get_doc(
@@ -103,8 +135,8 @@ class TestClient(FrappeTestCase):
 				"client_type": "Individual",
 				"first_name": "Client",
 				"last_name": "One",
-				"email": "one@example.com",
-				"pan": "ABCDE5678G",
+				"primary_email": "one@example.com",
+				"pan": "ABCPK5678G",
 			}
 		)
 		client1.insert()
@@ -112,11 +144,11 @@ class TestClient(FrappeTestCase):
 		client2 = frappe.get_doc(
 			{
 				"doctype": "Client",
-				"client_type": "Individual",
+				"type": "Individual",
 				"first_name": "Client",
 				"last_name": "Two",
-				"email": "two@example.com",
-				"pan": "abcde5678g",  # Case-insensitive duplicate
+				"primary_email": "two@example.com",
+				"pan": "abcpk5678g",  # Case-insensitive duplicate
 			}
 		)
 		with self.assertRaises(frappe.DuplicateEntryError):
@@ -152,3 +184,180 @@ class TestClient(FrappeTestCase):
 		frappe.set_user("Guest")
 		self.assertFalse(frappe.has_permission("Client", "read", client.name))
 		self.assertFalse(frappe.has_permission("Client", "create"))
+
+	def test_minor_auto_classification_for_individual_only(self):
+		minor_dob = frappe.utils.add_years(frappe.utils.today(), -10)
+		minor_client = frappe.get_doc(
+			{
+				"doctype": "Client",
+				"type": "Individual",
+				"first_name": "Aarav",
+				"last_name": "Sharma",
+				"dob": minor_dob,
+				"primary_email": "aarav@example.com",
+			}
+		).insert()
+		self.assertEqual(minor_client.classification, "Minor")
+
+		org_ubo = self._create_ubo_resident("YoungOrg")
+		org_inc_date = frappe.utils.add_years(frappe.utils.today(), -5)
+		org_client = frappe.get_doc(
+			{
+				"doctype": "Client",
+				"type": "Organization",
+				"classification": "Private Limited Company",
+				"client_name": "Young FinTech Pvt Ltd",
+				"incorporation_date": org_inc_date,
+				"ubos": [{"ubo": org_ubo.name}],
+			}
+		).insert()
+		self.assertEqual(org_client.classification, "Private Limited Company")
+
+		adult_dob = frappe.utils.add_years(frappe.utils.today(), -25)
+		with self.assertRaises(frappe.ValidationError):
+			frappe.get_doc(
+				{
+					"doctype": "Client",
+					"type": "Individual",
+					"classification": "Minor",
+					"first_name": "Adult",
+					"last_name": "User",
+					"dob": adult_dob,
+				}
+			).insert()
+
+	def test_pan_entity_type_mismatch_rejected(self):
+		with self.assertRaises(frappe.ValidationError):
+			frappe.get_doc(
+				{
+					"doctype": "Client",
+					"type": "Individual",
+					"classification": "Resident",
+					"first_name": "Mismatch",
+					"last_name": "User",
+					"pan": "AAACA1234B",  # 'C' belongs to Company, not Individual
+				}
+			).insert()
+
+	def test_sole_proprietor_requires_resident_proprietor(self):
+		with self.assertRaises(frappe.MandatoryError):
+			frappe.get_doc(
+				{
+					"doctype": "Client",
+					"type": "Individual",
+					"classification": "Sole Proprietor",
+					"client_name": "Sharma Enterprises",
+				}
+			).insert()
+
+		resident = frappe.get_doc(
+			{
+				"doctype": "Client",
+				"type": "Individual",
+				"classification": "Resident",
+				"first_name": "Vikram",
+				"last_name": "Sharma",
+				"primary_email": "vikram@example.com",
+			}
+		).insert()
+
+		sp = frappe.get_doc(
+			{
+				"doctype": "Client",
+				"type": "Individual",
+				"classification": "Sole Proprietor",
+				"client_name": "Vikram Enterprises",
+				"proprietor": resident.name,
+			}
+		).insert()
+		self.assertEqual(sp.proprietor, resident.name)
+
+	def test_email_and_whatsapp_sync(self):
+		client = frappe.get_doc(
+			{
+				"doctype": "Client",
+				"type": "Individual",
+				"first_name": "Neha",
+				"last_name": "Verma",
+				"primary_email": "NEHA.VERMA@EXAMPLE.COM",
+				"primary_mobile": "9876501234",
+				"is_whatsapp_no": 1,
+			}
+		).insert()
+
+		self.assertEqual(client.primary_email, "neha.verma@example.com")
+		self.assertEqual(client.whatsapp_number, "9876501234")
+		self.assertEqual(len(client.email_addresses), 1)
+		self.assertEqual(client.email_addresses[0].email_id, "neha.verma@example.com")
+		self.assertEqual(client.email_addresses[0].is_primary, 1)
+		self.assertEqual(len(client.phone_numbers), 1)
+		self.assertEqual(client.phone_numbers[0].phone, "9876501234")
+		self.assertEqual(client.phone_numbers[0].is_primary_phone, 1)
+		self.assertEqual(client.phone_numbers[0].is_primary_whatsapp, 1)
+
+	def test_phone_numbers_two_way_sync_and_duplicate_prevention(self):
+		client = frappe.get_doc(
+			{
+				"doctype": "Client",
+				"type": "Individual",
+				"first_name": "Karan",
+				"last_name": "Mehta",
+				"primary_mobile": "9876500001",
+				"is_whatsapp_no": 1,
+				"alternate_mobile_no": "9876500002",
+			}
+		).insert()
+		self.assertEqual(len(client.phone_numbers), 2)
+
+		# Switch primary phone & whatsapp via child table on update
+		client.phone_numbers[0].is_primary_phone = 0
+		client.phone_numbers[0].is_primary_whatsapp = 0
+		client.phone_numbers[1].is_primary_phone = 1
+		client.phone_numbers[1].is_primary_whatsapp = 1
+		client.save()
+		self.assertEqual(client.primary_mobile, "9876500002")
+		self.assertEqual(client.whatsapp_number, "9876500002")
+
+		# Duplicate phone in table rejected
+		client.append("phone_numbers", {"phone": "9876500001"})
+		with self.assertRaises(frappe.DuplicateEntryError):
+			client.save()
+
+	def test_ubo_validation_rules(self):
+		ubo1 = self._create_ubo_resident("U1")
+		ubo2 = self._create_ubo_resident("U2")
+
+		# Organization without UBO fails
+		with self.assertRaises(frappe.ValidationError):
+			frappe.get_doc(
+				{
+					"doctype": "Client",
+					"type": "Organization",
+					"classification": "Private Limited Company",
+					"client_name": "No UBO Corp",
+				}
+			).insert()
+
+		# HUF with 2 Kartas fails
+		with self.assertRaises(frappe.ValidationError):
+			frappe.get_doc(
+				{
+					"doctype": "Client",
+					"type": "Organization",
+					"classification": "Hindu Undivided Family (HUF)",
+					"client_name": "Two Karta HUF",
+					"ubos": [{"ubo": ubo1.name}, {"ubo": ubo2.name}],
+				}
+			).insert()
+
+		# Duplicate UBO fails
+		with self.assertRaises(frappe.DuplicateEntryError):
+			frappe.get_doc(
+				{
+					"doctype": "Client",
+					"type": "Organization",
+					"classification": "Private Limited Company",
+					"client_name": "Dup UBO Corp",
+					"ubos": [{"ubo": ubo1.name}, {"ubo": ubo1.name}],
+				}
+			).insert()

@@ -17,7 +17,7 @@ class TestRenewal(FrappeTestCase):
 				"last_name": "Joshi",
 				"email": "arun.joshi.unique@example.com",
 				"mobile_no": "9876543240",
-				"pan": "RNWCL1234A",
+				"pan": "RNWPL1234A",
 			}
 		).insert()
 

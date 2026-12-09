@@ -1,12 +1,46 @@
 // Copyright (c) 2026, KNAPS Private Limited and contributors
 // For license information, please see license.txt
 
+const INDIVIDUAL_CLASSIFICATIONS = [
+	"Resident",
+	"Non Resident Indian (NRI)",
+	"Minor",
+	"Sole Proprietor",
+];
+
+const ORGANIZATION_CLASSIFICATIONS = [
+	"",
+	"Hindu Undivided Family (HUF)",
+	"Private Limited Company",
+	"Public Limited Company",
+	"One Person Company",
+	"Non-Profit Company",
+	"Producer Company",
+	"Nidhi Company",
+	"Government Owned Company",
+	"Limited Liability Partnership (LLP)",
+	"Partnership Firm",
+	"Public Charitable Trust",
+	"Private Trust",
+	"Religious Trust",
+	"Employee Welfare Trust",
+	"Provident Fund Trust",
+];
+
 frappe.ui.form.on("Client", {
 	refresh(frm) {
 		frm.trigger("toggle_fields_by_type");
-		frm.set_df_property("whatsapp_number", "read_only", frm.doc.is_whatsapp_no ? 1 : 0);
 
-		if (frm.is_new()) return;
+		if (frm.is_new()) {
+			frm.set_df_property("whatsapp_number", "read_only", frm.doc.is_whatsapp_no ? 1 : 0);
+			return;
+		}
+
+		// Match WMS Client: lock populated primary contact fields on saved docs so edits go through Contact Details tab
+		frm.set_df_property("primary_email", "read_only", !!frm.doc.primary_email);
+		frm.set_df_property("primary_mobile", "read_only", !!frm.doc.primary_mobile);
+		frm.set_df_property("whatsapp_number", "read_only", !!frm.doc.whatsapp_number);
+		frm.set_df_property("is_whatsapp_no", "read_only", !!frm.doc.whatsapp_number);
 
 		frappe.contacts.render_address_and_contact(frm);
 
@@ -82,6 +116,7 @@ frappe.ui.form.on("Client", {
 			__("Activities")
 		);
 
+		// 4. Portfolio & Renewals
 		frm.add_custom_button(
 			__("+ Add Renewal"),
 			() => {
@@ -90,7 +125,7 @@ frappe.ui.form.on("Client", {
 					relationship_manager: frm.doc.client_owner || frappe.session.user,
 				});
 			},
-			__("Renewals")
+			__("Portfolio")
 		);
 
 		frm.add_custom_button(
@@ -98,17 +133,12 @@ frappe.ui.form.on("Client", {
 			() => {
 				frappe.set_route("List", "Renewal", { client: frm.doc.name });
 			},
-			__("Renewals")
+			__("Portfolio")
 		);
 	},
 
-	client_type(frm) {
+	type(frm) {
 		frm.trigger("toggle_fields_by_type");
-		frm.trigger("update_full_name");
-	},
-
-	first_name(frm) {
-		frm.trigger("update_full_name");
 	},
 
 	is_whatsapp_no(frm) {
@@ -141,10 +171,16 @@ frappe.ui.form.on("Client", {
 		const isIndividual = frm.doc.type === "Individual";
 		const isOrganization = frm.doc.type === "Organization";
 
-		frm.toggle_display(
-			["salutation", "first_name", "last_name", "gender"],
-			isIndividual
-		);
+		const allowed = isIndividual ? INDIVIDUAL_CLASSIFICATIONS : ORGANIZATION_CLASSIFICATIONS;
+		frm.set_df_property("classification", "options", allowed.join("\n"));
+
+		if (isIndividual && (!frm.doc.classification || !INDIVIDUAL_CLASSIFICATIONS.includes(frm.doc.classification))) {
+			frm.set_value("classification", "Resident");
+		} else if (isOrganization && frm.doc.classification && !ORGANIZATION_CLASSIFICATIONS.includes(frm.doc.classification)) {
+			frm.set_value("classification", "");
+		}
+
+		frm.toggle_display(["salutation", "first_name", "last_name", "gender"], isIndividual);
 		frm.toggle_display(["organization"], isOrganization);
 	},
 });
