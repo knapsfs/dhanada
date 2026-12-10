@@ -11,18 +11,23 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { useLeadModal } from '../../context/LeadModalContext';
 
-export default function WhatIsNps() {
+export default function WhatIsNps({ onSelectVariant }) {
   const { openLeadModal } = useLeadModal();
 
-  const scrollToCalculator = () => {
-    const el = document.getElementById('nps-calculator');
+  const handleCardSelect = (variantId) => {
+    if (onSelectVariant) {
+      onSelectVariant(variantId);
+      return;
+    }
+    const el = document.getElementById('nps-model-explorer');
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
 
   const npsVariants = [
     {
+      id: 'all-citizen',
       icon: faUserTie,
       title: 'All Citizen NPS',
       subtitle: 'For Your Retirement',
@@ -32,6 +37,7 @@ export default function WhatIsNps() {
       highlights: ['Tax-free exit', 'Regular income after retirement', 'Compounding benefit in long term']
     },
     {
+      id: 'vatsalya',
       icon: faChild,
       title: 'NPS Vatsalya',
       subtitle: "For Your Child's Future",
@@ -41,6 +47,7 @@ export default function WhatIsNps() {
       highlights: ['Tax-free exit', 'Build financial discipline in the child', 'Empower your child from an early age']
     },
     {
+      id: 'corporate',
       icon: faBuilding,
       title: 'Corporate NPS',
       subtitle: 'For Companies & Employees',
@@ -88,12 +95,21 @@ export default function WhatIsNps() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-6 mt-10 sm:mt-12">
           {npsVariants.map((item, idx) => (
             <motion.div
-              key={idx}
+              key={item.id}
+              role="button"
+              tabIndex={0}
+              onClick={() => handleCardSelect(item.id)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  handleCardSelect(item.id);
+                }
+              }}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: idx * 0.08, duration: 0.5 }}
-              className="rounded-2xl p-6 sm:p-7 bg-[#f8fafc] border border-gray-100 hover:border-[#032e92]/30 hover:shadow-md transition-all duration-300 flex flex-col justify-between group"
+              className="rounded-2xl p-6 sm:p-7 bg-[#f8fafc] border border-gray-100 hover:border-[#032e92]/30 hover:shadow-md transition-all duration-300 flex flex-col justify-between group cursor-pointer"
             >
               <div className="flex-1 flex flex-col justify-between">
                 <div>
