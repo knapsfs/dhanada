@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import SEO from '../components/seo/SEO';
@@ -26,9 +26,19 @@ import NpsFAQ from '../components/NationalPensionSystem/NpsFAQ';
 import NpsCTA from '../components/NationalPensionSystem/NpsCTA';
 
 export default function NationalPensionSystem() {
+  const [selectedModelId, setSelectedModelId] = useState('all-citizen');
+
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
+
+  const handleSelectNpsVariant = (modelId) => {
+    setSelectedModelId(modelId);
+    const explorerEl = document.getElementById('nps-model-explorer');
+    if (explorerEl) {
+      explorerEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   return (
     <div className="font-sans text-gray-900 bg-[#f7f9fc] min-h-screen">
@@ -54,10 +64,13 @@ export default function NationalPensionSystem() {
         <NpsHero />
 
         {/* 2. What is NPS? */}
-        <WhatIsNps />
+        <WhatIsNps onSelectVariant={handleSelectNpsVariant} />
 
         {/* 2.1. NPS Models & Categories Explorer (Master-Detail Navigational Tabs) */}
-        <NpsModelExplorer />
+        <NpsModelExplorer
+          selectedModelId={selectedModelId}
+          onSelectModel={setSelectedModelId}
+        />
 
         {/* 3. Why Consider NPS? */}
         <WhyConsiderNps />
