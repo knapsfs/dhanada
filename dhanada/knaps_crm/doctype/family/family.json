@@ -55,7 +55,7 @@
    "fieldname": "family_members",
    "fieldtype": "Table",
    "label": "Family Members",
-   "options": "Family Member"
+   "options": "Family Member Entry"
   }
  ],
  "grid_page_length": 50,

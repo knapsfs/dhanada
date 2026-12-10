@@ -1,0 +1,515 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "allow_rename": 1,
+ "creation": "2025-08-04 14:36:27.383839",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "proposer",
+  "is_for_self",
+  "client",
+  "provider",
+  "policy_document",
+  "proposer_name",
+  "client_name",
+  "column_break_mjwm",
+  "insurance_type",
+  "quote_number",
+  "policy_number",
+  "renewed_policy",
+  "column_break_crjn",
+  "entry_date",
+  "status",
+  "is_existing_policy",
+  "through_us",
+  "is_partner_investment",
+  "partner_name",
+  "section_break_udyg",
+  "sum_assured",
+  "sum_assured_currency",
+  "premium",
+  "currency",
+  "column_break_nwvn",
+  "period_type",
+  "period",
+  "start_date",
+  "maturity_date",
+  "section_break_lxcy",
+  "entity_type",
+  "column_break_idbk",
+  "entity_item",
+  "section_break_awjb",
+  "desciption",
+  "life_tab",
+  "life_plan_name",
+  "plan_number",
+  "column_break_jdfo",
+  "ppt",
+  "premium_mode",
+  "health_tab",
+  "health_plan_name",
+  "column_break_loxf",
+  "health_type",
+  "section_break_gset",
+  "members",
+  "vehicle_tab",
+  "vehicle_type",
+  "date_of_registration",
+  "vehicle_model",
+  "vehicle_make",
+  "idv",
+  "column_break_xejf",
+  "vehicle_number",
+  "chassis_number",
+  "engine_number",
+  "ncb",
+  "tp_loading",
+  "discount",
+  "tab_5_tab",
+  "nominees"
+ ],
+ "fields": [
+  {
+   "fieldname": "proposer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Proposer",
+   "options": "Client",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "is_for_self",
+   "fieldtype": "Check",
+   "label": "Is for self?"
+  },
+  {
+   "depends_on": "eval:doc.is_for_self === 0;",
+   "fieldname": "client",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Person Assured",
+   "options": "Client",
+   "search_index": 1
+  },
+  {
+   "fieldname": "column_break_mjwm",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "policy_number",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Policy Number",
+   "mandatory_depends_on": "eval:doc.status != \"Proposal\""
+  },
+  {
+   "fieldname": "provider",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Provider",
+   "link_filters": "[[\"Product Provider\",\"product\",\"=\",\"Insurance\"]]",
+   "options": "Product Provider",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_break_udyg",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "sum_assured",
+   "fieldtype": "Currency",
+   "in_standard_filter": 1,
+   "label": "Sum Assured / IDV",
+   "non_negative": 1,
+   "options": "sum_assured_currency",
+   "precision": "2",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_nwvn",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "premium",
+   "fieldtype": "Currency",
+   "label": "Premium",
+   "non_negative": 1,
+   "options": "currency",
+   "precision": "2",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_crjn",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Proposal",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Proposal\nActive\nCancelled\nExpired\nRenewed\nRejected"
+  },
+  {
+   "default": "1",
+   "fieldname": "through_us",
+   "fieldtype": "Check",
+   "label": "Through Us?"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_existing_policy",
+   "fieldtype": "Check",
+   "label": "Is Existing Policy?"
+  },
+  {
+   "fieldname": "period",
+   "fieldtype": "Int",
+   "label": "Period",
+   "non_negative": 1,
+   "placeholder": "In years",
+   "reqd": 1
+  },
+  {
+   "fieldname": "start_date",
+   "fieldtype": "Date",
+   "label": "Commencement Date",
+   "mandatory_depends_on": "eval:doc.status != \"Proposal\""
+  },
+  {
+   "depends_on": "eval:doc.insurance_type === \"Life Insurance\"",
+   "fieldname": "life_tab",
+   "fieldtype": "Tab Break",
+   "label": "Life"
+  },
+  {
+   "depends_on": "eval:doc.insurance_type === \"Health Insurance\"",
+   "fieldname": "health_tab",
+   "fieldtype": "Tab Break",
+   "label": "Health"
+  },
+  {
+   "depends_on": "eval:doc.insurance_type === \"Vehicle Insurance\"",
+   "fieldname": "vehicle_tab",
+   "fieldtype": "Tab Break",
+   "label": "Vehicle"
+  },
+  {
+   "fieldname": "section_break_lxcy",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "desciption",
+   "fieldtype": "Text Editor",
+   "label": "Desciption"
+  },
+  {
+   "fieldname": "column_break_jdfo",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "ppt",
+   "fieldtype": "Int",
+   "label": "Premium Payment Term"
+  },
+  {
+   "fieldname": "plan_number",
+   "fieldtype": "Data",
+   "label": "Plan Number"
+  },
+  {
+   "fieldname": "premium_mode",
+   "fieldtype": "Select",
+   "label": "Premium Mode",
+   "options": "Monthly\nQuarterly\nHalf Yearly\nYearly\nSingle"
+  },
+  {
+   "fieldname": "quote_number",
+   "fieldtype": "Data",
+   "label": "Quote Number",
+   "mandatory_depends_on": "eval:doc.is_existing_policy !=1;"
+  },
+  {
+   "fieldname": "renewed_policy",
+   "fieldtype": "Link",
+   "label": "Renewed Policy",
+   "options": "Insurance Policy"
+  },
+  {
+   "fieldname": "insurance_type",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Type",
+   "link_filters": "[]",
+   "options": "Insurance Type",
+   "reqd": 1
+  },
+  {
+   "fieldname": "life_plan_name",
+   "fieldtype": "Data",
+   "label": "Plan Name"
+  },
+  {
+   "fieldname": "health_plan_name",
+   "fieldtype": "Data",
+   "label": "Plan Name"
+  },
+  {
+   "fieldname": "health_type",
+   "fieldtype": "Select",
+   "label": "Type",
+   "options": "Floater\nIndividual\nMulti-Individual\nTop Up\nSuper Top Up"
+  },
+  {
+   "fieldname": "column_break_loxf",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "section_break_gset",
+   "fieldtype": "Section Break"
+  },
+  {
+   "depends_on": "eval:doc.health_type === \"Floater\" || doc.health_type === \"Multi-Individual\"",
+   "fieldname": "members",
+   "fieldtype": "Table",
+   "label": "Members",
+   "options": "Insurance Member"
+  },
+  {
+   "fieldname": "vehicle_type",
+   "fieldtype": "Select",
+   "label": "Vehicle Type",
+   "options": "Private Car\nTwo Wheeler\nCommercial"
+  },
+  {
+   "fieldname": "chassis_number",
+   "fieldtype": "Data",
+   "label": "Chassis Number"
+  },
+  {
+   "fieldname": "date_of_registration",
+   "fieldtype": "Date",
+   "label": "Date of Registration"
+  },
+  {
+   "fieldname": "idv",
+   "fieldtype": "Float",
+   "label": "IDV"
+  },
+  {
+   "fieldname": "column_break_xejf",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "vehicle_number",
+   "fieldtype": "Data",
+   "label": "Vehicle Number"
+  },
+  {
+   "fieldname": "engine_number",
+   "fieldtype": "Data",
+   "label": "Engine Number"
+  },
+  {
+   "fieldname": "vehicle_make",
+   "fieldtype": "Data",
+   "label": "Vehicle Make"
+  },
+  {
+   "fieldname": "vehicle_model",
+   "fieldtype": "Data",
+   "label": "Vehicle Model"
+  },
+  {
+   "fieldname": "ncb",
+   "fieldtype": "Percent",
+   "label": "No Claim Bonus"
+  },
+  {
+   "fieldname": "tp_loading",
+   "fieldtype": "Percent",
+   "label": "TP Loading"
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "tab_5_tab",
+   "fieldtype": "Tab Break",
+   "label": "Nominees"
+  },
+  {
+   "fieldname": "nominees",
+   "fieldtype": "Table",
+   "label": "Nominees",
+   "options": "Nominee Entry"
+  },
+  {
+   "fieldname": "entity_type",
+   "fieldtype": "Link",
+   "label": "Entity Type",
+   "options": "DocType"
+  },
+  {
+   "fieldname": "column_break_idbk",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "entity_item",
+   "fieldtype": "Dynamic Link",
+   "label": "Entity Item",
+   "options": "entity_type"
+  },
+  {
+   "fieldname": "section_break_awjb",
+   "fieldtype": "Section Break"
+  },
+  {
+   "default": "Years",
+   "fieldname": "period_type",
+   "fieldtype": "Select",
+   "label": "Period Type",
+   "options": "Days\nMonths\nYears",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sum_assured_currency",
+   "fieldtype": "Link",
+   "label": "Sum Assured Currency",
+   "options": "Currency"
+  },
+  {
+   "default": "Today",
+   "fieldname": "entry_date",
+   "fieldtype": "Date",
+   "label": "Entry Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "discount",
+   "fieldtype": "Percent",
+   "label": "Discount",
+   "precision": "2"
+  },
+  {
+   "fieldname": "maturity_date",
+   "fieldtype": "Date",
+   "label": "Maturity Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "policy_document",
+   "fieldtype": "Attach",
+   "label": "Policy Document"
+  },
+  {
+   "depends_on": "eval: doc.is_partner_investment == 1;",
+   "fieldname": "partner_name",
+   "fieldtype": "Data",
+   "label": "Partner Name",
+   "mandatory_depends_on": "eval: doc.is_partner_investment == 1;"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_partner_investment",
+   "fieldtype": "Check",
+   "label": "Is Partner Investment?"
+  },
+  {
+   "fetch_from": "proposer.client_name",
+   "fieldname": "proposer_name",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Proposer Name"
+  },
+  {
+   "fetch_from": "client.client_name",
+   "fieldname": "client_name",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Client Name"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [
+  {
+   "link_doctype": "Payment",
+   "link_fieldname": "investment"
+  },
+  {
+   "link_doctype": "Service Request",
+   "link_fieldname": "service_item"
+  }
+ ],
+ "modified": "2025-11-03 18:36:23.014890",
+ "modified_by": "Administrator",
+ "module": "Insurance",
+ "name": "Insurance Policy",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "role": "Sales User",
+   "select": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Sales Manager",
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "search_fields": "policy_number,entry_date,insurance_type, provider, sum_assured",
+ "show_title_field_in_link": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [
+  {
+   "color": "Purple",
+   "title": "Proposal"
+  },
+  {
+   "color": "Green",
+   "title": "Active"
+  },
+  {
+   "color": "Red",
+   "title": "Cancelled"
+  },
+  {
+   "color": "Orange",
+   "title": "Expired"
+  },
+  {
+   "color": "Light Blue",
+   "title": "Renewed"
+  }
+ ],
+ "title_field": "client_name",
+ "track_changes": 1,
+ "track_seen": 1
+}

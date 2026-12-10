@@ -79,6 +79,16 @@ class Client(Document):
 	def on_trash(self):
 		delete_contact_and_address("Client", self.name)
 
+	def after_insert(self):
+		from dhanada.knaps_crm.client_sync import sync_client_identity_across_crm
+
+		sync_client_identity_across_crm(self)
+
+	def on_update(self):
+		from dhanada.knaps_crm.client_sync import sync_client_identity_across_crm
+
+		sync_client_identity_across_crm(self)
+
 	def autoname(self):
 		random_letters = "".join(random.choices(string.ascii_uppercase, k=4))
 		self.name = make_autoname(f"CL{random_letters}.###")
@@ -151,16 +161,19 @@ class Client(Document):
 			)
 
 	def validate_client_name_and_type(self):
-		if self.type not in ("Individual", "Organization"):
-			frappe.throw(
-				_("Invalid Client Type '{0}'. Must be Individual or Organization.").format(self.type),
-				frappe.ValidationError,
-			)
+		if self.classification and not self.type:
+			self.type = frappe.db.get_value("Client Classification", self.classification, "type") or "Individual"
 
 		if not self.classification:
 			frappe.throw(
-				_("Classification is required for {0} clients.").format(self.type),
+				_("Classification is required for {0} clients.").format(self.type or "Client"),
 				frappe.MandatoryError,
+			)
+
+		if self.type == "Organization" and self.classification in INDIVIDUAL_CLASSIFICATIONS:
+			frappe.throw(
+				_("Classification '{0}' is not valid for Organization clients.").format(self.classification),
+				frappe.ValidationError,
 			)
 
 		if self.type == "Individual" and self.classification not in INDIVIDUAL_CLASSIFICATIONS:
@@ -168,34 +181,20 @@ class Client(Document):
 				_("Classification '{0}' is not valid for Individual clients.").format(self.classification),
 				frappe.ValidationError,
 			)
-		elif self.type == "Organization" and self.classification not in ORGANIZATION_CLASSIFICATIONS:
-			frappe.throw(
-				_("Classification '{0}' is not valid for Organization clients.").format(self.classification),
-				frappe.ValidationError,
-			)
 
-		if self.type == "Individual":
-			if not (self.client_name and self.client_name.strip()):
-				if self.first_name and self.first_name.strip():
-					self.first_name = self.first_name.strip()
-					if self.last_name:
-						self.last_name = self.last_name.strip()
-					self.client_name = f"{self.first_name} {self.last_name or ''}".strip()
-				else:
-					frappe.throw(_("Client Name is mandatory"), frappe.MandatoryError)
+		if not (self.client_name and self.client_name.strip()):
+			fn = (getattr(self, "first_name", None) or "").strip()
+			ln = (getattr(self, "last_name", None) or "").strip()
+			if fn:
+				self.client_name = f"{fn} {ln}".strip()
+			elif self.type == "Individual":
+				frappe.throw(_("Client Name is mandatory"), frappe.MandatoryError)
 			else:
-				self.client_name = self.client_name.strip()
-				if self.first_name:
-					self.first_name = self.first_name.strip()
-				if self.last_name:
-					self.last_name = self.last_name.strip()
-		else:
-			if not (self.client_name and self.client_name.strip()):
 				frappe.throw(
 					_("Client Name is required for {0} clients").format(self.type),
 					frappe.MandatoryError,
 				)
-			self.client_name = self.client_name.strip()
+		self.client_name = self.client_name.strip()
 
 		if len(self.client_name) < 3:
 			frappe.throw(_("Client Name must be at least 3 characters long"), frappe.ValidationError)
