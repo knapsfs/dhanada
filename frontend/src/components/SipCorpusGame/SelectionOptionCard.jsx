@@ -1,10 +1,23 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheck, faQuestion, faStar } from '@fortawesome/free-solid-svg-icons';
 
+// 8-card hand arc angles & vertical offsets matching a fanned hand of playing cards
+const FAN_LAYOUT = [
+  { rotate: -11, y: 20 },
+  { rotate: -7.5, y: 11 },
+  { rotate: -4.5, y: 4 },
+  { rotate: -1.5, y: 0 },
+  { rotate: 1.5, y: 0 },
+  { rotate: 4.5, y: 4 },
+  { rotate: 7.5, y: 11 },
+  { rotate: 11, y: 20 },
+];
+
 /**
- * 3D flip mystery game card.
- * Keeps card value hidden behind the KNAPS card back until the player flips it.
+ * Tall vertical rectangular 3D-flip playing card positioned along a curved fan.
+ * Keeps card value hidden behind the KNAPS playing-card back until flipped.
  */
 export default function SelectionOptionCard({
   label,
@@ -12,31 +25,61 @@ export default function SelectionOptionCard({
   disabled,
   index = 0,
   deckAccent = 'blue',
+  standalone = false,
   onClick,
 }) {
+  const [hovered, setHovered] = useState(false);
+
   const isBlueDeck = deckAccent === 'blue';
+  const fanSlot = FAN_LAYOUT[index] || { rotate: 0, y: 0 };
 
   const cardBackGradient = isBlueDeck
     ? 'from-[#021d63] via-[#032e92] to-[#0a4fd4]'
     : 'from-[#1e1b4b] via-[#312e81] to-[#032e92]';
 
-  const hoverGlow = !disabled && !selected
-    ? isBlueDeck
-      ? 'hover:shadow-[0_10px_24px_rgba(3,46,146,0.35)] hover:border-blue-300'
-      : 'hover:shadow-[0_10px_24px_rgba(67,56,202,0.35)] hover:border-indigo-300'
-    : '';
+  const cardSizeClass = standalone
+    ? 'w-32 h-46 sm:w-36 sm:h-52'
+    : 'w-[66px] h-[98px] sm:w-[92px] sm:h-[134px] md:w-[108px] md:h-[156px] lg:w-[130px] lg:h-[188px]';
+
+  const overlapClass =
+    standalone || index === 0 ? '' : '-ml-[38px] sm:-ml-8 md:-ml-8 lg:-ml-6';
+
+  const targetRotate = standalone ? 0 : selected ? fanSlot.rotate * 0.35 : fanSlot.rotate;
+  const targetY = standalone ? 0 : selected ? fanSlot.y - 16 : fanSlot.y;
+  const zIndex = standalone ? 10 : hovered ? 40 : selected ? 35 : index + 1;
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 14, scale: 0.92, rotate: (index % 2 === 0 ? -1.5 : 1.5) }}
-      animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
+      initial={{
+        opacity: 0,
+        y: (standalone ? 0 : fanSlot.y) + 28,
+        scale: 0.9,
+        rotate: standalone ? 0 : fanSlot.rotate - 4,
+      }}
+      animate={{
+        opacity: 1,
+        y: targetY,
+        scale: 1,
+        rotate: targetRotate,
+      }}
+      whileHover={
+        !disabled && !selected && !standalone
+          ? { y: fanSlot.y - 18, scale: 1.06, rotate: fanSlot.rotate * 0.6 }
+          : {}
+      }
       transition={{
         duration: 0.35,
-        delay: index * 0.04,
+        delay: standalone ? 0 : index * 0.045,
         ease: [0.22, 1, 0.36, 1],
       }}
-      style={{ perspective: 900 }}
-      className="w-full"
+      onHoverStart={() => setHovered(true)}
+      onHoverEnd={() => setHovered(false)}
+      style={{
+        perspective: 1000,
+        transformOrigin: 'bottom center',
+        zIndex,
+      }}
+      className={`relative shrink-0 ${cardSizeClass} ${overlapClass}`}
     >
       <motion.button
         type="button"
@@ -44,7 +87,6 @@ export default function SelectionOptionCard({
         aria-pressed={selected}
         aria-label={selected ? `Revealed card: ${label}` : `Mystery card ${index + 1}`}
         onClick={onClick}
-        whileHover={!disabled && !selected ? { y: -5, scale: 1.03 } : {}}
         whileTap={!disabled && !selected ? { scale: 0.96 } : {}}
         animate={{
           rotateY: selected ? 180 : 0,
@@ -54,68 +96,94 @@ export default function SelectionOptionCard({
           ease: [0.16, 1, 0.3, 1],
         }}
         style={{ transformStyle: 'preserve-3d' }}
-        className={`relative w-full h-24 sm:h-28 rounded-xl transition-opacity duration-300 ${
+        className={`relative w-full h-full rounded-xl sm:rounded-2xl transition-opacity duration-300 ${
           disabled && !selected
-            ? 'opacity-45 cursor-not-allowed grayscale-[30%]'
+            ? 'opacity-65 cursor-not-allowed'
             : selected
               ? 'cursor-default'
               : 'cursor-pointer'
         }`}
       >
-        {/* CARD BACK (Hidden Mystery Face) */}
+        {/* CARD BACK (Crisp White Playing-Card Border + Branded Mystery Pattern) */}
         <div
           style={{ backfaceVisibility: 'hidden' }}
-          className={`absolute inset-0 rounded-xl bg-gradient-to-br ${cardBackGradient} border border-white/25 shadow-md ${hoverGlow} p-2 flex flex-col items-center justify-between overflow-hidden select-none transition-all duration-200`}
+          className={`absolute inset-0 rounded-xl sm:rounded-2xl bg-white p-[3px] sm:p-1.5 shadow-[0_10px_24px_rgba(0,0,0,0.38)] border ${
+            !disabled && !selected && hovered
+              ? 'border-amber-300 ring-2 ring-amber-300/60'
+              : 'border-white/90'
+          } select-none transition-all duration-200`}
         >
-          {/* Decorative Corner Pattern Rings */}
-          <div className="absolute -right-4 -top-4 w-12 h-12 rounded-full border border-white/10 pointer-events-none" />
-          <div className="absolute -left-4 -bottom-4 w-12 h-12 rounded-full border border-white/10 pointer-events-none" />
+          <div
+            className={`relative w-full h-full rounded-lg sm:rounded-xl bg-gradient-to-br ${cardBackGradient} border border-white/25 p-1.5 sm:p-2 flex flex-col items-center justify-between overflow-hidden`}
+          >
+            {/* Inner Playing Card Frame */}
+            <div className="absolute inset-1 sm:inset-1.5 rounded-md sm:rounded-lg border border-white/20 pointer-events-none" />
 
-          {/* Top KNAPS Micro-Brand */}
-          <div className="w-full flex items-center justify-between px-1 text-[9px] font-extrabold tracking-widest text-white/75 uppercase">
-            <span>KNAPS</span>
-            <span>#{index + 1}</span>
+            {/* Top Corner Pip */}
+            <div className="relative z-10 w-full flex items-center justify-between px-0.5 text-[7px] sm:text-[9px] font-extrabold tracking-widest text-white/85 uppercase leading-none">
+              <span>K</span>
+              <span className="hidden sm:inline text-white/65">#{index + 1}</span>
+            </div>
+
+            {/* Center Playing Card Crest */}
+            <div className="relative z-10 flex flex-col items-center gap-1 sm:gap-1.5">
+              <div className="w-7 h-7 sm:w-10 sm:h-10 md:w-11 md:h-11 rounded-full bg-white/15 border border-white/35 flex items-center justify-center text-white shadow-inner">
+                <FontAwesomeIcon icon={faQuestion} className="text-[11px] sm:text-sm md:text-base" />
+              </div>
+              <span className="hidden md:block text-[8px] font-extrabold tracking-[0.18em] text-blue-100/90 uppercase">
+                KNAPS
+              </span>
+            </div>
+
+            {/* Bottom Corner Pip */}
+            <div className="relative z-10 w-full flex items-center justify-between px-0.5 text-[7px] sm:text-[8px] font-bold text-blue-100/85 uppercase leading-none">
+              <span className="truncate">{disabled ? 'Locked' : 'Pick'}</span>
+              <span className="rotate-180">K</span>
+            </div>
           </div>
-
-          {/* Center Question Emblem */}
-          <div className="w-9 h-9 rounded-full bg-white/15 border border-white/30 flex items-center justify-center text-white shadow-inner">
-            <FontAwesomeIcon icon={faQuestion} className="text-sm" />
-          </div>
-
-          {/* Bottom Micro Hint */}
-          <span className="text-[9px] font-bold tracking-wide text-blue-100/90 uppercase">
-            {disabled ? 'Locked' : 'Tap to Flip'}
-          </span>
         </div>
 
-        {/* CARD FRONT (Revealed Secret Value) */}
+        {/* CARD FRONT (Classic White Rectangular Playing Card Face) */}
         <div
           style={{
             backfaceVisibility: 'hidden',
             transform: 'rotateY(180deg)',
           }}
-          className="absolute inset-0 rounded-xl bg-gradient-to-br from-white via-[#eef5ff] to-[#dbeafe] border-2 border-[#032e92] shadow-[0_8px_24px_rgba(3,46,146,0.28)] ring-2 ring-[#032e92]/20 p-2 flex flex-col items-center justify-between overflow-hidden select-none"
+          className="absolute inset-0 rounded-xl sm:rounded-2xl bg-white border-2 border-[#032e92] shadow-[0_16px_34px_rgba(3,46,146,0.45)] ring-2 sm:ring-4 ring-amber-300/75 p-1.5 sm:p-2.5 flex flex-col items-center justify-between overflow-hidden select-none"
         >
-          <div className="w-full flex items-center justify-between px-0.5">
-            <span className="text-[9px] font-extrabold tracking-wider text-[#032e92]/80 uppercase">
-              KNAPS
-            </span>
-            <span className="w-4 h-4 rounded-full bg-[#032e92] text-white flex items-center justify-center">
-              <FontAwesomeIcon icon={faCheck} className="text-[8px]" />
+          {/* Subtle Inner Face Tint */}
+          <div className="absolute inset-1 sm:inset-1.5 rounded-lg bg-gradient-to-br from-white via-[#f5f9ff] to-[#e6f0ff] border border-[#032e92]/15 pointer-events-none" />
+
+          {/* Top Playing-Card Corner Index */}
+          <div className="relative z-10 w-full flex items-start justify-between">
+            <div className="flex flex-col items-center leading-none">
+              <span className="text-[8px] sm:text-[10px] font-extrabold text-[#032e92] uppercase tracking-wider">
+                KNAPS
+              </span>
+            </div>
+            <span className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#032e92] text-white flex items-center justify-center shadow-xs">
+              <FontAwesomeIcon icon={faCheck} className="text-[8px] sm:text-[9px]" />
             </span>
           </div>
 
-          <div className="text-center px-1">
+          {/* Center Revealed Value */}
+          <div className="relative z-10 text-center px-0.5 my-auto">
             {selected && (
-              <span className="block text-sm sm:text-base font-extrabold text-[#032e92] tracking-tight leading-tight">
+              <span className="block text-[11px] sm:text-sm md:text-base lg:text-lg font-extrabold text-[#032e92] tracking-tight leading-tight">
                 {label}
               </span>
             )}
           </div>
 
-          <div className="inline-flex items-center gap-1 text-[9px] font-bold text-emerald-700 uppercase tracking-wider">
-            <FontAwesomeIcon icon={faStar} className="text-[8px]" />
-            <span>Picked</span>
+          {/* Bottom Inverted Corner Mark */}
+          <div className="relative z-10 w-full flex items-center justify-between">
+            <div className="inline-flex items-center gap-1 text-[8px] sm:text-[9px] font-bold text-emerald-700 uppercase tracking-wider">
+              <FontAwesomeIcon icon={faStar} className="text-[7px] sm:text-[8px]" />
+              <span>Picked</span>
+            </div>
+            <span className="text-[8px] sm:text-[10px] font-extrabold text-[#032e92]/50 rotate-180 uppercase">
+              K
+            </span>
           </div>
         </div>
       </motion.button>

@@ -8,9 +8,9 @@ export default function SIPAmountSelection({
 }) {
   return (
     <SelectionSectionCard
-      stepLabel="Deck 2 · Monthly SIP"
+      // stepLabel="Step 2 of 2 · Monthly SIP"
       title="Pick Your Monthly SIP Amount"
-      // subtitle="Flip one card to reveal a hidden monthly SIP from ₹5,000 to ₹3 Lakh"
+      subtitle="Now tap one card in this fresh deck to reveal your monthly SIP amount"
       options={options}
       selectedIndex={selectedIndex}
       shuffleKey={shuffleKey}
