@@ -5,7 +5,7 @@ import json
 from datetime import timedelta
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 from frappe.utils import now_datetime
 
 from dhanada.api import create_chatbot_lead, create_website_lead
@@ -24,7 +24,7 @@ from dhanada.crm_api import (
 )
 
 
-class TestCrmEnhancements(FrappeTestCase):
+class TestCrmEnhancements(IntegrationTestCase):
 	def setUp(self):
 		frappe.set_user("Administrator")
 		frappe.local.form_dict = frappe._dict()

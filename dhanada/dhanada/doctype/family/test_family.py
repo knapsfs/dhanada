@@ -1,11 +1,21 @@
 # Copyright (c) 2026, KNAPS Private Limited and Contributors
 # See license.txt
 
+import unittest.mock
+
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 
 
-class TestFamily(FrappeTestCase):
+class TestFamily(IntegrationTestCase):
+	@classmethod
+	def setUpClass(cls):
+		with unittest.mock.patch(
+			"frappe.email.doctype.email_queue.email_queue.EmailQueue.send",
+			return_value=None,
+		):
+			super().setUpClass()
+
 	def setUp(self):
 		frappe.set_user("Administrator")
 		self.test_clients = []

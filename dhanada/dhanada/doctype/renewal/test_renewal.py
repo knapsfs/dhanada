@@ -2,11 +2,11 @@
 # See license.txt
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, today
 
 
-class TestRenewal(FrappeTestCase):
+class TestRenewal(IntegrationTestCase):
 	def setUp(self):
 		frappe.set_user("Administrator")
 		self.client = frappe.get_doc(

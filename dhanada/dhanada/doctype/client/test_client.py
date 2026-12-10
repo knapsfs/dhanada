@@ -2,12 +2,12 @@
 # See license.txt
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 
 from dhanada.dhanada.doctype.client.client import Client
 
 
-class TestClient(FrappeTestCase):
+class TestClient(IntegrationTestCase):
 	def setUp(self):
 		frappe.db.delete("Client")
 		frappe.set_user("Administrator")

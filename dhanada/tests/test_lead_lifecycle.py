@@ -6,7 +6,7 @@ import socket
 from unittest.mock import MagicMock, patch
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 
 from dhanada.lifecycle.api import (
 	convert_lead_to_client,
@@ -30,7 +30,7 @@ def get_mock_email_account():
 	return account
 
 
-class TestLeadLifecycle(FrappeTestCase):
+class TestLeadLifecycle(IntegrationTestCase):
 	def setUp(self):
 		frappe.set_user("Administrator")
 		ensure_master_data()
