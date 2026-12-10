@@ -1,7 +1,7 @@
 import SelectionOptionCard from './SelectionOptionCard';
 
 /**
- * Shared 8-card Mystery Deck section (4x2 on desktop, 2x4 on mobile).
+ * 8-card curved fanned hand over a card-table felt backdrop.
  * Locks all remaining face-down cards as soon as the player picks 1 card.
  */
 export default function SelectionSectionCard({
@@ -19,40 +19,65 @@ export default function SelectionSectionCard({
   const revealedLabel = isLocked && options[selectedIndex] ? getLabel(options[selectedIndex]) : null;
 
   return (
-    <section className="bg-[#f8fafc] border border-gray-200 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-xs">
-      <div className="mb-3.5">
-        <div className="flex items-center justify-between gap-2 mb-1.5">
-          {/* <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[12px] font-bold uppercase tracking-wider bg-[#eef5ff] text-[#032e92] border border-[#032e92]/15">
-            {stepLabel}
-          </span> */}
+    <section className="relative overflow-hidden rounded-2xl border border-emerald-900/40 bg-gradient-to-b from-[#0b5a2f] via-[#064322] to-[#032914] p-4 sm:p-6 shadow-[0_16px_40px_rgba(2,44,34,0.28)]">
+      {/* Subtle Felt Radial Highlight */}
+      <div
+        className="pointer-events-none absolute inset-0 opacity-60"
+        style={{
+          background:
+            'radial-gradient(ellipse at 50% 45%, rgba(52, 211, 153, 0.16) 0%, rgba(6, 78, 59, 0) 68%)',
+        }}
+      />
+
+      {/* Deck Header */}
+      <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-center sm:text-left">
+        <div>
+          {/* {stepLabel && (
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-white/15 text-emerald-100 border border-white/20 mb-1.5">
+              {stepLabel}
+            </span>
+          )} */}
+          <h3 className="text-base sm:text-lg font-extrabold text-white tracking-tight">
+            {title}
+          </h3>
+          {subtitle && (
+            <p className="text-xs sm:text-[13px] text-emerald-100/80 mt-0.5">{subtitle}</p>
+          )}
+        </div>
+
+        <div className="shrink-0">
           {isLocked ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[12px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-white text-[#032e92] shadow-md">
               Revealed: {revealedLabel}
             </span>
           ) : (
-            <span className="text-[12px] font-semibold text-gray-500">
+            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-black/25 text-emerald-100 border border-white/15">
               Pick 1 of 8 mystery cards
             </span>
           )}
         </div>
-        <h3 className="text-sm sm:text-base font-bold text-gray-900">{title}</h3>
-        <p className="text-xs text-gray-500 mt-0.5">{subtitle}</p>
       </div>
 
-      <div key={shuffleKey} className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
-        {options.map((opt, idx) => (
-          <SelectionOptionCard
-            key={`${shuffleKey}-${idx}`}
-            index={idx}
-            label={getLabel(opt)}
-            selected={selectedIndex === idx}
-            disabled={isLocked}
-            deckAccent={deckAccent}
-            onClick={() => {
-              if (!isLocked) onSelectIndex(idx);
-            }}
-          />
-        ))}
+      {/* Curved Fanned 8-Card Hand */}
+      <div
+        key={shuffleKey}
+        className="relative z-10 pt-8 pb-10 sm:pt-10 sm:pb-12 flex items-end justify-center overflow-visible"
+      >
+        <div className="inline-flex items-end justify-center">
+          {options.map((opt, idx) => (
+            <SelectionOptionCard
+              key={`${shuffleKey}-${idx}`}
+              index={idx}
+              label={getLabel(opt)}
+              selected={selectedIndex === idx}
+              disabled={isLocked}
+              deckAccent={deckAccent}
+              onClick={() => {
+                if (!isLocked) onSelectIndex(idx);
+              }}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );

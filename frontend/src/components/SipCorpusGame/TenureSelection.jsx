@@ -8,9 +8,9 @@ export default function TenureSelection({
 }) {
   return (
     <SelectionSectionCard
-      // stepLabel="Deck 1 · Tenure"
+      // stepLabel="Step 1 of 2 · Investment Tenure"
       title="Pick Your Investment Tenure"
-      // subtitle="Flip one card to reveal a hidden tenure between 5 and 40 years"
+      subtitle="Tap any playing card in the fan to flip & reveal your hidden tenure"
       options={options}
       selectedIndex={selectedIndex}
       shuffleKey={shuffleKey}
