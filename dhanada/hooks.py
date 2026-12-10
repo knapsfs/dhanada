@@ -18,6 +18,12 @@ add_to_apps_screen = [
 		"name": "knaps_crm",
 		"logo": "/assets/dhanada/images/CRM.jpg",
 		"title": "KNAPS CRM",
+		"route": "/knaps-crm",
+	},
+	{
+		"name": "knaps_workspace",
+		"logo": "/assets/dhanada/images/CRM.jpg",
+		"title": "KNAPS Workspace",
 		"route": "/desk/knaps-crm",
 	},
 ]
@@ -218,6 +224,9 @@ doc_events = {
 # ---------------
 
 scheduler_events = {
+	"daily": [
+		"dhanada.tasks.daily.update_po_investment_in_rd_account",
+	],
 	"cron": {
 		"0 12 * * *": [
 			"dhanada.scheduler.sync_nav_data.sync_nav_data",
@@ -332,6 +341,15 @@ fixtures = [
 	"Workflow State",
 	"Category",
 	"Relation",
+	"Client Type",
+	"Client Classification",
+	"Holding Type",
+	"Service Type",
+	"Payment Type",
+	"Insurance Type",
+	"Product",
+	"Product Provider",
+	"PO Scheme Info",
 	{
 		"dt": "SIF Investment Strategy Subcategory",
 		"filters": [

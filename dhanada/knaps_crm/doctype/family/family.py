@@ -42,7 +42,7 @@ class Family(Document):
 			member_title = frappe.db.get_value("Client", family_member.member_contact, "client_name") or family_member.member_contact
 
 			existing_members = frappe.get_all(
-				"Family Member",
+				"Family Member Entry",
 				filters={
 					"member_contact": family_member.member_contact,
 					"parent": ["!=", self.name or ""],
@@ -80,7 +80,17 @@ class Family(Document):
 					)
 				)
 
-			if family_member.member_contact in seen_members:
+			if not family_member.member_type:
+				family_member.member_type = "Client"
+			if family_member.member_type == "Client":
+				family_member.client_status = "Active"
+			elif family_member.member_type == "Family Member":
+				family_member.client_status = (
+					frappe.db.get_value("Family Member", family_member.member_contact, "status") or "Not a Client"
+				)
+
+			key = (family_member.member_type, family_member.member_contact)
+			if key in seen_members:
 				frappe.throw(
 					_("Same family member cannot be added multiple times: {0}").format(
 						family_member.member_contact
@@ -88,7 +98,7 @@ class Family(Document):
 					frappe.DuplicateEntryError,
 				)
 
-			seen_members.add(family_member.member_contact)
+			seen_members.add(key)
 
 		self._validate_member_in_another_family()
 
@@ -104,7 +114,7 @@ class Family(Document):
 			)
 		if self.family_members:
 			for m in self.family_members:
-				if m.member_contact:
+				if m.member_contact and (m.member_type or "Client") == "Client":
 					frappe.db.set_value(
 						"Client",
 						m.member_contact,

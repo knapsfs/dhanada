@@ -1,57 +1,150 @@
 {
  "actions": [],
  "allow_rename": 1,
- "creation": "2026-10-16 12:00:00.000000",
+ "autoname": "format:FM-{YYYY}-{#####}",
  "doctype": "DocType",
- "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
-  "column_break_ruvp",
-  "member_contact",
-  "column_break_myce",
-  "relation"
+  "member_name",
+  "dob",
+  "relation",
+  "col_1",
+  "status",
+  "client",
+  "sec_contact",
+  "pan",
+  "mobile_no",
+  "email"
  ],
  "fields": [
   {
-   "default": "Spouse",
+   "fieldname": "member_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Full Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "dob",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Date of Birth"
+  },
+  {
    "fieldname": "relation",
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Relation",
-   "options": "Relation",
-   "reqd": 1,
-   "sort_options": 1
+   "options": "Relation"
   },
   {
-   "fieldname": "member_contact",
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Not a Client",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Client Status",
+   "options": "Not a Client\nActive\nInactive\nDeceased",
+   "read_only": 1
+  },
+  {
+   "fieldname": "client",
    "fieldtype": "Link",
    "in_list_view": 1,
-   "label": "Member ID",
-   "link_filters": "[[\"Client\",\"type\",\"=\",\"Individual\"],[\"Client\",\"classification\",\"!=\",\"Sole Proprietor\"],[\"Client\",\"name\",\"!=\",\"eval:parent.family_head\"]]",
+   "label": "Linked Client",
    "options": "Client",
-   "reqd": 1
+   "read_only": 1
   },
   {
-   "fieldname": "column_break_myce",
-   "fieldtype": "Column Break"
+   "fieldname": "sec_contact",
+   "fieldtype": "Section Break",
+   "label": "Contact & Identity"
   },
   {
-   "fieldname": "column_break_ruvp",
-   "fieldtype": "Column Break"
+   "fieldname": "pan",
+   "fieldtype": "Data",
+   "label": "PAN",
+   "length": 10
+  },
+  {
+   "fieldname": "mobile_no",
+   "fieldtype": "Phone",
+   "label": "Mobile No"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email"
   }
  ],
- "grid_page_length": 50,
- "index_web_pages_for_search": 1,
- "istable": 1,
- "links": [],
- "modified": "2026-12-08 17:30:00.000000",
- "modified_by": "Administrator",
+ "istable": 0,
  "module": "Knaps CRM",
  "name": "Family Member",
- "owner": "Administrator",
- "permissions": [],
- "row_format": "Dynamic",
+ "naming_rule": "Expression",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales User",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "search_fields": "member_name, pan, mobile_no, status",
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [
+  {
+   "color": "Green",
+   "title": "Active"
+  },
+  {
+   "color": "Orange",
+   "title": "Not a Client"
+  },
+  {
+   "color": "Gray",
+   "title": "Inactive"
+  },
+  {
+   "color": "Red",
+   "title": "Deceased"
+  }
+ ],
+ "title_field": "member_name",
+ "track_changes": 1
 }

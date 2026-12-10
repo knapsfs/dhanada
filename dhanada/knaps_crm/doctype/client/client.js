@@ -168,19 +168,10 @@ frappe.ui.form.on("Client", {
 	},
 
 	toggle_fields_by_type(frm) {
-		const isIndividual = frm.doc.type === "Individual";
-		const isOrganization = frm.doc.type === "Organization";
+		const isIndividual = !frm.doc.type || frm.doc.type === "Individual";
+		const isOrganization = !isIndividual;
 
-		const allowed = isIndividual ? INDIVIDUAL_CLASSIFICATIONS : ORGANIZATION_CLASSIFICATIONS;
-		frm.set_df_property("classification", "options", allowed.join("\n"));
-
-		if (isIndividual && (!frm.doc.classification || !INDIVIDUAL_CLASSIFICATIONS.includes(frm.doc.classification))) {
-			frm.set_value("classification", "Resident");
-		} else if (isOrganization && frm.doc.classification && !ORGANIZATION_CLASSIFICATIONS.includes(frm.doc.classification)) {
-			frm.set_value("classification", "");
-		}
-
-		frm.toggle_display(["salutation", "first_name", "last_name", "gender"], isIndividual);
+		frm.toggle_display(["gender"], isIndividual);
 		frm.toggle_display(["organization"], isOrganization);
 	},
 });

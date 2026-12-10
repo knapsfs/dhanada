@@ -1,66 +1,37 @@
-// Copyright (c) 2026, KNAPS Private Limited and contributors
-// For license information, please see license.txt
-
-frappe.ui.form.on("Family", {
-	refresh(frm) {
-		if (frm.is_new()) return;
-
-		// 1. Family Status Headline
-		const head = frm.doc.family_head || __("None");
-		const memberCount = (frm.doc.family_members || []).length;
-		frm.dashboard.set_headline(
-			__("<b>Family Head:</b> {0} | <b>Members:</b> {1}", [head, memberCount]),
-			"blue"
-		);
-
-		// 2. Navigation
-		if (frm.doc.family_head) {
-			frm.add_custom_button(
-				__("View Family Head ↗"),
-				() => {
-					frappe.set_route("Form", "Client", frm.doc.family_head);
-				},
-				__("Navigation")
-			);
+frappe.ui.form.on("Family Member Entry", {
+	member_type(frm, cdt, cdn) {
+		frappe.model.set_value(cdt, cdn, "member_contact", "");
+		frappe.model.set_value(cdt, cdn, "client_status", "");
+	},
+	member_contact(frm, cdt, cdn) {
+		const row = locals[cdt][cdn];
+		if (!row.member_contact) {
+			frappe.model.set_value(cdt, cdn, "client_status", "");
+			return;
 		}
-
-		// 3. Related Operations & Activities
-		frm.add_custom_button(
-			__("+ Add Task"),
-			() => {
-				frappe.new_doc("Task", {
-					related_family: frm.doc.name,
-					assigned_to: frappe.session.user,
-				});
-			},
-			__("Activities")
-		);
-
-		frm.add_custom_button(
-			__("View Tasks"),
-			() => {
-				frappe.set_route("List", "Task", { related_family: frm.doc.name });
-			},
-			__("Activities")
-		);
-
-		frm.add_custom_button(
-			__("+ Log Activity"),
-			() => {
-				frappe.new_doc("CRM Interaction", {
-					related_family: frm.doc.name,
-					logged_by: frappe.session.user,
-				});
-			},
-			__("Activities")
-		);
-
-		frm.add_custom_button(
-			__("View Activities"),
-			() => {
-				frappe.set_route("List", "CRM Interaction", { related_family: frm.doc.name });
-			},
-			__("Activities")
-		);
+		if (row.member_type === "Client") {
+			frappe.db.get_value("Client", row.member_contact, "status", (r) => {
+				frappe.model.set_value(cdt, cdn, "client_status", (r && r.status) || "Active");
+			});
+		} else if (row.member_type === "Family Member") {
+			frappe.db.get_value("Family Member", row.member_contact, "status", (r) => {
+				frappe.model.set_value(cdt, cdn, "client_status", (r && r.status) || "Not a Client");
+			});
+		}
+	},
+	convert_to_client(frm, cdt, cdn) {
+		const row = locals[cdt][cdn];
+		if (row.member_type !== "Family Member" || !row.member_contact || row.client_status !== "Not a Client") {
+			return;
+		}
+		frappe.db.get_doc("Family Member", row.member_contact).then((fm) => {
+			frappe.new_doc("Client", {
+				client_name: fm.member_name || "",
+				dob: fm.dob || "",
+				pan: fm.pan || "",
+				primary_mobile: fm.mobile_no || "",
+				primary_email: fm.email || "",
+			});
+		});
 	},
 });

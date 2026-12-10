@@ -1,0 +1,58 @@
+{
+ "actions": [],
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "member_type",
+  "member_contact",
+  "relation",
+  "client_status",
+  "convert_to_client"
+ ],
+ "fields": [
+  {
+   "default": "Client",
+   "fieldname": "member_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Member Type",
+   "options": "Client\nFamily Member",
+   "reqd": 1
+  },
+  {
+   "fieldname": "member_contact",
+   "fieldtype": "Dynamic Link",
+   "in_list_view": 1,
+   "label": "Member ID",
+   "options": "member_type",
+   "reqd": 1
+  },
+  {
+   "default": "Spouse",
+   "fieldname": "relation",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Relation",
+   "options": "Relation",
+   "reqd": 1
+  },
+  {
+   "fieldname": "client_status",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Client Status",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.member_type==='Family Member' && doc.client_status!=='Active'",
+   "fieldname": "convert_to_client",
+   "fieldtype": "Button",
+   "label": "Convert to Client"
+  }
+ ],
+ "istable": 1,
+ "module": "Knaps CRM",
+ "name": "Family Member Entry",
+ "permissions": []
+}

@@ -1,7 +1,7 @@
 {
  "app": "dhanada",
  "charts": [],
- "content": "[{\"id\":\"knaps_hdr_metrics\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Operational Metrics</span>\",\"col\":12}},{\"id\":\"nc_tot_leads\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Total Leads\",\"col\":3}},{\"id\":\"nc_new_leads\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"New Leads\",\"col\":3}},{\"id\":\"nc_int_leads\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Interested Leads\",\"col\":3}},{\"id\":\"nc_cnv_leads\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Converted Leads\",\"col\":3}},{\"id\":\"nc_tot_clients\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Total Clients\",\"col\":4}},{\"id\":\"nc_opn_tasks\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Open Tasks\",\"col\":4}},{\"id\":\"nc_upc_rnw\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Upcoming Renewals\",\"col\":4}},{\"id\":\"knaps_hdr_actions\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h5\\\"><b>Quick Actions</b></span>\",\"col\":12}},{\"id\":\"sc_new_lead\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Create Lead\",\"col\":3}},{\"id\":\"sc_new_client\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Create Client\",\"col\":3}},{\"id\":\"sc_new_task\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Create Task\",\"col\":3}},{\"id\":\"sc_new_rnw\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Create Renewal\",\"col\":3}},{\"id\":\"knaps_hdr_nav\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h5\\\"><b>Primary Navigation</b></span>\",\"col\":12}},{\"id\":\"sc_leads\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Leads\",\"col\":2}},{\"id\":\"sc_clients\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Clients\",\"col\":2}},{\"id\":\"sc_families\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Families\",\"col\":2}},{\"id\":\"sc_tasks\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Tasks\",\"col\":2}},{\"id\":\"sc_renewals\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Renewals\",\"col\":2}},{\"id\":\"sc_activities\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Activities\",\"col\":2}},{\"id\":\"knaps_spc_cards\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"crd_lead_mgmt\",\"type\":\"card\",\"data\":{\"card_name\":\"Lead Management\",\"col\":4}},{\"id\":\"crd_client_mgmt\",\"type\":\"card\",\"data\":{\"card_name\":\"Client & Family\",\"col\":4}},{\"id\":\"crd_ops_mgmt\",\"type\":\"card\",\"data\":{\"card_name\":\"Operations & Activities\",\"col\":4}}]",
+ "content": "[{\"id\": \"hdr_dash\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Dashboard</b></span>\", \"col\": 12}}, {\"id\": \"nc_total_leads\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Total Leads\", \"col\": 3}}, {\"id\": \"nc_new_leads\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"New Leads\", \"col\": 3}}, {\"id\": \"nc_interested_leads\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Interested Leads\", \"col\": 3}}, {\"id\": \"nc_converted_leads\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Converted Leads\", \"col\": 3}}, {\"id\": \"nc_total_clients\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Total Clients\", \"col\": 3}}, {\"id\": \"nc_open_tasks\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Open Tasks\", \"col\": 3}}, {\"id\": \"nc_upcoming_renewals\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Upcoming Renewals\", \"col\": 3}}, {\"id\": \"hdr_0\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Lead Management</b></span>\", \"col\": 12}}, {\"id\": \"sc_0_leads\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Leads\", \"col\": 3}}, {\"id\": \"sc_0_lead_sources\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Lead Sources\", \"col\": 3}}, {\"id\": \"sc_0_lead_status_log\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Lead Status Log\", \"col\": 3}}, {\"id\": \"hdr_1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Client & Family</b></span>\", \"col\": 12}}, {\"id\": \"sc_1_clients\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Clients\", \"col\": 3}}, {\"id\": \"sc_1_families\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Families\", \"col\": 3}}, {\"id\": \"sc_1_banks\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Banks\", \"col\": 3}}, {\"id\": \"sc_1_pan_records\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"PAN Records\", \"col\": 3}}, {\"id\": \"hdr_2\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Investments</b></span>\", \"col\": 12}}, {\"id\": \"sc_2_post_office_investments\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Post Office Investments\", \"col\": 3}}, {\"id\": \"sc_2_fixed_investments\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Fixed Investments\", \"col\": 3}}, {\"id\": \"hdr_3\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Mutual Funds</b></span>\", \"col\": 12}}, {\"id\": \"sc_3_mf_folios\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"MF Folios\", \"col\": 3}}, {\"id\": \"sc_3_mf_schemes\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"MF Schemes\", \"col\": 3}}, {\"id\": \"sc_3_mf_transactions\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"MF Transactions\", \"col\": 3}}, {\"id\": \"hdr_4\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Insurance</b></span>\", \"col\": 12}}, {\"id\": \"sc_4_insurance_policies\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Insurance Policies\", \"col\": 3}}, {\"id\": \"sc_4_insurance_types\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Insurance Types\", \"col\": 3}}, {\"id\": \"hdr_5\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Post Office RD</b></span>\", \"col\": 12}}, {\"id\": \"sc_5_rd_accounts\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"RD Accounts\", \"col\": 3}}, {\"id\": \"sc_5_rd_schedules\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"RD Schedules\", \"col\": 3}}, {\"id\": \"sc_5_created_schedule_details\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Created Schedule Details\", \"col\": 3}}, {\"id\": \"sc_5_pending_rd_schedules_for_this_month\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Pending RD Schedules for This Month\", \"col\": 3}}, {\"id\": \"hdr_6\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Renewals</b></span>\", \"col\": 12}}, {\"id\": \"sc_6_renewals\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Renewals\", \"col\": 3}}, {\"id\": \"ql_post_office_investment\", \"type\": \"quick_list\", \"data\": {\"quick_list_name\": \"Post Office Due List (30d)\", \"col\": 4}}, {\"id\": \"ql_fixed_investment\", \"type\": \"quick_list\", \"data\": {\"quick_list_name\": \"Fixed Investment Due List (30d)\", \"col\": 4}}, {\"id\": \"ql_insurance_policy\", \"type\": \"quick_list\", \"data\": {\"quick_list_name\": \"Insurance Due List (30d)\", \"col\": 4}}, {\"id\": \"hdr_7\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Operations</b></span>\", \"col\": 12}}, {\"id\": \"sc_7_tasks\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Tasks\", \"col\": 3}}, {\"id\": \"sc_7_payments\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Payments\", \"col\": 3}}, {\"id\": \"sc_7_service_requests\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Service Requests\", \"col\": 3}}, {\"id\": \"sc_7_activities\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Activities\", \"col\": 3}}]",
  "creation": "2026-10-16 12:00:00.000000",
  "custom_blocks": [],
  "docstatus": 0,
@@ -340,7 +340,23 @@
  ],
  "owner": "Administrator",
  "public": 1,
- "quick_lists": [],
+ "quick_lists": [
+  {
+   "label": "Post Office Due List (30d)",
+   "document_type": "Post Office Investment",
+   "quick_list_filter": "[[\"Post Office Investment\",\"maturity_date\",\"Timespan\",\"next 30 days\"]]"
+  },
+  {
+   "label": "Fixed Investment Due List (30d)",
+   "document_type": "Fixed Investment",
+   "quick_list_filter": "[[\"Fixed Investment\",\"maturity_date\",\"Timespan\",\"next 30 days\"]]"
+  },
+  {
+   "label": "Insurance Due List (30d)",
+   "document_type": "Insurance Policy",
+   "quick_list_filter": "[[\"Insurance Policy\",\"maturity_date\",\"Timespan\",\"next 30 days\"]]"
+  }
+ ],
  "roles": [
   {
    "doctype": "Workspace Role",
@@ -367,144 +383,165 @@
  "sequence_id": 1.0,
  "shortcuts": [
   {
-   "color": "Blue",
-   "doc_view": "New",
-   "doctype": "Workspace Shortcut",
-   "format": null,
-   "icon": "plus",
-   "label": "Create Lead",
-   "link_to": "Lead",
-   "parent": "KNAPS CRM",
-   "parentfield": "shortcuts",
-   "parenttype": "Workspace",
-   "stats_filter": "[]",
-   "type": "DocType"
-  },
-  {
-   "color": "Green",
-   "doc_view": "New",
-   "doctype": "Workspace Shortcut",
-   "format": null,
-   "icon": "plus",
-   "label": "Create Client",
-   "link_to": "Client",
-   "parent": "KNAPS CRM",
-   "parentfield": "shortcuts",
-   "parenttype": "Workspace",
-   "stats_filter": "[]",
-   "type": "DocType"
-  },
-  {
-   "color": "Orange",
-   "doc_view": "New",
-   "doctype": "Workspace Shortcut",
-   "format": null,
-   "icon": "plus",
-   "label": "Create Task",
-   "link_to": "Task",
-   "parent": "KNAPS CRM",
-   "parentfield": "shortcuts",
-   "parenttype": "Workspace",
-   "stats_filter": "[]",
-   "type": "DocType"
-  },
-  {
-   "color": "Purple",
-   "doc_view": "New",
-   "doctype": "Workspace Shortcut",
-   "format": null,
-   "icon": "plus",
-   "label": "Create Renewal",
-   "link_to": "Renewal",
-   "parent": "KNAPS CRM",
-   "parentfield": "shortcuts",
-   "parenttype": "Workspace",
-   "stats_filter": "[]",
-   "type": "DocType"
-  },
-  {
-   "color": "Grey",
-   "doc_view": "List",
-   "doctype": "Workspace Shortcut",
-   "format": null,
-   "icon": "user-plus",
    "label": "Leads",
+   "type": "DocType",
    "link_to": "Lead",
-   "parent": "KNAPS CRM",
-   "parentfield": "shortcuts",
-   "parenttype": "Workspace",
-   "stats_filter": "[]",
-   "type": "DocType"
+   "doc_view": "List",
+   "color": "Blue"
   },
   {
-   "color": "Grey",
+   "label": "Lead Sources",
+   "type": "DocType",
+   "link_to": "Lead Source",
    "doc_view": "List",
-   "doctype": "Workspace Shortcut",
-   "format": null,
-   "icon": "user-check",
+   "color": "Grey"
+  },
+  {
+   "label": "Lead Status Log",
+   "type": "DocType",
+   "link_to": "Lead Status Log",
+   "doc_view": "List",
+   "color": "Grey"
+  },
+  {
    "label": "Clients",
+   "type": "DocType",
    "link_to": "Client",
-   "parent": "KNAPS CRM",
-   "parentfield": "shortcuts",
-   "parenttype": "Workspace",
-   "stats_filter": "[]",
-   "type": "DocType"
+   "doc_view": "List",
+   "color": "Green"
   },
   {
-   "color": "Grey",
-   "doc_view": "List",
-   "doctype": "Workspace Shortcut",
-   "format": null,
-   "icon": "users",
    "label": "Families",
+   "type": "DocType",
    "link_to": "Family",
-   "parent": "KNAPS CRM",
-   "parentfield": "shortcuts",
-   "parenttype": "Workspace",
-   "stats_filter": "[]",
-   "type": "DocType"
+   "doc_view": "List",
+   "color": "Green"
   },
   {
-   "color": "Grey",
+   "label": "Banks",
+   "type": "DocType",
+   "link_to": "Bank",
    "doc_view": "List",
-   "doctype": "Workspace Shortcut",
-   "format": null,
-   "icon": "check-square",
-   "label": "Tasks",
-   "link_to": "Task",
-   "parent": "KNAPS CRM",
-   "parentfield": "shortcuts",
-   "parenttype": "Workspace",
-   "stats_filter": "[]",
-   "type": "DocType"
+   "color": "Grey"
   },
   {
-   "color": "Grey",
+   "label": "PAN Records",
+   "type": "DocType",
+   "link_to": "PAN",
    "doc_view": "List",
-   "doctype": "Workspace Shortcut",
-   "format": null,
-   "icon": "refresh-cw",
+   "color": "Grey"
+  },
+  {
+   "label": "Post Office Investments",
+   "type": "DocType",
+   "link_to": "Post Office Investment",
+   "doc_view": "List",
+   "color": "Blue"
+  },
+  {
+   "label": "Fixed Investments",
+   "type": "DocType",
+   "link_to": "Fixed Investment",
+   "doc_view": "List",
+   "color": "Blue"
+  },
+  {
+   "label": "MF Folios",
+   "type": "DocType",
+   "link_to": "MF Folio",
+   "doc_view": "List",
+   "color": "Purple"
+  },
+  {
+   "label": "MF Schemes",
+   "type": "DocType",
+   "link_to": "MF Scheme",
+   "doc_view": "List",
+   "color": "Purple"
+  },
+  {
+   "label": "MF Transactions",
+   "type": "DocType",
+   "link_to": "MF Transaction",
+   "doc_view": "List",
+   "color": "Purple"
+  },
+  {
+   "label": "Insurance Policies",
+   "type": "DocType",
+   "link_to": "Insurance Policy",
+   "doc_view": "List",
+   "color": "Orange"
+  },
+  {
+   "label": "Insurance Types",
+   "type": "DocType",
+   "link_to": "Insurance Type",
+   "doc_view": "List",
+   "color": "Grey"
+  },
+  {
+   "label": "RD Accounts",
+   "type": "DocType",
+   "link_to": "RD Account",
+   "doc_view": "List",
+   "color": "Cyan"
+  },
+  {
+   "label": "RD Schedules",
+   "type": "DocType",
+   "link_to": "RD Schedule",
+   "doc_view": "List",
+   "color": "Cyan"
+  },
+  {
+   "label": "Created Schedule Details",
+   "type": "Report",
+   "link_to": "Created Schedule Details",
+   "report_ref_doctype": "RD Schedule",
+   "color": "Grey"
+  },
+  {
+   "label": "Pending RD Schedules for This Month",
+   "type": "Report",
+   "link_to": "Pending RD Schedules for This Month",
+   "report_ref_doctype": "RD Account",
+   "color": "Red"
+  },
+  {
    "label": "Renewals",
+   "type": "DocType",
    "link_to": "Renewal",
-   "parent": "KNAPS CRM",
-   "parentfield": "shortcuts",
-   "parenttype": "Workspace",
-   "stats_filter": "[]",
-   "type": "DocType"
+   "doc_view": "List",
+   "color": "Yellow"
   },
   {
-   "color": "Grey",
+   "label": "Tasks",
+   "type": "DocType",
+   "link_to": "Task",
    "doc_view": "List",
-   "doctype": "Workspace Shortcut",
-   "format": null,
-   "icon": "activity",
+   "color": "Red"
+  },
+  {
+   "label": "Payments",
+   "type": "DocType",
+   "link_to": "Payment",
+   "doc_view": "List",
+   "color": "Green"
+  },
+  {
+   "label": "Service Requests",
+   "type": "DocType",
+   "link_to": "Service Request",
+   "doc_view": "List",
+   "color": "Orange"
+  },
+  {
    "label": "Activities",
+   "type": "DocType",
    "link_to": "CRM Interaction",
-   "parent": "KNAPS CRM",
-   "parentfield": "shortcuts",
-   "parenttype": "Workspace",
-   "stats_filter": "[]",
-   "type": "DocType"
+   "doc_view": "List",
+   "color": "Blue"
   }
  ],
  "title": "KNAPS CRM",

@@ -1,0 +1,18 @@
+{
+ "app": "dhanada",
+ "bg_color": "gray",
+ "docstatus": 0,
+ "doctype": "Desktop Icon",
+ "hidden": 0,
+ "icon_type": "App",
+ "idx": 6,
+ "label": "KNAPS Workspace",
+ "link": "/desk/knaps-crm",
+ "link_type": "External",
+ "logo_url": "/assets/dhanada/images/CRM.jpg",
+ "name": "KNAPS Workspace",
+ "owner": "Administrator",
+ "restrict_removal": 0,
+ "roles": [],
+ "standard": 1
+}
