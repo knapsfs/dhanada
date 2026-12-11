@@ -52,6 +52,8 @@ class DematAccount(Document):
 				frappe.rename_doc(self.doctype, self.name, self.demat_account_number, merge=False)
 
 	def validate(self):
+		from dhanada.knaps_crm.client_sync import validate_no_self_nomination
+		validate_no_self_nomination(self.client, self.nominees)
 		self.validate_holders()
 		self.validate_nominee()
 

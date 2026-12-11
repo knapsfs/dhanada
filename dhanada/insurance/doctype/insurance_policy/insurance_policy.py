@@ -76,6 +76,8 @@ class InsurancePolicy(Document):
 		self.name = make_autoname(f"INS-{FY}-.####")
 
 	def validate(self):
+		from dhanada.knaps_crm.client_sync import validate_no_self_nomination
+		validate_no_self_nomination(self.client, self.nominees)
 		self.validate_client()
 		self.validate_nominee()
 		self.validate_dates()

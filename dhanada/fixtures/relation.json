@@ -1,20 +1,102 @@
 [
- {"doctype": "Relation", "name": "Spouse", "relation_name": "Spouse"},
- {"doctype": "Relation", "name": "Son", "relation_name": "Son"},
- {"doctype": "Relation", "name": "Daughter", "relation_name": "Daughter"},
- {"doctype": "Relation", "name": "Father", "relation_name": "Father"},
- {"doctype": "Relation", "name": "Mother", "relation_name": "Mother"},
- {"doctype": "Relation", "name": "Brother", "relation_name": "Brother"},
- {"doctype": "Relation", "name": "Sister", "relation_name": "Sister"},
- {"doctype": "Relation", "name": "Grandfather", "relation_name": "Grandfather"},
- {"doctype": "Relation", "name": "Grandmother", "relation_name": "Grandmother"},
- {"doctype": "Relation", "name": "Grandson", "relation_name": "Grandson"},
- {"doctype": "Relation", "name": "Granddaughter", "relation_name": "Granddaughter"},
- {"doctype": "Relation", "name": "Father-in-Law", "relation_name": "Father-in-Law"},
- {"doctype": "Relation", "name": "Mother-in-Law", "relation_name": "Mother-in-Law"},
- {"doctype": "Relation", "name": "Son-in-Law", "relation_name": "Son-in-Law"},
- {"doctype": "Relation", "name": "Daughter-in-Law", "relation_name": "Daughter-in-Law"},
- {"doctype": "Relation", "name": "Nephew", "relation_name": "Nephew"},
- {"doctype": "Relation", "name": "Niece", "relation_name": "Niece"},
- {"doctype": "Relation", "name": "Sister-in-Law", "relation_name": "Sister-in-Law"}
+ {
+  "doctype": "Relation",
+  "name": "Spouse",
+  "relation_name": "Spouse"
+ },
+ {
+  "doctype": "Relation",
+  "name": "Son",
+  "relation_name": "Son"
+ },
+ {
+  "doctype": "Relation",
+  "name": "Daughter",
+  "relation_name": "Daughter"
+ },
+ {
+  "doctype": "Relation",
+  "name": "Father",
+  "relation_name": "Father"
+ },
+ {
+  "doctype": "Relation",
+  "name": "Mother",
+  "relation_name": "Mother"
+ },
+ {
+  "doctype": "Relation",
+  "name": "Brother",
+  "relation_name": "Brother"
+ },
+ {
+  "doctype": "Relation",
+  "name": "Sister",
+  "relation_name": "Sister"
+ },
+ {
+  "doctype": "Relation",
+  "name": "Grandfather",
+  "relation_name": "Grandfather"
+ },
+ {
+  "doctype": "Relation",
+  "name": "Grandmother",
+  "relation_name": "Grandmother"
+ },
+ {
+  "doctype": "Relation",
+  "name": "Grandson",
+  "relation_name": "Grandson"
+ },
+ {
+  "doctype": "Relation",
+  "name": "Granddaughter",
+  "relation_name": "Granddaughter"
+ },
+ {
+  "doctype": "Relation",
+  "name": "Father-in-Law",
+  "relation_name": "Father-in-Law"
+ },
+ {
+  "doctype": "Relation",
+  "name": "Mother-in-Law",
+  "relation_name": "Mother-in-Law"
+ },
+ {
+  "doctype": "Relation",
+  "name": "Son-in-Law",
+  "relation_name": "Son-in-Law"
+ },
+ {
+  "doctype": "Relation",
+  "name": "Daughter-in-Law",
+  "relation_name": "Daughter-in-Law"
+ },
+ {
+  "doctype": "Relation",
+  "name": "Nephew",
+  "relation_name": "Nephew"
+ },
+ {
+  "doctype": "Relation",
+  "name": "Niece",
+  "relation_name": "Niece"
+ },
+ {
+  "doctype": "Relation",
+  "name": "Sister-in-Law",
+  "relation_name": "Sister-in-Law"
+ },
+ {
+  "doctype": "Relation",
+  "name": "Husband",
+  "relation_name": "Husband"
+ },
+ {
+  "doctype": "Relation",
+  "name": "Wife",
+  "relation_name": "Wife"
+ }
 ]

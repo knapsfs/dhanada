@@ -170,3 +170,60 @@ def reconcile_all_client_identities():
 		sync_client_identity_across_crm(c)
 	frappe.db.commit()
 	return {"reconciled_clients": len(clients)}
+
+
+def is_same_person(investor_client: str, nominee_type: str, nominee_name: str) -> bool:
+	if not investor_client or not nominee_name:
+		return False
+	if nominee_type == "Client":
+		return nominee_name == investor_client
+	if nominee_type == "Nominee":
+		nom = frappe.db.get_value(
+			"Nominee",
+			nominee_name,
+			["client", "nominee_name", "dob", "pan", "mobile_no", "email"],
+			as_dict=True,
+		)
+		if not nom:
+			return False
+		if nom.client and nom.client == investor_client:
+			return True
+		inv = frappe.db.get_value(
+			"Client",
+			investor_client,
+			["client_name", "dob", "pan", "primary_mobile", "primary_email"],
+			as_dict=True,
+		)
+		if not inv:
+			return False
+		return _is_strong_match(
+			_norm_pan(inv.pan),
+			_norm_mobile(inv.primary_mobile),
+			_norm_str(inv.primary_email),
+			_norm_str(inv.client_name),
+			inv.dob,
+			_norm_pan(nom.pan),
+			_norm_mobile(nom.mobile_no),
+			_norm_str(nom.email),
+			_norm_str(nom.nominee_name),
+			nom.dob,
+		)
+	return False
+
+
+def validate_no_self_nomination(investor_client: str, nominees) -> None:
+	if not investor_client or not nominees:
+		return
+	for row in nominees:
+		n_type = getattr(row, "nominee_type", None) or "Client"
+		n_name = getattr(row, "nominee_name", None)
+		if is_same_person(investor_client, n_type, n_name):
+			frappe.throw(
+				frappe._("An investor cannot be their own nominee. Please select another person."),
+				frappe.ValidationError,
+			)
+
+
+@frappe.whitelist()
+def check_self_nomination(investor_client: str = "", nominee_type: str = "Client", nominee_name: str = ""):
+	return {"is_self": is_same_person(investor_client, nominee_type, nominee_name)}

@@ -57,3 +57,25 @@ class TestNominee(IntegrationTestCase):
 		fm.reload()
 		self.assertEqual(nominee.status, "Inactive")
 		self.assertEqual(fm.status, "Inactive")
+
+	def test_self_nomination_blocked_and_other_allowed(self):
+		from dhanada.knaps_crm.client_sync import validate_no_self_nomination
+
+		c1 = frappe.get_doc(
+			{"doctype": "Client", "client_name": "Investor One", "classification": "Resident", "dob": "1990-01-01", "primary_mobile": "+91-9811100001", "pan": "ABCPV1111A"}
+		).insert()
+		c2 = frappe.get_doc(
+			{"doctype": "Client", "client_name": "Nominee Two", "classification": "Resident", "dob": "1991-01-01", "primary_mobile": "+91-9811100002", "pan": "ABCPV2222B"}
+		).insert()
+		nom_self = frappe.get_doc(
+			{"doctype": "Nominee", "nominee_name": "Investor One", "pan": "ABCPV1111A"}
+		).insert()
+
+		# Self-nomination via Client or linked Nominee must fail
+		with self.assertRaises(frappe.ValidationError):
+			validate_no_self_nomination(c1.name, [frappe._dict({"nominee_type": "Client", "nominee_name": c1.name})])
+		with self.assertRaises(frappe.ValidationError):
+			validate_no_self_nomination(c1.name, [frappe._dict({"nominee_type": "Nominee", "nominee_name": nom_self.name})])
+
+		# Nominating another person must succeed
+		validate_no_self_nomination(c1.name, [frappe._dict({"nominee_type": "Client", "nominee_name": c2.name})])
