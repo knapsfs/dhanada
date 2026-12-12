@@ -51,7 +51,7 @@ required_apps = []
 
 # include js, css files in header of desk.html
 # app_include_css = "/assets/dhanada/css/dhanada.css"
-# app_include_js = "/assets/dhanada/js/dhanada.js"
+app_include_js = "/assets/dhanada/js/nominee_entry.js"
 
 # include js, css files in header of web template
 web_include_css = "/assets/dhanada/css/knaps_login.css"

@@ -18,6 +18,27 @@ frappe.ui.form.on("Family Member Entry", {
 				frappe.model.set_value(cdt, cdn, "client_status", (r && r.status) || "Not a Client");
 			});
 		}
+		if (frm.doc.family_head) {
+			frappe.call({
+				method: "dhanada.knaps_crm.relation_resolver.resolve_relationship",
+				args: {
+					primary_client: frm.doc.family_head,
+					target_type: row.member_type || "Client",
+					target_name: row.member_contact,
+				},
+				callback(r) {
+					const grid_row = frm.fields_dict.family_members.grid.grid_rows_by_docname[cdn];
+					if (r.message && r.message.found && r.message.relation) {
+						frappe.model.set_value(cdt, cdn, "relation", r.message.relation);
+						if (grid_row) {
+							grid_row.toggle_editable("relation", false);
+						}
+					} else if (grid_row) {
+						grid_row.toggle_editable("relation", true);
+					}
+				},
+			});
+		}
 	},
 	convert_to_client(frm, cdt, cdn) {
 		const row = locals[cdt][cdn];

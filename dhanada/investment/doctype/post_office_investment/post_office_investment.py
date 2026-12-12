@@ -75,6 +75,8 @@ class PostOfficeInvestment(Document):
 				frappe.clear_last_message()
 
 	def validate(self):
+		from dhanada.knaps_crm.client_sync import validate_no_self_nomination
+		validate_no_self_nomination(self.client, self.nominees)
 		self.validate_holders()
 		self.validate_nominee()
 		self.validate_dates()
