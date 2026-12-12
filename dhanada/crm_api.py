@@ -2800,3 +2800,67 @@ def create_crm_investment(investment_doctype: str, payload: dict | str | None = 
 	doc = frappe.get_doc(doc_dict)
 	doc.insert()
 	return doc.as_dict()
+
+
+@frappe.whitelist(methods=["POST"])
+def assign_investment_nominee(
+	investment_doctype: str,
+	investment_name: str,
+	nominee_type: str = "Client",
+	nominee_name: str = "",
+	relation: str = "",
+):
+	"""Assigns a single 100%-share nominee to an existing Investment/Policy with self-nomination guard."""
+	_check_crm_permission()
+	if investment_doctype not in INVESTMENT_PARENT_TYPES:
+		frappe.throw(_("Unsupported investment type: {0}").format(investment_doctype))
+	if not frappe.has_permission(investment_doctype, "write"):
+		frappe.throw(
+			_("You do not have permission to update {0}.").format(investment_doctype),
+			frappe.PermissionError,
+		)
+	if not nominee_name:
+		frappe.throw(_("Nominee is required."), frappe.MandatoryError)
+
+	doc = frappe.get_doc(investment_doctype, investment_name)
+
+	from dhanada.knaps_crm.client_sync import is_same_person
+	from dhanada.knaps_crm.relation_resolver import resolve_relationship
+
+	if is_same_person(doc.client, nominee_type or "Client", nominee_name):
+		frappe.throw(_("An investor cannot be their own nominee. Please select another person."))
+
+	resolved_relation = (relation or "").strip()
+	if not resolved_relation and doc.client:
+		resolved = resolve_relationship(
+			primary_client=doc.client,
+			target_type=nominee_type or "Client",
+			target_name=nominee_name,
+		)
+		if resolved.get("found") and resolved.get("relation"):
+			resolved_relation = resolved["relation"]
+
+	if not resolved_relation:
+		frappe.throw(_("Relationship is required for the nominee."), frappe.MandatoryError)
+
+	doc.set(
+		"nominees",
+		[
+			{
+				"nominee_type": nominee_type or "Client",
+				"nominee_name": nominee_name,
+				"relation": resolved_relation,
+				"share_percent": 100,
+			}
+		],
+	)
+	doc.save()
+	return {
+		"parenttype": investment_doctype,
+		"parent": doc.name,
+		"client": doc.client,
+		"nominee_type": nominee_type or "Client",
+		"nominee_name": nominee_name,
+		"relation": resolved_relation,
+		"share_percent": 100,
+	}

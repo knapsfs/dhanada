@@ -421,4 +421,19 @@ export const crmService = {
 			investment_doctype: investmentDoctype,
 			payload,
 		}),
+
+	assignInvestmentNominee: ({
+		investment_doctype,
+		investment_name,
+		nominee_type = "Client",
+		nominee_name,
+		relation = "",
+	}) =>
+		fetchCrmApi("/api/method/dhanada.crm_api.assign_investment_nominee", "POST", {
+			investment_doctype,
+			investment_name,
+			nominee_type,
+			nominee_name,
+			relation,
+		}),
 };

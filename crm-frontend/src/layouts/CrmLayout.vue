@@ -249,37 +249,6 @@
 								@click="loadCrmData(true)"
 							/>
 						</Tooltip>
-
-						<div class="hidden sm:block">
-							<Button
-								variant="outline"
-								theme="gray"
-								size="sm"
-								icon-left="lucide-list-checks"
-								label="New Task"
-								@click="openNewTaskModal()"
-							/>
-						</div>
-
-						<div class="hidden md:block">
-							<Button
-								variant="subtle"
-								theme="blue"
-								size="sm"
-								icon-left="lucide-calendar-days"
-								label="New Appointment"
-								@click="openNewAppointmentModal()"
-							/>
-						</div>
-
-						<Button
-							variant="solid"
-							theme="blue"
-							size="sm"
-							icon-left="lucide-plus"
-							label="Create Lead"
-							@click="openNewLeadModal('New')"
-						/>
 					</div>
 				</header>
 
@@ -393,9 +362,6 @@ const {
 	loadCrmData,
 	handleLeadCreated,
 	handleClientCreated,
-	openNewLeadModal,
-	openNewTaskModal,
-	openNewAppointmentModal,
 	performLogout,
 } = useCrmStore();
 

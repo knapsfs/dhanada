@@ -1565,14 +1565,24 @@
 								Families
 							</p>
 						</div>
-						<Button
-							variant="outline"
-							theme="blue"
-							size="sm"
-							icon-right="lucide-external-link"
-							label="Open Families Directory"
-							@click="router.push('/families')"
-						/>
+						<div class="flex items-center gap-2 flex-wrap">
+							<Button
+								variant="outline"
+								theme="blue"
+								size="sm"
+								icon-right="lucide-external-link"
+								label="Open Families Directory"
+								@click="router.push('/families')"
+							/>
+							<Button
+								variant="solid"
+								theme="blue"
+								size="sm"
+								icon-left="lucide-plus"
+								label="Add Family Member"
+								@click="isAddFamilyModalOpen = true"
+							/>
+						</div>
 					</div>
 
 					<div
@@ -1704,14 +1714,24 @@
 				<div
 					class="bg-surface-base rounded-7 border border-outline-gray-1 p-6 shadow-sm space-y-4"
 				>
-					<div>
-						<h3 class="text-sm font-bold text-ink-gray-9">
-							Nominee Appearances Across Investments
-						</h3>
-						<p class="text-xs text-ink-gray-6 mt-0.5">
-							Investments and policies where {{ displayName }} (or linked Nominee
-							records) is listed as Nominee
-						</p>
+					<div class="flex items-center justify-between gap-3 flex-wrap">
+						<div>
+							<h3 class="text-sm font-bold text-ink-gray-9">
+								Nominee Appearances Across Investments
+							</h3>
+							<p class="text-xs text-ink-gray-6 mt-0.5">
+								Investments and policies where {{ displayName }} (or linked Nominee
+								records) is listed as Nominee
+							</p>
+						</div>
+						<Button
+							variant="solid"
+							theme="blue"
+							size="sm"
+							icon-left="lucide-plus"
+							label="Add Nominee Appearance"
+							@click="isAddNomineeAppModalOpen = true"
+						/>
 					</div>
 
 					<div
@@ -2017,6 +2037,21 @@
 				:default-client="clientData?.name || clientName"
 				@created="loadDetails(true)"
 			/>
+
+			<AddFamilyRelationDialog
+				v-model:open="isAddFamilyModalOpen"
+				:client-name="clientData?.name || clientName"
+				:client-display-name="displayName"
+				:family-memberships="familyMemberships"
+				@saved="loadDetails(true)"
+			/>
+
+			<AddNomineeAppearanceDialog
+				v-model:open="isAddNomineeAppModalOpen"
+				:client-name="clientData?.name || clientName"
+				:client-display-name="displayName"
+				@saved="loadDetails(true)"
+			/>
 		</template>
 	</div>
 </template>
@@ -2042,6 +2077,8 @@ import EmailConversations from "../components/conversations/EmailConversations.v
 import WhatsAppConversations from "../components/conversations/WhatsAppConversations.vue";
 import SendFormDialog from "../components/modals/SendFormDialog.vue";
 import NewInvestmentDialog from "../components/modals/NewInvestmentDialog.vue";
+import AddFamilyRelationDialog from "../components/modals/AddFamilyRelationDialog.vue";
+import AddNomineeAppearanceDialog from "../components/modals/AddNomineeAppearanceDialog.vue";
 import ClientStatusBadge from "../components/shared/ClientStatusBadge.vue";
 
 const props = defineProps({
@@ -2072,6 +2109,8 @@ const whatsappTotal = ref(0);
 
 const activeTab = ref("onboarding");
 const isNewInvModalOpen = ref(false);
+const isAddFamilyModalOpen = ref(false);
+const isAddNomineeAppModalOpen = ref(false);
 const focusEmailComposer = ref(false);
 const loading = ref(true);
 const saving = ref(false);
