@@ -321,6 +321,14 @@
 			@created="onAppointmentCreated"
 		/>
 
+		<NewClientDialog
+			v-model:open="state.isClientModalOpen"
+			:prefill="state.clientModalPrefill"
+			:source-doctype="state.clientModalSourceDoctype"
+			:source-name="state.clientModalSourceName"
+			@created="handleClientCreated"
+		/>
+
 		<!-- Logout Confirmation Dialog -->
 		<Dialog
 			v-model:open="isLogoutDialogOpen"
@@ -368,6 +376,7 @@ import {
 import { useCrmStore } from "../composables/useCrmStore";
 import logoUrl from "../assets/knaps-favicon.svg";
 import NewLeadDialog from "../components/modals/NewLeadDialog.vue";
+import NewClientDialog from "../components/modals/NewClientDialog.vue";
 import NewTaskDialog from "../components/modals/NewTaskDialog.vue";
 import NewInteractionDialog from "../components/modals/NewInteractionDialog.vue";
 import NewAppointmentDialog from "../components/modals/NewAppointmentDialog.vue";
@@ -383,6 +392,7 @@ const {
 	appointmentBadgeCount,
 	loadCrmData,
 	handleLeadCreated,
+	handleClientCreated,
 	openNewLeadModal,
 	openNewTaskModal,
 	openNewAppointmentModal,
@@ -407,6 +417,12 @@ const breadcrumbItems = computed(() => {
 	}
 	if (route.name === "ClientDetail") {
 		return [{ label: "Clients", route: "/clients" }, { label: "Client Details" }];
+	}
+	if (route.name === "FamilyDetail") {
+		return [{ label: "Families", route: "/families" }, { label: "Family Profile" }];
+	}
+	if (route.name === "NomineeDetail") {
+		return [{ label: "Nominees", route: "/nominees" }, { label: "Nominee Profile" }];
 	}
 	return null;
 });
@@ -433,6 +449,27 @@ const navItems = computed(() => [
 		icon: "lucide-user-check",
 		to: "/clients",
 		badge: state.clients.length,
+	},
+	{
+		id: "families",
+		label: "Families & Members",
+		icon: "lucide-heart-handshake",
+		to: "/families",
+		badge: state.families.length,
+	},
+	{
+		id: "nominees",
+		label: "Nominees",
+		icon: "lucide-shield-check",
+		to: "/nominees",
+		badge: state.nominees.length,
+	},
+	{
+		id: "investments",
+		label: "Investments",
+		icon: "lucide-briefcase",
+		to: "/investments",
+		badge: 0,
 	},
 	{
 		id: "tasks",

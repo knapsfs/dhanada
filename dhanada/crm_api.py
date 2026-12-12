@@ -847,6 +847,9 @@ def get_client_details(client_name: str):
 	wa_res = whatsapp_api.get_crm_whatsapp_conversations("Client", client_name, page=1, page_length=30)
 
 	linked_leads = get_client_linked_leads(client_name)
+	family_memberships = _get_client_family_context(client_name)
+	nominee_appearances = _get_person_nominee_appearances(client_name=client_name)
+	portfolio = _get_client_portfolio(client_name)
 
 	return {
 		"client": client,
@@ -854,6 +857,9 @@ def get_client_details(client_name: str):
 		"interactions": interactions,
 		"tasks": tasks,
 		"linked_leads": linked_leads,
+		"family_memberships": family_memberships,
+		"nominee_appearances": nominee_appearances,
+		"portfolio": portfolio,
 		"conversations": conversations_res["conversations"],
 		"conversations_total": conversations_res["total_count"],
 		"conversations_has_more": conversations_res["has_more"],
@@ -1841,3 +1847,956 @@ from dhanada.appointment_api import (
 	reschedule_appointment,
 	update_appointment_status,
 )
+
+# -------------------------------------------------------------
+# CENTRAL CLIENT, FAMILY, NOMINEE & INVESTMENT RELATIONSHIP APIs
+# -------------------------------------------------------------
+
+INVESTMENT_PARENT_TYPES = {
+	"MF Folio": {
+		"label": "MF Folio",
+		"category": "Mutual Fund",
+		"provider_field": "amc",
+		"ref_field": "folio_number",
+		"amount_field": None,
+		"status_field": None,
+	},
+	"Fixed Investment": {
+		"label": "Fixed Investment",
+		"category": "Fixed Investment",
+		"provider_field": "provider",
+		"ref_field": "account_number",
+		"amount_field": "amount",
+		"status_field": "status",
+	},
+	"Post Office Investment": {
+		"label": "Post Office Investment",
+		"category": "Post Office",
+		"provider_field": "scheme_name",
+		"ref_field": "account_number",
+		"amount_field": "amount",
+		"status_field": "status",
+	},
+	"Demat Account": {
+		"label": "Demat Account",
+		"category": "Demat",
+		"provider_field": "company_name",
+		"ref_field": "demat_account_number",
+		"amount_field": None,
+		"status_field": "status",
+	},
+	"Insurance Policy": {
+		"label": "Insurance Policy",
+		"category": "Insurance",
+		"provider_field": "provider",
+		"ref_field": "policy_number",
+		"amount_field": "sum_assured",
+		"status_field": "status",
+	},
+}
+
+
+def _resolve_live_client_status(client_id: str | None) -> tuple[str | None, str]:
+	if not client_id:
+		return None, "Not a Client"
+	client_row = frappe.db.get_value(
+		"Client",
+		client_id,
+		["name", "client_name", "status"],
+		as_dict=True,
+	)
+	if not client_row:
+		return None, "Not a Client"
+	return client_row.client_name, client_row.status or "Active"
+
+
+def _enrich_family_members(family_doc) -> list[dict]:
+	rows = []
+	for row in family_doc.get("family_members") or []:
+		m_type = row.member_type or "Client"
+		m_contact = row.member_contact
+		info = {
+			"name": row.name,
+			"member_type": m_type,
+			"member_contact": m_contact,
+			"relation": row.relation,
+			"display_name": m_contact or "Unknown",
+			"dob": None,
+			"pan": "",
+			"mobile_no": "",
+			"email": "",
+			"gender": "",
+			"linked_client": None,
+			"linked_client_name": None,
+			"client_status": "Not a Client",
+			"can_convert": False,
+		}
+		if m_type == "Client" and m_contact and frappe.db.exists("Client", m_contact):
+			c = frappe.db.get_value(
+				"Client",
+				m_contact,
+				["name", "client_name", "status", "dob", "pan", "primary_mobile", "primary_email", "gender"],
+				as_dict=True,
+			)
+			if c:
+				info.update(
+					{
+						"display_name": c.client_name or m_contact,
+						"dob": str(c.dob) if c.dob else None,
+						"pan": c.pan or "",
+						"mobile_no": c.primary_mobile or "",
+						"email": c.primary_email or "",
+						"gender": c.gender or "",
+						"linked_client": c.name,
+						"linked_client_name": c.client_name,
+						"client_status": c.status or "Active",
+						"can_convert": False,
+					}
+				)
+		elif m_type == "Family Member" and m_contact and frappe.db.exists("Family Member", m_contact):
+			fm = frappe.db.get_value(
+				"Family Member",
+				m_contact,
+				["name", "member_name", "dob", "pan", "mobile_no", "email", "relation", "client", "status"],
+				as_dict=True,
+			)
+			if fm:
+				linked_client = fm.client if fm.client and frappe.db.exists("Client", fm.client) else None
+				linked_name, live_status = _resolve_live_client_status(linked_client)
+				info.update(
+					{
+						"display_name": fm.member_name or m_contact,
+						"dob": str(fm.dob) if fm.dob else None,
+						"pan": fm.pan or "",
+						"mobile_no": fm.mobile_no or "",
+						"email": fm.email or "",
+						"relation": row.relation or fm.relation or "",
+						"linked_client": linked_client,
+						"linked_client_name": linked_name,
+						"client_status": live_status,
+						"can_convert": not bool(linked_client),
+					}
+				)
+		rows.append(info)
+	return rows
+
+
+def _get_client_family_context(client_name: str) -> list[dict]:
+	family_names = set(frappe.get_all("Family", filters={"family_head": client_name}, pluck="name") or [])
+	direct_entries = (
+		frappe.get_all(
+			"Family Member Entry",
+			filters={"member_type": "Client", "member_contact": client_name},
+			pluck="parent",
+		)
+		or []
+	)
+	family_names.update(direct_entries)
+
+	linked_fm_ids = frappe.get_all("Family Member", filters={"client": client_name}, pluck="name") or []
+	if linked_fm_ids:
+		fm_entries = (
+			frappe.get_all(
+				"Family Member Entry",
+				filters={"member_type": "Family Member", "member_contact": ["in", linked_fm_ids]},
+				pluck="parent",
+			)
+			or []
+		)
+		family_names.update(fm_entries)
+
+	results = []
+	for fname in sorted(family_names):
+		if not frappe.db.exists("Family", fname):
+			continue
+		fam = frappe.get_doc("Family", fname)
+		head_name, head_status = _resolve_live_client_status(fam.family_head)
+		enriched_members = _enrich_family_members(fam)
+		my_relation = "Family Head" if fam.family_head == client_name else ""
+		if not my_relation:
+			for m in enriched_members:
+				if m.get("linked_client") == client_name:
+					my_relation = m.get("relation") or "Member"
+					break
+		results.append(
+			{
+				"name": fam.name,
+				"family_name": fam.family_name,
+				"family_head": fam.family_head,
+				"family_head_name": head_name or fam.family_head,
+				"family_head_status": head_status,
+				"my_relation": my_relation,
+				"members": enriched_members,
+			}
+		)
+	return results
+
+
+def _get_person_nominee_appearances(
+	client_name: str | None = None, nominee_name: str | None = None
+) -> list[dict]:
+	targets: list[tuple[str, str]] = []
+	if client_name:
+		targets.append(("Client", client_name))
+		linked_noms = frappe.get_all("Nominee", filters={"client": client_name}, pluck="name") or []
+		for nom_id in linked_noms:
+			targets.append(("Nominee", nom_id))
+	if nominee_name:
+		targets.append(("Nominee", nominee_name))
+		nom_client = frappe.db.get_value("Nominee", nominee_name, "client")
+		if nom_client:
+			targets.append(("Client", nom_client))
+
+	if not targets:
+		return []
+
+	seen = set()
+	appearances = []
+	for n_type, n_name in set(targets):
+		entries = frappe.get_all(
+			"Nominee Entry",
+			filters={"nominee_type": n_type, "nominee_name": n_name},
+			fields=["name", "parenttype", "parent", "relation", "share_percent", "is_minor"],
+		)
+		for entry in entries:
+			if entry.parenttype not in INVESTMENT_PARENT_TYPES:
+				continue
+			key = (entry.parenttype, entry.parent, entry.name)
+			if key in seen:
+				continue
+			seen.add(key)
+
+			meta = INVESTMENT_PARENT_TYPES[entry.parenttype]
+			dt_fields = {f.fieldname for f in frappe.get_meta(entry.parenttype).fields}
+			parent_fields = ["name", "client", meta["provider_field"]]
+			if "client_name" in dt_fields:
+				parent_fields.append("client_name")
+			if meta["ref_field"]:
+				parent_fields.append(meta["ref_field"])
+			if meta["amount_field"]:
+				parent_fields.append(meta["amount_field"])
+			if meta["status_field"]:
+				parent_fields.append(meta["status_field"])
+
+			parent_doc = frappe.db.get_value(entry.parenttype, entry.parent, parent_fields, as_dict=True)
+			if not parent_doc:
+				continue
+
+			investor_name = parent_doc.get("client_name") or (
+				frappe.db.get_value("Client", parent_doc.client, "client_name")
+				if parent_doc.get("client")
+				else ""
+			)
+			appearances.append(
+				{
+					"entry_name": entry.name,
+					"parenttype": entry.parenttype,
+					"parent": entry.parent,
+					"category": meta["category"],
+					"investor_client": parent_doc.get("client"),
+					"investor_name": investor_name or parent_doc.get("client") or "—",
+					"provider": parent_doc.get(meta["provider_field"]) or "",
+					"reference_no": parent_doc.get(meta["ref_field"]) if meta["ref_field"] else entry.parent,
+					"amount": parent_doc.get(meta["amount_field"]) if meta["amount_field"] else None,
+					"status": parent_doc.get(meta["status_field"]) if meta["status_field"] else "Active",
+					"relation": entry.relation or "",
+					"share_percent": entry.share_percent or 100,
+					"as_type": n_type,
+					"as_record": n_name,
+				}
+			)
+	return appearances
+
+
+def _get_client_portfolio(client_name: str) -> dict:
+	mf_folios = frappe.get_all(
+		"MF Folio",
+		filters={"client": client_name},
+		fields=["name", "folio_number", "amc", "holding_type", "through_us", "creation"],
+		order_by="creation desc",
+	)
+	fixed_investments = frappe.get_all(
+		"Fixed Investment",
+		filters={"client": client_name},
+		fields=[
+			"name",
+			"account_number",
+			"investment_type",
+			"provider",
+			"amount",
+			"roi",
+			"period",
+			"start_date",
+			"maturity_date",
+			"status",
+			"holding_type",
+		],
+		order_by="creation desc",
+	)
+	po_investments = frappe.get_all(
+		"Post Office Investment",
+		filters={"client": client_name},
+		fields=[
+			"name",
+			"account_number",
+			"scheme_name",
+			"amount",
+			"roi",
+			"period",
+			"start_date",
+			"maturity_date",
+			"status",
+			"holding_type",
+		],
+		order_by="creation desc",
+	)
+	demat_accounts = frappe.get_all(
+		"Demat Account",
+		filters={"client": client_name},
+		fields=[
+			"name",
+			"company_name",
+			"dp_type",
+			"dp_id",
+			"client_id",
+			"demat_account_number",
+			"status",
+			"holding_type",
+		],
+		order_by="creation desc",
+	)
+	insurance_policies = frappe.get_all(
+		"Insurance Policy",
+		or_filters=[
+			["Insurance Policy", "proposer", "=", client_name],
+			["Insurance Policy", "client", "=", client_name],
+		],
+		fields=[
+			"name",
+			"policy_number",
+			"insurance_type",
+			"provider",
+			"sum_assured",
+			"premium",
+			"status",
+			"start_date",
+			"maturity_date",
+		],
+		order_by="creation desc",
+	)
+	service_requests = frappe.get_all(
+		"Service Request",
+		filters={"service_entity": "Client", "service_item": client_name},
+		fields=["name", "type", "status", "entry_date", "creation"],
+		order_by="creation desc",
+	)
+
+	total_invested = sum(float(x.get("amount") or 0) for x in fixed_investments) + sum(
+		float(x.get("amount") or 0) for x in po_investments
+	)
+	return {
+		"mf_folios": mf_folios,
+		"fixed_investments": fixed_investments,
+		"po_investments": po_investments,
+		"demat_accounts": demat_accounts,
+		"insurance_policies": insurance_policies,
+		"service_requests": service_requests,
+		"total_count": (
+			len(mf_folios)
+			+ len(fixed_investments)
+			+ len(po_investments)
+			+ len(demat_accounts)
+			+ len(insurance_policies)
+		),
+		"total_tracked_amount": total_invested,
+	}
+
+
+@frappe.whitelist()
+def get_crm_identity_masters():
+	"""Returns master dropdown options for Clients, Families, Nominees, and Investments."""
+	_check_crm_permission()
+	return {
+		"relations": frappe.get_all("Relation", pluck="name", order_by="name asc"),
+		"classifications": frappe.get_all(
+			"Client Classification",
+			fields=["name", "type"],
+			order_by="name asc",
+		),
+		"holding_types": frappe.get_all("Holding Type", pluck="name", order_by="name asc"),
+		"genders": frappe.get_all("Gender", pluck="name", order_by="name asc"),
+		"providers": frappe.get_all(
+			"Product Provider",
+			fields=["name", "provider_name", "product"],
+			order_by="provider_name asc",
+		),
+		"po_schemes": frappe.get_all(
+			"PO Scheme Info",
+			fields=["name", "scheme_name", "scheme_code"],
+			order_by="name asc",
+		),
+		"insurance_types": frappe.get_all("Insurance Type", pluck="name", order_by="name asc"),
+	}
+
+
+@frappe.whitelist(methods=["POST"])
+def create_crm_client(payload: dict | str | None = None):
+	"""Create a new Client via standard validations and trigger identity sync across Family Member & Nominee."""
+	_check_crm_permission()
+	if not frappe.has_permission("Client", "create"):
+		frappe.throw(_("You do not have permission to create a Client."), frappe.PermissionError)
+
+	data = json.loads(payload) if isinstance(payload, str) else (payload or {})
+	source_doctype = data.pop("source_doctype", None)
+	source_name = data.pop("source_name", None)
+
+	client_fields = {
+		"doctype": "Client",
+		"client_name": (data.get("client_name") or "").strip(),
+		"classification": data.get("classification") or "Resident",
+		"status": data.get("status") or "Active",
+		"dob": data.get("dob") or None,
+		"gender": data.get("gender") or None,
+		"pan": (data.get("pan") or "").strip().upper(),
+		"primary_mobile": (data.get("primary_mobile") or "").strip(),
+		"primary_email": (data.get("primary_email") or "").strip(),
+		"address_line1": (data.get("address_line1") or "").strip(),
+		"city": (data.get("city") or "").strip(),
+		"state": (data.get("state") or "").strip(),
+		"pincode": (data.get("pincode") or "").strip(),
+		"notes": (data.get("notes") or "").strip(),
+		"family": data.get("family") or None,
+		"family_role": data.get("family_role") or None,
+	}
+
+	client_doc = frappe.get_doc(client_fields)
+	client_doc.insert()
+
+	# If converted directly from a specific Family Member / Nominee whose sparse prefill fields didn't match before save,
+	# link that originating record explicitly to the newly created Client.
+	if (
+		source_doctype in ("Family Member", "Nominee")
+		and source_name
+		and frappe.db.exists(source_doctype, source_name)
+	):
+		src_doc = frappe.get_doc(source_doctype, source_name)
+		if not src_doc.client:
+			src_doc.client = client_doc.name
+			src_doc.status = client_doc.status or "Active"
+			src_doc.save(ignore_permissions=True)
+			if source_doctype == "Family Member":
+				frappe.db.set_value(
+					"Family Member Entry",
+					{"member_type": "Family Member", "member_contact": src_doc.name},
+					"client_status",
+					client_doc.status or "Active",
+					update_modified=False,
+				)
+
+	return client_doc.as_dict()
+
+
+@frappe.whitelist()
+def get_families(search: str | None = None):
+	"""Returns Families with resolved head details and live member Client statuses."""
+	_check_crm_permission()
+	filters = {}
+	if search and search.strip():
+		filters["family_name"] = ["like", f"%{search.strip()}%"]
+
+	family_names = frappe.get_all("Family", filters=filters, pluck="name", order_by="creation desc")
+	results = []
+	for fname in family_names:
+		fam = frappe.get_doc("Family", fname)
+		head_name, head_status = _resolve_live_client_status(fam.family_head)
+		members = _enrich_family_members(fam)
+		results.append(
+			{
+				"name": fam.name,
+				"family_name": fam.family_name,
+				"family_head": fam.family_head,
+				"family_head_name": head_name or fam.family_head,
+				"family_head_status": head_status,
+				"member_count": len(members),
+				"members": members,
+				"creation": str(fam.creation),
+			}
+		)
+	return results
+
+
+@frappe.whitelist()
+def get_family_details(family_name: str):
+	"""Returns complete Family profile, head info, and enriched Family Members."""
+	_check_crm_permission()
+	if not frappe.db.exists("Family", family_name):
+		frappe.throw(_("Family {0} not found").format(family_name), frappe.DoesNotExistError)
+
+	fam = frappe.get_doc("Family", family_name)
+	head_doc = (
+		frappe.db.get_value(
+			"Client",
+			fam.family_head,
+			["name", "client_name", "status", "pan", "primary_mobile", "primary_email", "dob", "gender"],
+			as_dict=True,
+		)
+		if fam.family_head and frappe.db.exists("Client", fam.family_head)
+		else None
+	)
+	return {
+		"family": {
+			"name": fam.name,
+			"family_name": fam.family_name,
+			"family_head": fam.family_head,
+		},
+		"head_client": head_doc,
+		"members": _enrich_family_members(fam),
+	}
+
+
+@frappe.whitelist(methods=["POST"])
+def create_crm_family(family_name: str, family_head: str, members: list | str | None = None):
+	"""Creates a Family linking a Client head and one or more Client / Family Member entries."""
+	_check_crm_permission()
+	if not frappe.has_permission("Family", "create"):
+		frappe.throw(_("You do not have permission to create a Family."), frappe.PermissionError)
+
+	member_rows = json.loads(members) if isinstance(members, str) else (members or [])
+	fam = frappe.get_doc(
+		{
+			"doctype": "Family",
+			"family_name": (family_name or "").strip(),
+			"family_head": family_head,
+			"family_members": [
+				{
+					"member_type": m.get("member_type") or "Family Member",
+					"member_contact": m.get("member_contact"),
+					"relation": m.get("relation") or "Spouse",
+				}
+				for m in member_rows
+				if m.get("member_contact")
+			],
+		}
+	)
+	fam.insert()
+	return get_family_details(fam.name)
+
+
+@frappe.whitelist(methods=["POST"])
+def add_family_member_entry(family_name: str, member_type: str, member_contact: str, relation: str):
+	"""Adds an existing Client or Family Member to a Family."""
+	_check_crm_permission()
+	if not frappe.has_permission("Family", "write"):
+		frappe.throw(_("You do not have permission to update Family."), frappe.PermissionError)
+	fam = frappe.get_doc("Family", family_name)
+	fam.append(
+		"family_members",
+		{
+			"member_type": member_type or "Family Member",
+			"member_contact": member_contact,
+			"relation": relation,
+		},
+	)
+	fam.save()
+	return get_family_details(fam.name)
+
+
+@frappe.whitelist()
+def get_family_members(search: str | None = None):
+	"""Lists standalone Family Member records enriched with live linked Client status and Family names."""
+	_check_crm_permission()
+	or_filters = None
+	if search and search.strip():
+		s = f"%{search.strip()}%"
+		or_filters = [
+			["Family Member", "member_name", "like", s],
+			["Family Member", "pan", "like", s],
+			["Family Member", "mobile_no", "like", s],
+			["Family Member", "email", "like", s],
+		]
+
+	rows = frappe.get_all(
+		"Family Member",
+		or_filters=or_filters,
+		fields=["name", "member_name", "dob", "relation", "status", "client", "pan", "mobile_no", "email"],
+		order_by="creation desc",
+	)
+	for r in rows:
+		linked_client = r.client if r.client and frappe.db.exists("Client", r.client) else None
+		linked_name, live_status = _resolve_live_client_status(linked_client)
+		r["linked_client"] = linked_client
+		r["linked_client_name"] = linked_name
+		r["status"] = live_status
+		r["can_convert"] = not bool(linked_client)
+		r["dob"] = str(r.dob) if r.dob else None
+
+		parent_fams = frappe.get_all(
+			"Family Member Entry",
+			filters={"member_type": "Family Member", "member_contact": r.name},
+			pluck="parent",
+		)
+		r["families"] = (
+			frappe.get_all(
+				"Family",
+				filters={"name": ["in", parent_fams]},
+				fields=["name", "family_name"],
+			)
+			if parent_fams
+			else []
+		)
+	return rows
+
+
+@frappe.whitelist(methods=["POST"])
+def create_crm_family_member(payload: dict | str | None = None):
+	"""Creates a standalone Family Member record (auto-syncs to Client if strong identity match exists)."""
+	_check_crm_permission()
+	if not frappe.has_permission("Family Member", "create"):
+		frappe.throw(_("You do not have permission to create Family Member."), frappe.PermissionError)
+
+	data = json.loads(payload) if isinstance(payload, str) else (payload or {})
+	doc = frappe.get_doc(
+		{
+			"doctype": "Family Member",
+			"member_name": (data.get("member_name") or "").strip(),
+			"dob": data.get("dob") or None,
+			"relation": data.get("relation") or None,
+			"pan": (data.get("pan") or "").strip().upper(),
+			"mobile_no": (data.get("mobile_no") or "").strip(),
+			"email": (data.get("email") or "").strip(),
+		}
+	)
+	doc.insert()
+	return doc.as_dict()
+
+
+@frappe.whitelist()
+def get_nominees(search: str | None = None):
+	"""Lists Nominee records enriched with live Client status and nomination appearance counts."""
+	_check_crm_permission()
+	or_filters = None
+	if search and search.strip():
+		s = f"%{search.strip()}%"
+		or_filters = [
+			["Nominee", "nominee_name", "like", s],
+			["Nominee", "pan", "like", s],
+			["Nominee", "mobile_no", "like", s],
+			["Nominee", "email", "like", s],
+		]
+
+	rows = frappe.get_all(
+		"Nominee",
+		or_filters=or_filters,
+		fields=["name", "nominee_name", "dob", "relation", "status", "client", "pan", "mobile_no", "email"],
+		order_by="creation desc",
+	)
+	for r in rows:
+		linked_client = r.client if r.client and frappe.db.exists("Client", r.client) else None
+		linked_name, live_status = _resolve_live_client_status(linked_client)
+		r["linked_client"] = linked_client
+		r["linked_client_name"] = linked_name
+		r["status"] = live_status
+		r["can_convert"] = not bool(linked_client)
+		r["dob"] = str(r.dob) if r.dob else None
+		r["nomination_count"] = frappe.db.count(
+			"Nominee Entry",
+			{"nominee_type": "Nominee", "nominee_name": r.name},
+		)
+	return rows
+
+
+@frappe.whitelist()
+def get_nominee_details(nominee_name: str):
+	"""Returns detailed Nominee profile, live Client link/status, and investments where nominated."""
+	_check_crm_permission()
+	if not frappe.db.exists("Nominee", nominee_name):
+		frappe.throw(_("Nominee {0} not found").format(nominee_name), frappe.DoesNotExistError)
+
+	nom = frappe.get_doc("Nominee", nominee_name)
+	linked_client = nom.client if nom.client and frappe.db.exists("Client", nom.client) else None
+	linked_name, live_status = _resolve_live_client_status(linked_client)
+
+	return {
+		"nominee": {
+			"name": nom.name,
+			"nominee_name": nom.nominee_name,
+			"dob": str(nom.dob) if nom.dob else None,
+			"relation": nom.relation or "",
+			"pan": nom.pan or "",
+			"mobile_no": nom.mobile_no or "",
+			"email": nom.email or "",
+			"client": linked_client,
+			"linked_client_name": linked_name,
+			"status": live_status,
+			"can_convert": not bool(linked_client),
+		},
+		"appearances": _get_person_nominee_appearances(nominee_name=nom.name),
+	}
+
+
+@frappe.whitelist(methods=["POST"])
+def create_crm_nominee(payload: dict | str | None = None):
+	"""Creates a standalone Nominee record (auto-syncs to Client if strong identity match exists)."""
+	_check_crm_permission()
+	if not frappe.has_permission("Nominee", "create"):
+		frappe.throw(_("You do not have permission to create Nominee."), frappe.PermissionError)
+
+	data = json.loads(payload) if isinstance(payload, str) else (payload or {})
+	doc = frappe.get_doc(
+		{
+			"doctype": "Nominee",
+			"nominee_name": (data.get("nominee_name") or "").strip(),
+			"dob": data.get("dob") or None,
+			"relation": data.get("relation") or None,
+			"pan": (data.get("pan") or "").strip().upper(),
+			"mobile_no": (data.get("mobile_no") or "").strip(),
+			"email": (data.get("email") or "").strip(),
+		}
+	)
+	doc.insert()
+	return doc.as_dict()
+
+
+@frappe.whitelist()
+def check_nominee_selection(investor_client: str = "", nominee_type: str = "Client", nominee_name: str = ""):
+	"""Combined check for investment nominee selection: blocks self-nomination and auto-resolves relationship."""
+	_check_crm_permission()
+	from dhanada.knaps_crm.client_sync import is_same_person
+	from dhanada.knaps_crm.relation_resolver import resolve_relationship
+
+	if is_same_person(investor_client, nominee_type, nominee_name):
+		return {
+			"is_self": True,
+			"message": _("An investor cannot be their own nominee. Please select another person."),
+			"found": False,
+			"relation": None,
+		}
+
+	rel = resolve_relationship(
+		primary_client=investor_client,
+		target_type=nominee_type,
+		target_name=nominee_name,
+	)
+	return {
+		"is_self": False,
+		"found": bool(rel.get("found")),
+		"relation": rel.get("relation"),
+	}
+
+
+@frappe.whitelist()
+def get_crm_investments(
+	client_name: str | None = None, category: str | None = None, search: str | None = None
+):
+	"""Lists unified Investment & Insurance records across Mutual Funds, FD, Post Office, Demat & Insurance."""
+	_check_crm_permission()
+	client_names_map = {
+		c.name: c.client_name for c in frappe.get_all("Client", fields=["name", "client_name"])
+	}
+	nominee_labels = {
+		n.name: n.nominee_name for n in frappe.get_all("Nominee", fields=["name", "nominee_name"])
+	}
+
+	items = []
+	for doctype, meta in INVESTMENT_PARENT_TYPES.items():
+		if category and category != "All" and meta["category"] != category:
+			continue
+		filters = {}
+		if client_name:
+			filters["client"] = client_name
+
+		dt_fields = {f.fieldname for f in frappe.get_meta(doctype).fields}
+		fields = ["name", "client", "creation", meta["provider_field"]]
+		if "client_name" in dt_fields:
+			fields.append("client_name")
+		if meta["ref_field"]:
+			fields.append(meta["ref_field"])
+		if meta["amount_field"]:
+			fields.append(meta["amount_field"])
+		if meta["status_field"]:
+			fields.append(meta["status_field"])
+		if "holding_type" in dt_fields:
+			fields.append("holding_type")
+		if doctype == "Insurance Policy":
+			fields.extend(["proposer", "insurance_type", "premium"])
+		if doctype == "Fixed Investment":
+			fields.extend(["investment_type", "maturity_date"])
+		if doctype == "Post Office Investment":
+			fields.append("maturity_date")
+
+		docs = frappe.get_all(doctype, filters=filters, fields=fields, order_by="creation desc")
+		doc_names = [d.name for d in docs]
+		nominee_rows_by_parent = {}
+		if doc_names:
+			nom_entries = frappe.get_all(
+				"Nominee Entry",
+				filters={"parenttype": doctype, "parent": ["in", doc_names]},
+				fields=["parent", "nominee_type", "nominee_name", "relation", "share_percent"],
+			)
+			for ne in nom_entries:
+				display = (
+					client_names_map.get(ne.nominee_name, ne.nominee_name)
+					if ne.nominee_type == "Client"
+					else nominee_labels.get(ne.nominee_name, ne.nominee_name)
+				)
+				nominee_rows_by_parent.setdefault(ne.parent, []).append(
+					{
+						"nominee_type": ne.nominee_type,
+						"nominee_name": ne.nominee_name,
+						"display_name": display,
+						"relation": ne.relation,
+						"share_percent": ne.share_percent or 100,
+					}
+				)
+
+		for d in docs:
+			holder_id = d.get("client") or d.get("proposer")
+			holder_name = d.get("client_name") or client_names_map.get(holder_id, holder_id or "—")
+			provider = d.get(meta["provider_field"]) or ""
+			ref_no = (d.get(meta["ref_field"]) if meta["ref_field"] else None) or d.name
+			row = {
+				"doctype": doctype,
+				"category": meta["category"],
+				"name": d.name,
+				"reference_no": ref_no,
+				"client": holder_id,
+				"client_name": holder_name,
+				"provider": provider,
+				"holding_type": d.get("holding_type") or "Single",
+				"amount": d.get(meta["amount_field"]) if meta["amount_field"] else None,
+				"premium": d.get("premium"),
+				"sub_type": d.get("investment_type") or d.get("insurance_type") or meta["category"],
+				"status": (d.get(meta["status_field"]) if meta["status_field"] else None) or "Active",
+				"maturity_date": str(d.maturity_date) if d.get("maturity_date") else None,
+				"nominees": nominee_rows_by_parent.get(d.name, []),
+				"creation": str(d.creation),
+			}
+			if search and search.strip():
+				q = search.strip().lower()
+				haystack = f"{row['name']} {row['reference_no']} {row['client_name']} {row['provider']} {row['category']}".lower()
+				if q not in haystack:
+					continue
+			items.append(row)
+
+	items.sort(key=lambda x: x["creation"], reverse=True)
+	return items
+
+
+@frappe.whitelist(methods=["POST"])
+def create_crm_investment(investment_doctype: str, payload: dict | str | None = None):
+	"""Creates an Investment or Insurance record with enforced single-nominee 100% share & self-nomination guard."""
+	_check_crm_permission()
+	if investment_doctype not in INVESTMENT_PARENT_TYPES:
+		frappe.throw(_("Unsupported investment type: {0}").format(investment_doctype))
+	if not frappe.has_permission(investment_doctype, "create"):
+		frappe.throw(
+			_("You do not have permission to create {0}.").format(investment_doctype),
+			frappe.PermissionError,
+		)
+
+	data = json.loads(payload) if isinstance(payload, str) else (payload or {})
+	doc_dict = {"doctype": investment_doctype}
+
+	client_id = data.get("client")
+	doc_dict["client"] = client_id
+	if client_id and frappe.db.exists("Client", client_id):
+		client_info = frappe.db.get_value(
+			"Client", client_id, ["client_name", "classification"], as_dict=True
+		)
+		if client_info:
+			doc_dict["client_name"] = client_info.client_name
+			if "client_classification" in [f.fieldname for f in frappe.get_meta(investment_doctype).fields]:
+				doc_dict["client_classification"] = client_info.classification
+
+	if "holding_type" in [f.fieldname for f in frappe.get_meta(investment_doctype).fields]:
+		doc_dict["holding_type"] = data.get("holding_type") or "Single"
+	if "through_us" in [f.fieldname for f in frappe.get_meta(investment_doctype).fields]:
+		doc_dict["through_us"] = 1 if data.get("through_us", True) else 0
+	if data.get("guardian"):
+		doc_dict["guardian"] = data.get("guardian")
+
+	if data.get("holders"):
+		doc_dict["holders"] = [
+			{"holder": h.get("holder") or h}
+			for h in data["holders"]
+			if (h.get("holder") if isinstance(h, dict) else h)
+		]
+
+	# Single-nominee workflow: always set share_percent to 100
+	if data.get("nominees"):
+		nominee_list = []
+		for nom in data["nominees"]:
+			if not nom.get("nominee_name"):
+				continue
+			n_type = nom.get("nominee_type") or "Client"
+			n_name = nom["nominee_name"]
+			rel = nom.get("relation") or ""
+			if not rel and client_id:
+				from dhanada.knaps_crm.relation_resolver import resolve_relationship
+
+				resolved = resolve_relationship(
+					primary_client=client_id, target_type=n_type, target_name=n_name
+				)
+				if resolved.get("found") and resolved.get("relation"):
+					rel = resolved["relation"]
+			nom_entry = {
+				"nominee_type": n_type,
+				"nominee_name": n_name,
+				"relation": rel,
+				"share_percent": 100,
+			}
+			if nom.get("guardian_name"):
+				nom_entry["guardian_name"] = nom["guardian_name"]
+			if nom.get("guardian_relation"):
+				nom_entry["guardian_relation"] = nom["guardian_relation"]
+			nominee_list.append(nom_entry)
+		doc_dict["nominees"] = nominee_list
+
+	if investment_doctype == "MF Folio":
+		doc_dict["amc"] = data.get("amc") or data.get("provider")
+		doc_dict["is_existing_folio"] = 1 if data.get("is_existing_folio") else 0
+		if data.get("folio_number"):
+			doc_dict["folio_number"] = str(data["folio_number"]).strip()
+		if data.get("folio_check_digits") not in (None, ""):
+			doc_dict["folio_check_digits"] = int(data["folio_check_digits"])
+	elif investment_doctype == "Fixed Investment":
+		doc_dict["investment_type"] = data.get("investment_type") or "FD"
+		doc_dict["investment_mode"] = data.get("investment_mode") or "Cumulative"
+		doc_dict["provider"] = data.get("provider")
+		doc_dict["amount"] = float(data.get("amount") or 0)
+		doc_dict["period"] = int(data.get("period") or 12)
+		doc_dict["roi"] = float(data.get("roi") or 0) if data.get("roi") else None
+		doc_dict["fd_status"] = data.get("fd_status") or "Not Created"
+		if data.get("scheme_name"):
+			doc_dict["scheme_name"] = data["scheme_name"]
+		if data.get("account_number"):
+			doc_dict["account_number"] = data["account_number"]
+	elif investment_doctype == "Post Office Investment":
+		doc_dict["scheme_name"] = data.get("scheme_name")
+		doc_dict["amount"] = float(data.get("amount") or 0)
+		doc_dict["period"] = int(data.get("period") or 60)
+		doc_dict["roi"] = float(data.get("roi") or 0) if data.get("roi") else None
+		doc_dict["passbook_status"] = data.get("passbook_status") or "Not Created"
+		if data.get("submit_branch"):
+			doc_dict["submit_branch"] = data["submit_branch"]
+		if data.get("account_number"):
+			doc_dict["account_number"] = data["account_number"]
+	elif investment_doctype == "Demat Account":
+		doc_dict["company_name"] = data.get("company_name") or data.get("provider")
+		doc_dict["dp_type"] = data.get("dp_type") or "CDSL"
+		doc_dict["dp_id"] = data.get("dp_id")
+		if data.get("client_id"):
+			doc_dict["client_id"] = data["client_id"]
+	elif investment_doctype == "Insurance Policy":
+		doc_dict["proposer"] = data.get("proposer") or client_id
+		doc_dict["is_for_self"] = 1 if data.get("is_for_self", True) else 0
+		doc_dict["insurance_type"] = data.get("insurance_type")
+		doc_dict["provider"] = data.get("provider")
+		doc_dict["sum_assured"] = float(data.get("sum_assured") or 0)
+		doc_dict["premium"] = float(data.get("premium") or 0)
+		doc_dict["period"] = int(data.get("period") or 1)
+		doc_dict["period_type"] = data.get("period_type") or "Years"
+
+	doc = frappe.get_doc(doc_dict)
+	doc.insert()
+	return doc.as_dict()

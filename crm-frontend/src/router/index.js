@@ -50,6 +50,38 @@ const routes = [
 		props: true,
 	},
 	{
+		path: "/families",
+		name: "Families",
+		component: () => import("../pages/FamiliesPage.vue"),
+		meta: { title: "Families & Members", navId: "families" },
+	},
+	{
+		path: "/families/:familyName",
+		name: "FamilyDetail",
+		component: () => import("../pages/FamiliesPage.vue"),
+		meta: { title: "Family Profile", navId: "families" },
+		props: true,
+	},
+	{
+		path: "/nominees",
+		name: "Nominees",
+		component: () => import("../pages/NomineesPage.vue"),
+		meta: { title: "Nominees", navId: "nominees" },
+	},
+	{
+		path: "/nominees/:nomineeName",
+		name: "NomineeDetail",
+		component: () => import("../pages/NomineesPage.vue"),
+		meta: { title: "Nominee Profile", navId: "nominees" },
+		props: true,
+	},
+	{
+		path: "/investments",
+		name: "Investments",
+		component: () => import("../pages/InvestmentsPage.vue"),
+		meta: { title: "Investments & Portfolio", navId: "investments" },
+	},
+	{
 		path: "/tasks",
 		name: "Tasks",
 		component: () => import("../pages/TasksPage.vue"),

@@ -9,6 +9,10 @@ const state = reactive({
 	bootstrapData: null,
 	leads: [],
 	clients: [],
+	families: [],
+	familyMembers: [],
+	nominees: [],
+	identityMasters: null,
 	tasks: [],
 	renewals: [],
 	appointmentStats: { total: 0, today: 0, upcoming: 0, pending: 0, completed: 0, cancelled: 0 },
@@ -17,9 +21,14 @@ const state = reactive({
 	appointmentRefreshKey: 0,
 	leadDetailRefreshKey: 0,
 	clientDetailRefreshKey: 0,
+	relationshipRefreshKey: 0,
 	// Global modals
 	isLeadModalOpen: false,
 	leadModalDefaultStage: "New",
+	isClientModalOpen: false,
+	clientModalPrefill: null,
+	clientModalSourceDoctype: null,
+	clientModalSourceName: null,
 	isTaskModalOpen: false,
 	taskModalTargetLead: null,
 	taskModalTargetClient: null,
@@ -85,23 +94,32 @@ export function useCrmStore() {
 			state.bootstrapData = bData;
 			state.authRequired = false;
 
-			const [lData, cData, tData, rData, aStats] = await Promise.all([
-				crmService.getLeads().catch(() => []),
-				crmService.getClients().catch(() => []),
-				crmService.getTasks().catch(() => []),
-				crmService.getRenewals().catch(() => []),
-				crmService.getAppointmentStats().catch(() => ({
-					total: 0,
-					today: 0,
-					upcoming: 0,
-					pending: 0,
-					completed: 0,
-					cancelled: 0,
-				})),
-			]);
+			const [lData, cData, fData, fmData, nData, mData, tData, rData, aStats] =
+				await Promise.all([
+					crmService.getLeads().catch(() => []),
+					crmService.getClients().catch(() => []),
+					crmService.getFamilies().catch(() => []),
+					crmService.getFamilyMembers().catch(() => []),
+					crmService.getNominees().catch(() => []),
+					crmService.getIdentityMasters().catch(() => null),
+					crmService.getTasks().catch(() => []),
+					crmService.getRenewals().catch(() => []),
+					crmService.getAppointmentStats().catch(() => ({
+						total: 0,
+						today: 0,
+						upcoming: 0,
+						pending: 0,
+						completed: 0,
+						cancelled: 0,
+					})),
+				]);
 
 			state.leads = Array.isArray(lData) ? lData : [];
 			state.clients = Array.isArray(cData) ? cData : [];
+			state.families = Array.isArray(fData) ? fData : [];
+			state.familyMembers = Array.isArray(fmData) ? fmData : [];
+			state.nominees = Array.isArray(nData) ? nData : [];
+			if (mData) state.identityMasters = mData;
 			state.tasks = Array.isArray(tData) ? tData : [];
 			state.renewals = Array.isArray(rData) ? rData : [];
 			state.appointmentStats = aStats || state.appointmentStats;
@@ -141,12 +159,22 @@ export function useCrmStore() {
 		loadCrmData(true);
 	}
 
+	function handleClientCreated(newClient) {
+		if (newClient?.name) {
+			state.clients = [newClient, ...state.clients];
+		}
+		state.relationshipRefreshKey += 1;
+		state.clientDetailRefreshKey += 1;
+		loadCrmData(true);
+	}
+
 	function handleClientUpdated(updatedClient) {
 		if (updatedClient?.name) {
 			state.clients = state.clients.map((c) =>
 				c.name === updatedClient.name ? { ...c, ...updatedClient } : c
 			);
 		}
+		state.relationshipRefreshKey += 1;
 		loadCrmData(true);
 	}
 
@@ -178,6 +206,13 @@ export function useCrmStore() {
 	function openNewLeadModal(defaultStage = "New") {
 		state.leadModalDefaultStage = defaultStage;
 		state.isLeadModalOpen = true;
+	}
+
+	function openNewClientModal({ prefill = null, sourceDoctype = null, sourceName = null } = {}) {
+		state.clientModalPrefill = prefill;
+		state.clientModalSourceDoctype = sourceDoctype;
+		state.clientModalSourceName = sourceName;
+		state.isClientModalOpen = true;
 	}
 
 	function openNewTaskModal({ lead = null, client = null } = {}) {
@@ -228,10 +263,12 @@ export function useCrmStore() {
 		handleLeadCreated,
 		handleLeadUpdated,
 		handleLeadDeleted,
+		handleClientCreated,
 		handleClientUpdated,
 		updateLeadStatus,
 		toggleTaskStatus,
 		openNewLeadModal,
+		openNewClientModal,
 		openNewTaskModal,
 		openNewInteractionModal,
 		openNewAppointmentModal,

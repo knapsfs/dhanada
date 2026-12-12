@@ -347,6 +347,18 @@
 					v-model="activeTab"
 					:options="[
 						{ value: 'onboarding', label: 'Client Onboarding Submission Data' },
+						{
+							value: 'family',
+							label: `Family Relationships (${familyMemberships.length})`,
+						},
+						{
+							value: 'nominations',
+							label: `Nominee Appearances (${nomineeAppearances.length})`,
+						},
+						{
+							value: 'portfolio',
+							label: `Investments & Portfolio (${portfolio.total_count || 0})`,
+						},
 						{ value: 'emails', label: `Email Conversations (${conversationsTotal})` },
 						{ value: 'whatsapp', label: `WhatsApp (${whatsappTotal})` },
 						{
@@ -1538,6 +1550,424 @@
 				</div>
 			</div>
 
+			<!-- TAB: FAMILY RELATIONSHIPS & MEMBERSHIPS -->
+			<div v-else-if="activeTab === 'family'" class="space-y-5">
+				<div
+					class="bg-surface-base rounded-7 border border-outline-gray-1 p-6 shadow-sm space-y-4"
+				>
+					<div class="flex items-center justify-between gap-3 flex-wrap">
+						<div>
+							<h3 class="text-sm font-bold text-ink-gray-9">
+								Family Memberships &amp; Relationships
+							</h3>
+							<p class="text-xs text-ink-gray-6 mt-0.5">
+								Client status stays synchronized across linked Family Members and
+								Families
+							</p>
+						</div>
+						<Button
+							variant="outline"
+							theme="blue"
+							size="sm"
+							icon-right="lucide-external-link"
+							label="Open Families Directory"
+							@click="router.push('/families')"
+						/>
+					</div>
+
+					<div
+						v-if="familyMemberships.length === 0"
+						class="p-8 text-center rounded-6 bg-surface-gray-1 text-xs text-ink-gray-5"
+					>
+						This client is not part of any Family grouping yet.
+					</div>
+
+					<div v-else class="space-y-4">
+						<div
+							v-for="fam in familyMemberships"
+							:key="fam.name"
+							class="rounded-6 border border-outline-gray-2 p-4 space-y-3 bg-surface-gray-1/40"
+						>
+							<div
+								class="flex items-center justify-between gap-3 flex-wrap border-b border-outline-gray-1 pb-3"
+							>
+								<div>
+									<div class="flex items-center gap-2 flex-wrap">
+										<span class="text-sm font-extrabold text-ink-gray-9">
+											{{ fam.family_name }}
+										</span>
+										<Badge
+											v-if="fam.my_relation"
+											:label="`Role: ${fam.my_relation}`"
+											theme="blue"
+											variant="subtle"
+											size="sm"
+										/>
+									</div>
+									<p class="text-xs text-ink-gray-6 mt-0.5">
+										Family Head:
+										<button
+											type="button"
+											class="font-bold text-[#032e92] hover:underline cursor-pointer"
+											@click="
+												router.push(
+													`/clients/${encodeURIComponent(
+														fam.family_head
+													)}`
+												)
+											"
+										>
+											{{ fam.family_head_name }}
+										</button>
+									</p>
+								</div>
+								<Button
+									variant="outline"
+									theme="gray"
+									size="xs"
+									label="View Family Profile"
+									@click="
+										router.push(`/families/${encodeURIComponent(fam.name)}`)
+									"
+								/>
+							</div>
+
+							<div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+								<div
+									v-for="m in fam.members"
+									:key="`${m.member_type}-${m.member_contact}`"
+									class="p-3 rounded-6 border border-outline-gray-1 bg-white flex items-center justify-between gap-2"
+								>
+									<div class="min-w-0">
+										<div class="flex items-center gap-2 flex-wrap">
+											<span
+												class="text-xs font-bold text-ink-gray-9 truncate"
+											>
+												{{ m.display_name }}
+											</span>
+											<Badge
+												:label="m.relation || 'Member'"
+												theme="gray"
+												variant="subtle"
+												size="sm"
+											/>
+											<ClientStatusBadge :status="m.client_status" />
+										</div>
+										<p class="text-[11px] text-ink-gray-5 mt-0.5">
+											{{ m.member_type }}
+											{{ m.pan ? `· PAN: ${m.pan}` : "" }}
+										</p>
+									</div>
+
+									<Button
+										v-if="m.linked_client && m.linked_client !== clientName"
+										variant="ghost"
+										theme="blue"
+										size="xs"
+										label="Client"
+										icon-right="lucide-external-link"
+										@click="
+											router.push(
+												`/clients/${encodeURIComponent(m.linked_client)}`
+											)
+										"
+									/>
+									<Button
+										v-else-if="m.can_convert"
+										variant="solid"
+										theme="blue"
+										size="xs"
+										label="Convert to Client"
+										@click="
+											openNewClientModal({
+												prefill: {
+													client_name: m.display_name,
+													dob: m.dob || '',
+													pan: m.pan || '',
+													primary_mobile: m.mobile_no || '',
+													primary_email: m.email || '',
+												},
+												sourceDoctype: 'Family Member',
+												sourceName: m.member_contact,
+											})
+										"
+									/>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- TAB: NOMINEE APPEARANCES -->
+			<div v-else-if="activeTab === 'nominations'" class="space-y-5">
+				<div
+					class="bg-surface-base rounded-7 border border-outline-gray-1 p-6 shadow-sm space-y-4"
+				>
+					<div>
+						<h3 class="text-sm font-bold text-ink-gray-9">
+							Nominee Appearances Across Investments
+						</h3>
+						<p class="text-xs text-ink-gray-6 mt-0.5">
+							Investments and policies where {{ displayName }} (or linked Nominee
+							records) is listed as Nominee
+						</p>
+					</div>
+
+					<div
+						v-if="nomineeAppearances.length === 0"
+						class="p-8 text-center rounded-6 bg-surface-gray-1 text-xs text-ink-gray-5"
+					>
+						No nominee appearances found across Mutual Funds, Fixed Investments, Post
+						Office, Demat, or Insurance.
+					</div>
+
+					<div v-else class="space-y-2.5">
+						<div
+							v-for="app in nomineeAppearances"
+							:key="app.entry_name"
+							class="p-4 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap"
+						>
+							<div class="space-y-1">
+								<div class="flex items-center gap-2 flex-wrap">
+									<Badge
+										:label="app.category"
+										theme="blue"
+										variant="subtle"
+										size="sm"
+									/>
+									<span class="text-xs font-extrabold text-ink-gray-9">
+										{{ app.provider || app.parent }}
+									</span>
+									<span class="text-xs font-mono text-ink-gray-6">
+										#{{ app.reference_no }}
+									</span>
+								</div>
+								<div class="text-xs text-ink-gray-6">
+									Investor:
+									<button
+										v-if="app.investor_client"
+										type="button"
+										class="font-bold text-[#032e92] hover:underline cursor-pointer"
+										@click="
+											router.push(
+												`/clients/${encodeURIComponent(
+													app.investor_client
+												)}`
+											)
+										"
+									>
+										{{ app.investor_name }}
+									</button>
+									<span v-else>{{ app.investor_name }}</span>
+									· Relationship: <strong>{{ app.relation || "—" }}</strong>
+								</div>
+							</div>
+							<Badge
+								:label="`${app.share_percent}% Share`"
+								theme="green"
+								variant="subtle"
+								size="sm"
+							/>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- TAB: INVESTMENTS & PORTFOLIO -->
+			<div v-else-if="activeTab === 'portfolio'" class="space-y-5">
+				<div
+					class="bg-surface-base rounded-7 border border-outline-gray-1 p-6 shadow-sm space-y-5"
+				>
+					<div class="flex items-center justify-between gap-3 flex-wrap">
+						<div>
+							<h3 class="text-sm font-bold text-ink-gray-9">
+								Client Investments, Insurance &amp; Servicing
+							</h3>
+							<p class="text-xs text-ink-gray-6 mt-0.5">
+								Holdings linked to {{ displayName }} with resolved Family nominee
+								relationships
+							</p>
+						</div>
+						<Button
+							variant="solid"
+							theme="blue"
+							size="sm"
+							icon-left="lucide-plus"
+							label="Add Investment"
+							@click="isNewInvModalOpen = true"
+						/>
+					</div>
+
+					<div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+						<div class="bg-surface-gray-1 p-3 rounded-6 border border-outline-gray-1">
+							<span class="text-[10px] font-bold uppercase text-ink-gray-5 block"
+								>MF Folios</span
+							>
+							<span class="text-base font-extrabold text-ink-gray-9">{{
+								(portfolio.mf_folios || []).length
+							}}</span>
+						</div>
+						<div class="bg-surface-gray-1 p-3 rounded-6 border border-outline-gray-1">
+							<span class="text-[10px] font-bold uppercase text-ink-gray-5 block"
+								>Fixed Inv.</span
+							>
+							<span class="text-base font-extrabold text-ink-gray-9">{{
+								(portfolio.fixed_investments || []).length
+							}}</span>
+						</div>
+						<div class="bg-surface-gray-1 p-3 rounded-6 border border-outline-gray-1">
+							<span class="text-[10px] font-bold uppercase text-ink-gray-5 block"
+								>Post Office</span
+							>
+							<span class="text-base font-extrabold text-ink-gray-9">{{
+								(portfolio.po_investments || []).length
+							}}</span>
+						</div>
+						<div class="bg-surface-gray-1 p-3 rounded-6 border border-outline-gray-1">
+							<span class="text-[10px] font-bold uppercase text-ink-gray-5 block"
+								>Demat</span
+							>
+							<span class="text-base font-extrabold text-ink-gray-9">{{
+								(portfolio.demat_accounts || []).length
+							}}</span>
+						</div>
+						<div class="bg-surface-gray-1 p-3 rounded-6 border border-outline-gray-1">
+							<span class="text-[10px] font-bold uppercase text-ink-gray-5 block"
+								>Insurance</span
+							>
+							<span class="text-base font-extrabold text-ink-gray-9">{{
+								(portfolio.insurance_policies || []).length
+							}}</span>
+						</div>
+					</div>
+
+					<div
+						v-if="!portfolio.total_count"
+						class="p-8 text-center rounded-6 bg-surface-gray-1 text-xs text-ink-gray-5"
+					>
+						No holdings recorded yet for this client. Click "Add Investment" above to
+						create one.
+					</div>
+
+					<div v-else class="space-y-2.5">
+						<div
+							v-for="mf in portfolio.mf_folios || []"
+							:key="`mf-${mf.name}`"
+							class="p-3.5 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap text-xs"
+						>
+							<div class="flex items-center gap-2 flex-wrap">
+								<Badge label="MF Folio" theme="blue" variant="subtle" size="sm" />
+								<strong class="text-ink-gray-9">{{ mf.amc }}</strong>
+								<span class="font-mono text-ink-gray-6"
+									>#{{ mf.folio_number || mf.name }}</span
+								>
+							</div>
+							<Badge
+								:label="mf.holding_type || 'Single'"
+								theme="gray"
+								variant="subtle"
+								size="sm"
+							/>
+						</div>
+						<div
+							v-for="fx in portfolio.fixed_investments || []"
+							:key="`fx-${fx.name}`"
+							class="p-3.5 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap text-xs"
+						>
+							<div class="flex items-center gap-2 flex-wrap">
+								<Badge
+									:label="fx.investment_type || 'Fixed Investment'"
+									theme="blue"
+									variant="subtle"
+									size="sm"
+								/>
+								<strong class="text-ink-gray-9">{{ fx.provider }}</strong>
+								<span class="font-bold text-ink-gray-9"
+									>₹{{ Number(fx.amount || 0).toLocaleString("en-IN") }}</span
+								>
+								<span v-if="fx.roi" class="text-ink-gray-6">· {{ fx.roi }}%</span>
+							</div>
+							<Badge
+								:label="fx.status || 'Active'"
+								theme="green"
+								variant="subtle"
+								size="sm"
+							/>
+						</div>
+						<div
+							v-for="po in portfolio.po_investments || []"
+							:key="`po-${po.name}`"
+							class="p-3.5 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap text-xs"
+						>
+							<div class="flex items-center gap-2 flex-wrap">
+								<Badge
+									label="Post Office"
+									theme="blue"
+									variant="subtle"
+									size="sm"
+								/>
+								<strong class="text-ink-gray-9">{{ po.scheme_name }}</strong>
+								<span class="font-bold text-ink-gray-9"
+									>₹{{ Number(po.amount || 0).toLocaleString("en-IN") }}</span
+								>
+							</div>
+							<Badge
+								:label="po.status || 'Active'"
+								theme="green"
+								variant="subtle"
+								size="sm"
+							/>
+						</div>
+						<div
+							v-for="dm in portfolio.demat_accounts || []"
+							:key="`dm-${dm.name}`"
+							class="p-3.5 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap text-xs"
+						>
+							<div class="flex items-center gap-2 flex-wrap">
+								<Badge label="Demat" theme="blue" variant="subtle" size="sm" />
+								<strong class="text-ink-gray-9">{{ dm.company_name }}</strong>
+								<span class="font-mono text-ink-gray-6"
+									>{{ dm.dp_type }} · {{ dm.dp_id }}</span
+								>
+							</div>
+							<Badge
+								:label="dm.status || 'Opened'"
+								theme="green"
+								variant="subtle"
+								size="sm"
+							/>
+						</div>
+						<div
+							v-for="ins in portfolio.insurance_policies || []"
+							:key="`ins-${ins.name}`"
+							class="p-3.5 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap text-xs"
+						>
+							<div class="flex items-center gap-2 flex-wrap">
+								<Badge
+									:label="ins.insurance_type || 'Insurance'"
+									theme="blue"
+									variant="subtle"
+									size="sm"
+								/>
+								<strong class="text-ink-gray-9">{{ ins.provider }}</strong>
+								<span class="text-ink-gray-7"
+									>Cover: ₹{{
+										Number(ins.sum_assured || 0).toLocaleString("en-IN")
+									}}</span
+								>
+							</div>
+							<Badge
+								:label="ins.status || 'Active'"
+								theme="green"
+								variant="subtle"
+								size="sm"
+							/>
+						</div>
+					</div>
+				</div>
+			</div>
+
 			<!-- TAB 4: EMAIL CONVERSATIONS -->
 			<div
 				v-else-if="activeTab === 'emails'"
@@ -1581,6 +2011,12 @@
 					}
 				"
 			/>
+
+			<NewInvestmentDialog
+				v-model:open="isNewInvModalOpen"
+				:default-client="clientData?.name || clientName"
+				@created="loadDetails(true)"
+			/>
 		</template>
 	</div>
 </template>
@@ -1605,17 +2041,28 @@ import { formatContactDate, getContactStatus } from "../utils/crmContactUtils";
 import EmailConversations from "../components/conversations/EmailConversations.vue";
 import WhatsAppConversations from "../components/conversations/WhatsAppConversations.vue";
 import SendFormDialog from "../components/modals/SendFormDialog.vue";
+import NewInvestmentDialog from "../components/modals/NewInvestmentDialog.vue";
+import ClientStatusBadge from "../components/shared/ClientStatusBadge.vue";
 
 const props = defineProps({
 	clientName: { type: String, required: true },
 });
 
 const router = useRouter();
-const { state, handleClientUpdated, openNewInteractionModal, openNewTaskModal } = useCrmStore();
+const {
+	state,
+	handleClientUpdated,
+	openNewInteractionModal,
+	openNewTaskModal,
+	openNewClientModal,
+} = useCrmStore();
 
 const clientData = ref(null);
 const submissionData = ref(null);
 const linkedLeads = ref([]);
+const familyMemberships = ref([]);
+const nomineeAppearances = ref([]);
+const portfolio = ref({ total_count: 0 });
 const interactions = ref([]);
 const tasks = ref([]);
 const conversations = ref([]);
@@ -1624,6 +2071,7 @@ const whatsappMessages = ref([]);
 const whatsappTotal = ref(0);
 
 const activeTab = ref("onboarding");
+const isNewInvModalOpen = ref(false);
 const focusEmailComposer = ref(false);
 const loading = ref(true);
 const saving = ref(false);
@@ -1720,6 +2168,9 @@ async function loadDetails(preserveFeedback = false) {
 		clientData.value = res.client || {};
 		submissionData.value = res.submission || null;
 		linkedLeads.value = res.linked_leads || [];
+		familyMemberships.value = res.family_memberships || [];
+		nomineeAppearances.value = res.nominee_appearances || [];
+		portfolio.value = res.portfolio || { total_count: 0 };
 		interactions.value = res.interactions || [];
 		tasks.value = res.tasks || [];
 		conversations.value = res.conversations || [];

@@ -344,4 +344,81 @@ export const crmService = {
 				date
 			)}`
 		),
+
+	getIdentityMasters: () => fetchCrmApi("/api/method/dhanada.crm_api.get_crm_identity_masters"),
+
+	createClient: (payload) =>
+		fetchCrmApi("/api/method/dhanada.crm_api.create_crm_client", "POST", { payload }),
+
+	getFamilies: (search = "") =>
+		fetchCrmApi(
+			`/api/method/dhanada.crm_api.get_families${
+				search ? `?search=${encodeURIComponent(search)}` : ""
+			}`
+		),
+
+	getFamilyDetails: (familyName) =>
+		fetchCrmApi(
+			`/api/method/dhanada.crm_api.get_family_details?family_name=${encodeURIComponent(
+				familyName
+			)}`
+		),
+
+	createFamily: (data) =>
+		fetchCrmApi("/api/method/dhanada.crm_api.create_crm_family", "POST", data),
+
+	addFamilyMemberEntry: (data) =>
+		fetchCrmApi("/api/method/dhanada.crm_api.add_family_member_entry", "POST", data),
+
+	getFamilyMembers: (search = "") =>
+		fetchCrmApi(
+			`/api/method/dhanada.crm_api.get_family_members${
+				search ? `?search=${encodeURIComponent(search)}` : ""
+			}`
+		),
+
+	createFamilyMember: (payload) =>
+		fetchCrmApi("/api/method/dhanada.crm_api.create_crm_family_member", "POST", { payload }),
+
+	getNominees: (search = "") =>
+		fetchCrmApi(
+			`/api/method/dhanada.crm_api.get_nominees${
+				search ? `?search=${encodeURIComponent(search)}` : ""
+			}`
+		),
+
+	getNomineeDetails: (nomineeName) =>
+		fetchCrmApi(
+			`/api/method/dhanada.crm_api.get_nominee_details?nominee_name=${encodeURIComponent(
+				nomineeName
+			)}`
+		),
+
+	createNominee: (payload) =>
+		fetchCrmApi("/api/method/dhanada.crm_api.create_crm_nominee", "POST", { payload }),
+
+	checkNomineeSelection: (investorClient, nomineeType, nomineeName) =>
+		fetchCrmApi(
+			`/api/method/dhanada.crm_api.check_nominee_selection?investor_client=${encodeURIComponent(
+				investorClient || ""
+			)}&nominee_type=${encodeURIComponent(
+				nomineeType || "Client"
+			)}&nominee_name=${encodeURIComponent(nomineeName || "")}`
+		),
+
+	getInvestments: (params = {}) => {
+		const cleanParams = Object.fromEntries(
+			Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== "")
+		);
+		const query = new URLSearchParams(cleanParams).toString();
+		return fetchCrmApi(
+			`/api/method/dhanada.crm_api.get_crm_investments${query ? `?${query}` : ""}`
+		);
+	},
+
+	createInvestment: (investmentDoctype, payload) =>
+		fetchCrmApi("/api/method/dhanada.crm_api.create_crm_investment", "POST", {
+			investment_doctype: investmentDoctype,
+			payload,
+		}),
 };

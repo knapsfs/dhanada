@@ -18,9 +18,19 @@
 				</TextInput>
 			</div>
 
-			<div class="text-xs font-semibold text-ink-gray-6">
-				Showing
-				<strong class="text-ink-gray-9">{{ filteredClients.length }}</strong> Clients
+			<div class="flex items-center gap-3 flex-wrap">
+				<div class="text-xs font-semibold text-ink-gray-6">
+					Showing
+					<strong class="text-ink-gray-9">{{ filteredClients.length }}</strong> Clients
+				</div>
+				<Button
+					variant="solid"
+					theme="blue"
+					size="sm"
+					icon-left="lucide-user-plus"
+					label="New Client"
+					@click="openNewClientModal()"
+				/>
 			</div>
 		</div>
 
@@ -409,26 +419,22 @@
 <script setup>
 import { ref, computed } from "vue";
 import { useRouter } from "vue-router";
-import {
-	Alert,
-	Badge,
-	Button,
-	Dialog,
-	FormControl,
-	TextInput,
-	Tooltip,
-	toast,
-} from "frappe-ui";
+import { Alert, Badge, Button, Dialog, FormControl, TextInput, Tooltip, toast } from "frappe-ui";
 import { List, ListCell, ListHeader, ListHeaderCell, ListRow, ListRows } from "frappe-ui/list";
 import { useCrmStore } from "../composables/useCrmStore";
 import { crmService } from "../services/crmService";
-import { formatContactDate, getContactStatus, maskEmail, maskMobile } from "../utils/crmContactUtils";
+import {
+	formatContactDate,
+	getContactStatus,
+	maskEmail,
+	maskMobile,
+} from "../utils/crmContactUtils";
 import SendFormDialog from "../components/modals/SendFormDialog.vue";
 import EmailConversations from "../components/conversations/EmailConversations.vue";
 import WhatsAppConversations from "../components/conversations/WhatsAppConversations.vue";
 
 const router = useRouter();
-const { state, handleClientUpdated } = useCrmStore();
+const { state, handleClientUpdated, openNewClientModal } = useCrmStore();
 
 const clientColumns = [
 	"minmax(220px, 2fr)",
