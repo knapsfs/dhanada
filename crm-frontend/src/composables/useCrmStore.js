@@ -12,6 +12,7 @@ const state = reactive({
 	families: [],
 	familyMembers: [],
 	nominees: [],
+	investments: [],
 	identityMasters: null,
 	tasks: [],
 	renewals: [],
@@ -53,6 +54,7 @@ export function useCrmStore() {
 	const sources = computed(() => state.bootstrapData?.sources || []);
 	const products = computed(() => state.bootstrapData?.products || []);
 
+	const newLeadsCount = computed(() => state.leads.filter((l) => l.status === "New").length);
 	const openTasksCount = computed(
 		() => state.tasks.filter((t) => t.status === "Open" || t.status === "In Progress").length
 	);
@@ -94,13 +96,14 @@ export function useCrmStore() {
 			state.bootstrapData = bData;
 			state.authRequired = false;
 
-			const [lData, cData, fData, fmData, nData, mData, tData, rData, aStats] =
+			const [lData, cData, fData, fmData, nData, invData, mData, tData, rData, aStats] =
 				await Promise.all([
 					crmService.getLeads().catch(() => []),
 					crmService.getClients().catch(() => []),
 					crmService.getFamilies().catch(() => []),
 					crmService.getFamilyMembers().catch(() => []),
 					crmService.getNominees().catch(() => []),
+					crmService.getInvestments().catch(() => []),
 					crmService.getIdentityMasters().catch(() => null),
 					crmService.getTasks().catch(() => []),
 					crmService.getRenewals().catch(() => []),
@@ -119,6 +122,7 @@ export function useCrmStore() {
 			state.families = Array.isArray(fData) ? fData : [];
 			state.familyMembers = Array.isArray(fmData) ? fmData : [];
 			state.nominees = Array.isArray(nData) ? nData : [];
+			state.investments = Array.isArray(invData) ? invData : [];
 			if (mData) state.identityMasters = mData;
 			state.tasks = Array.isArray(tData) ? tData : [];
 			state.renewals = Array.isArray(rData) ? rData : [];
@@ -243,6 +247,10 @@ export function useCrmStore() {
 			state.authRequired = true;
 			state.leads = [];
 			state.clients = [];
+			state.families = [];
+			state.familyMembers = [];
+			state.nominees = [];
+			state.investments = [];
 			state.tasks = [];
 			state.renewals = [];
 			window.location.href = "/login?redirect-to=%2Fknaps-crm";
@@ -255,6 +263,7 @@ export function useCrmStore() {
 		metrics,
 		sources,
 		products,
+		newLeadsCount,
 		openTasksCount,
 		upcomingRenewalsCount,
 		appointmentBadgeCount,

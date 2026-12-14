@@ -356,6 +356,7 @@ const {
 	user,
 	sources,
 	products,
+	newLeadsCount,
 	openTasksCount,
 	upcomingRenewalsCount,
 	appointmentBadgeCount,
@@ -400,7 +401,7 @@ const navItems = computed(() => [
 		label: "All Leads",
 		icon: "lucide-users",
 		to: "/leads",
-		badge: state.leads.length,
+		badge: newLeadsCount.value,
 	},
 	{
 		id: "appointments",
@@ -435,7 +436,7 @@ const navItems = computed(() => [
 		label: "Investments",
 		icon: "lucide-briefcase",
 		to: "/investments",
-		badge: 0,
+		badge: state.investments.length,
 	},
 	{
 		id: "tasks",

@@ -225,6 +225,7 @@ async function loadInvestments() {
 	loading.value = true;
 	try {
 		investments.value = (await crmService.getInvestments()) || [];
+		state.investments = investments.value;
 	} catch (err) {
 		toast.error(err.message || "Failed to load investments");
 	} finally {

@@ -1264,6 +1264,7 @@ async function handleSubmit() {
 	try {
 		const created = await crmService.createInvestment(form.value.investment_doctype, payload);
 		toast.success(`${form.value.investment_doctype} "${created.name}" created.`);
+		loadCrmData(true).catch(() => {});
 		emit("created", created);
 		emit("update:open", false);
 	} catch (err) {
