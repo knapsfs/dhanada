@@ -360,8 +360,9 @@
 
 					<div class="flex items-center gap-2 flex-wrap">
 						<div class="w-36">
-							<Select
+							<Combobox
 								v-model="presetFilter"
+								trigger="button"
 								:options="[
 									{ label: 'All Dates', value: 'all' },
 									{ label: 'Today', value: 'today' },
@@ -375,8 +376,9 @@
 							/>
 						</div>
 						<div class="w-36">
-							<Select
+							<Combobox
 								v-model="statusFilter"
+								trigger="button"
 								:options="
 									[
 										'All',
@@ -396,8 +398,9 @@
 							/>
 						</div>
 						<div class="w-36">
-							<Select
+							<Combobox
 								v-model="typeFilter"
+								trigger="button"
 								:options="
 									['All', 'Online', 'Phone Call', 'In Person'].map((t) => ({
 										label: t === 'All' ? 'All Types' : t,
@@ -994,12 +997,12 @@ import {
 	Alert,
 	Badge,
 	Button,
+	Combobox,
 	DatePicker,
 	Dialog,
 	FormControl,
 	FormLabel,
 	LoadingText,
-	Select,
 	Spinner,
 	TabButtons,
 	TextInput,

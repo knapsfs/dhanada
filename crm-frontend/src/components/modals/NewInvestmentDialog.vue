@@ -6,6 +6,7 @@
 		icon="lucide-briefcase"
 		theme="blue"
 		size="2xl"
+		:dismissible="false"
 		@update:open="emit('update:open', $event)"
 	>
 		<form id="new-investment-form" class="space-y-5 pt-1" @submit.prevent="handleSubmit">
@@ -15,14 +16,16 @@
 			<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 				<FormControl
 					v-model="form.investment_doctype"
-					type="select"
+					type="combobox"
+					trigger="button"
 					label="Product Category"
 					:options="INVESTMENT_TYPES"
 					required
 				/>
 				<FormControl
 					v-model="form.client"
-					type="select"
+					type="combobox"
+					trigger="button"
 					label="Investor (Primary Client)"
 					:options="clientOptions"
 					required
@@ -35,7 +38,8 @@
 					<div class="sm:col-span-2">
 						<FormControl
 							v-model="form.provider"
-							type="select"
+							type="combobox"
+							trigger="button"
 							label="AMC / Fund House"
 							:options="providerOptions"
 							required
@@ -43,7 +47,8 @@
 					</div>
 					<FormControl
 						v-model="form.holding_type"
-						type="select"
+						type="combobox"
+						trigger="button"
 						label="Holding Type"
 						:options="holdingTypeOptions"
 						:disabled="isMinorInvestor"
@@ -80,21 +85,24 @@
 			>
 				<FormControl
 					v-model="form.investment_type"
-					type="select"
+					type="combobox"
+					trigger="button"
 					label="Instrument Type"
 					:options="['FD', 'BOND', 'NCD']"
 					required
 				/>
 				<FormControl
 					v-model="form.provider"
-					type="select"
+					type="combobox"
+					trigger="button"
 					label="Issuer / Provider"
 					:options="providerOptions"
 					required
 				/>
 				<FormControl
 					v-model="form.investment_mode"
-					type="select"
+					type="combobox"
+					trigger="button"
 					label="Payout / Mode"
 					:options="['Cumulative', 'Monthly', 'Quarterly', 'Half Yearly', 'Yearly']"
 					required
@@ -106,7 +114,8 @@
 				/>
 				<FormControl
 					v-model="form.holding_type"
-					type="select"
+					type="combobox"
+					trigger="button"
 					label="Holding Type"
 					:options="holdingTypeOptions"
 					:disabled="isMinorInvestor"
@@ -145,7 +154,8 @@
 			>
 				<FormControl
 					v-model="form.scheme_name"
-					type="select"
+					type="combobox"
+					trigger="button"
 					label="Scheme Name"
 					:options="poSchemeOptions"
 					required
@@ -164,7 +174,8 @@
 				/>
 				<FormControl
 					v-model="form.holding_type"
-					type="select"
+					type="combobox"
+					trigger="button"
 					label="Holding Type"
 					:options="holdingTypeOptions"
 					:disabled="isMinorInvestor"
@@ -189,14 +200,16 @@
 			>
 				<FormControl
 					v-model="form.provider"
-					type="select"
+					type="combobox"
+					trigger="button"
 					label="Depository Participant"
 					:options="providerOptions"
 					required
 				/>
 				<FormControl
 					v-model="form.dp_type"
-					type="select"
+					type="combobox"
+					trigger="button"
 					label="DP Type"
 					:options="['CDSL', 'NSDL']"
 					required
@@ -214,7 +227,8 @@
 				/>
 				<FormControl
 					v-model="form.holding_type"
-					type="select"
+					type="combobox"
+					trigger="button"
 					label="Holding Type"
 					:options="holdingTypeOptions"
 				/>
@@ -226,14 +240,16 @@
 			>
 				<FormControl
 					v-model="form.insurance_type"
-					type="select"
+					type="combobox"
+					trigger="button"
 					label="Insurance Type"
 					:options="insuranceTypeOptions"
 					required
 				/>
 				<FormControl
 					v-model="form.provider"
-					type="select"
+					type="combobox"
+					trigger="button"
 					label="Insurer"
 					:options="providerOptions"
 					required
@@ -279,7 +295,8 @@
 				</div>
 				<FormControl
 					v-model="form.guardian"
-					type="select"
+					type="combobox"
+					trigger="button"
 					label="Guardian (Adult Client)"
 					:options="guardianOptions"
 					required
@@ -306,21 +323,23 @@
 				<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 					<FormControl
 						v-model="form.joint_holder_1"
-						type="select"
+						type="combobox"
+						trigger="button"
 						label="Second Holder"
 						:options="jointHolderOptions"
 						:required="isJointHolderRequired"
 					/>
 					<FormControl
 						v-model="form.joint_holder_2"
-						type="select"
+						type="combobox"
+						trigger="button"
 						label="Third Holder (Optional)"
 						:options="thirdHolderOptions"
 					/>
 				</div>
 			</div>
 
-			<!-- Section 2: Nominee Assignment (Enforces Self-Nomination Block, Auto-Resolved Relation & Read-Only 100% Share) -->
+			<!-- Section 2: Nominee Assignment (Enforces Self-Nomination Block, Auto-Resolved Relation & Combined 100% Share) -->
 			<div class="rounded-6 border border-outline-gray-2 bg-surface-gray-1/70 p-4 space-y-4">
 				<div class="flex items-center justify-between gap-2 flex-wrap">
 					<div>
@@ -328,153 +347,133 @@
 							Nominee &amp; Relationship Resolution
 						</h4>
 						<p class="text-xs text-ink-gray-6 mt-0.5">
-							Relationship auto-populates from Family records. Self-nomination is
-							blocked.
+							Relationship auto-populates from Family records. Combined share across
+							all nominees must equal 100%.
 						</p>
 					</div>
 					<div class="flex items-center gap-2 flex-wrap">
-						<Button
-							type="button"
-							size="sm"
-							variant="outline"
-							theme="blue"
-							icon-left="lucide-user-plus"
-							:label="
-								showInlineNewNominee ? 'Cancel New Nominee' : 'Add New Nominee'
-							"
-							@click="toggleInlineNewNominee"
-						/>
 						<Badge
-							label="Share: 100% (Read-only)"
-							theme="blue"
+							:label="`Total Share: ${formatSharePercent(
+								totalNomineeShare
+							)}% / 100%`"
+							:theme="totalShareBadgeTheme"
 							variant="subtle"
 							size="sm"
 						/>
-					</div>
-				</div>
-
-				<!-- Inline Quick Add New Nominee -->
-				<div
-					v-if="showInlineNewNominee"
-					class="rounded-6 border border-outline-blue-2 bg-white p-3.5 space-y-3"
-				>
-					<div class="flex items-center justify-between gap-2">
-						<div>
-							<h5 class="text-xs font-bold text-ink-gray-9">
-								Quick Add New Nominee
-							</h5>
-							<p class="text-[11px] text-ink-gray-6">
-								Creates a standalone Nominee (auto-links if PAN/contact matches an
-								existing Client) and selects them below.
-							</p>
-						</div>
-					</div>
-					<ErrorMessage v-if="newNomineeError" :message="newNomineeError" />
-					<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-						<FormControl
-							v-model="newNomineeForm.nominee_name"
-							label="Nominee Full Name *"
-							placeholder="e.g. Anshika Bajpai"
-						/>
-						<FormControl
-							v-model="newNomineeForm.relation"
-							type="select"
-							label="Default Relationship"
-							:options="relationOptions"
-						/>
-						<FormControl
-							v-model="newNomineeForm.dob"
-							type="date"
-							label="Date of Birth"
-						/>
-						<FormControl
-							v-model="newNomineeForm.pan"
-							label="PAN (Optional)"
-							placeholder="ABCDE1234F"
-							maxlength="10"
-						/>
-						<FormControl
-							v-model="newNomineeForm.mobile_no"
-							type="tel"
-							label="Mobile Number"
-							placeholder="10-digit mobile"
-						/>
-						<FormControl
-							v-model="newNomineeForm.email"
-							type="email"
-							label="Email Address"
-							placeholder="name@example.com"
-						/>
-					</div>
-					<div class="flex items-center justify-end gap-2 pt-1">
 						<Button
 							type="button"
 							size="sm"
 							variant="outline"
-							theme="gray"
-							label="Cancel"
-							:disabled="creatingNominee"
-							@click="cancelInlineNewNominee"
-						/>
-						<Button
-							type="button"
-							size="sm"
-							variant="solid"
 							theme="blue"
-							icon-left="lucide-check"
-							label="Create & Select Nominee"
-							:loading="creatingNominee"
-							@click="handleCreateInlineNominee"
+							icon-left="lucide-plus"
+							label="Add Nominee"
+							@click="addNomineeRow"
 						/>
 					</div>
 				</div>
 
-				<ErrorMessage v-if="selfNominationError" :message="selfNominationError" />
-
-				<div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-start">
-					<FormControl
-						v-model="nominee.nominee_type"
-						type="select"
-						label="Nominee Source"
-						:options="['Client', 'Nominee']"
-					/>
-					<FormControl
-						v-model="nominee.nominee_name"
-						type="select"
-						label="Select Person"
-						:options="nomineePersonOptions"
-						placeholder="Optional nominee..."
-					/>
-					<div>
-						<FormControl
-							v-model="nominee.relation"
-							type="select"
-							label="Relationship"
-							:options="relationOptions"
-							:disabled="relationAutoLocked"
+				<div class="space-y-3">
+					<div
+						v-for="(row, idx) in nominees"
+						:key="row._key"
+						:class="[
+							'space-y-2',
+							idx > 0 ? 'pt-3 border-t border-outline-gray-2' : '',
+						]"
+					>
+						<ErrorMessage
+							v-if="row.selfNominationError"
+							:message="row.selfNominationError"
 						/>
-						<div class="mt-1">
-							<Badge
-								v-if="nominee.nominee_name && relationAutoLocked"
-								label="Auto-resolved (Locked)"
-								theme="green"
-								variant="subtle"
-								size="sm"
-							/>
-							<Badge
-								v-else-if="nominee.nominee_name"
-								label="Manual Selection"
-								theme="gray"
-								variant="subtle"
-								size="sm"
-							/>
+
+						<div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
+							<div class="sm:col-span-3">
+								<FormControl
+									v-model="row.nominee_type"
+									type="combobox"
+									trigger="button"
+									label="Nominee Source"
+									:options="['Client', 'Nominee']"
+									@update:modelValue="onNomineeTypeChange(idx)"
+								/>
+							</div>
+							<div class="sm:col-span-4">
+								<FormControl
+									v-model="row.nominee_name"
+									type="combobox"
+									trigger="button"
+									label="Select Person"
+									:options="getNomineePersonOptions(idx)"
+									:placeholder="
+										row.nominee_type === 'Nominee'
+											? '— None / Select Nominee —'
+											: '— None / Select Client —'
+									"
+									@update:modelValue="onNomineePersonChange(idx)"
+								/>
+							</div>
+							<div class="sm:col-span-3">
+								<FormControl
+									v-model="row.relation"
+									type="combobox"
+									trigger="button"
+									label="Relationship"
+									:options="relationOptions"
+									:disabled="row.relationAutoLocked"
+								/>
+								<div class="mt-1">
+									<Badge
+										v-if="row.nominee_name && row.relationAutoLocked"
+										label="Auto-resolved (Locked)"
+										theme="green"
+										variant="subtle"
+										size="sm"
+									/>
+									<Badge
+										v-else-if="row.nominee_name"
+										label="Manual Selection"
+										theme="gray"
+										variant="subtle"
+										size="sm"
+									/>
+								</div>
+							</div>
+							<div class="sm:col-span-2">
+								<div class="flex items-end gap-1">
+									<div class="flex-1 min-w-0">
+										<FormControl
+											v-model="row.share_percent"
+											type="number"
+											step="0.01"
+											min="0"
+											max="100"
+											label="Share %"
+											placeholder="e.g. 50"
+										/>
+									</div>
+									<Button
+										v-if="nominees.length > 1"
+										type="button"
+										variant="ghost"
+										theme="red"
+										size="sm"
+										icon="lucide-trash-2"
+										aria-label="Remove nominee"
+										@click="removeNomineeRow(idx)"
+									/>
+								</div>
+								<p
+									v-if="nominees.length === 1"
+									class="text-[11px] text-ink-gray-5 mt-1"
+								>
+									Default 100% for single nominee
+								</p>
+							</div>
 						</div>
 					</div>
-					<div>
-						<FormControl model-value="100%" label="Share %" disabled />
-						<p class="text-[11px] text-ink-gray-5 mt-1">Single-nominee fixed share</p>
-					</div>
 				</div>
+
+				<ErrorMessage v-if="liveShareWarning" :message="liveShareWarning" />
 			</div>
 		</form>
 
@@ -495,11 +494,86 @@
 					label="Save Investment"
 					icon-left="lucide-check"
 					:loading="submitting"
-					:disabled="Boolean(selfNominationError) || checkingNominee"
+					:disabled="hasSelfNominationError || isCheckingAnyNominee"
 				/>
 			</div>
 		</template>
 	</Dialog>
+
+	<!-- Quick Add New Nominee Popup (Opens above Add Investment dialog, close via X / Cancel only) -->
+	<Dialog
+		:open="showInlineNewNominee"
+		title="Quick Add New Nominee"
+		message="Creates a standalone Nominee (auto-links if PAN/contact matches an existing Client) and selects them in the investment form"
+		icon="lucide-user-plus"
+		theme="blue"
+		size="lg"
+		:dismissible="false"
+		@update:open="handleNewNomineeDialogOpenChange"
+	>
+		<form
+			id="quick-new-nominee-form"
+			class="space-y-4 pt-1"
+			@submit.prevent="handleCreateInlineNominee"
+		>
+			<ErrorMessage v-if="newNomineeError" :message="newNomineeError" />
+			<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+				<FormControl
+					v-model="newNomineeForm.nominee_name"
+					label="Nominee Full Name *"
+					placeholder="e.g. Anshika Bajpai"
+					required
+				/>
+				<FormControl
+					v-model="newNomineeForm.relation"
+					type="combobox"
+					trigger="button"
+					label="Default Relationship"
+					:options="relationOptions"
+				/>
+				<FormControl v-model="newNomineeForm.dob" type="date" label="Date of Birth" />
+				<FormControl
+					v-model="newNomineeForm.pan"
+					label="PAN (Optional)"
+					placeholder="ABCDE1234F"
+					maxlength="10"
+				/>
+				<FormControl
+					v-model="newNomineeForm.mobile_no"
+					type="tel"
+					label="Mobile Number"
+					placeholder="10-digit mobile"
+				/>
+				<FormControl
+					v-model="newNomineeForm.email"
+					type="email"
+					label="Email Address"
+					placeholder="name@example.com"
+				/>
+			</div>
+		</form>
+
+		<template #actions>
+			<div class="flex items-center justify-end gap-2 w-full">
+				<Button
+					type="button"
+					variant="solid"
+					theme="blue"
+					icon-left="lucide-check"
+					label="Create & Select Nominee"
+					:loading="creatingNominee"
+					@click="handleCreateInlineNominee"
+				/>
+			</div>
+		</template>
+	</Dialog>
+
+	<!-- Quick Add New Client Popup (Opens when + Add New Client... selected for Client Nominee Source) -->
+	<NewClientDialog
+		v-model:open="showNewClientModal"
+		:dismissible="false"
+		@created="handleQuickClientCreated"
+	/>
 </template>
 
 <script setup>
@@ -507,8 +581,12 @@ import { ref, computed, watch, nextTick } from "vue";
 import { Badge, Button, Checkbox, Dialog, ErrorMessage, FormControl, toast } from "frappe-ui";
 import { crmService } from "../../services/crmService";
 import { useCrmStore } from "../../composables/useCrmStore";
-
-const ADD_NEW_NOMINEE_VALUE = "__ADD_NEW_NOMINEE__";
+import {
+	formatSharePercent,
+	sumNomineeShares,
+	validateNomineeRows,
+} from "../../utils/nomineeShareUtils";
+import NewClientDialog from "./NewClientDialog.vue";
 
 const INVESTMENT_TYPES = [
 	"MF Folio",
@@ -533,17 +611,18 @@ const props = defineProps({
 
 const emit = defineEmits(["update:open", "created"]);
 
-const { state, loadCrmData } = useCrmStore();
+const { state, loadCrmData, handleClientCreated } = useCrmStore();
+
+let nextRowKey = 1;
 
 const form = ref(createInitialForm());
-const nominee = ref(createInitialNominee());
+const nominees = ref([createInitialNominee(100)]);
+const activeNomineeRowIndex = ref(0);
 const showInlineNewNominee = ref(false);
+const showNewClientModal = ref(false);
 const creatingNominee = ref(false);
 const newNomineeError = ref("");
 const newNomineeForm = ref(createInitialNewNomineeForm());
-const relationAutoLocked = ref(false);
-const selfNominationError = ref("");
-const checkingNominee = ref(false);
 const submitting = ref(false);
 const error = ref("");
 
@@ -577,11 +656,16 @@ function createInitialForm() {
 	};
 }
 
-function createInitialNominee() {
+function createInitialNominee(defaultShare = "") {
 	return {
+		_key: nextRowKey++,
 		nominee_type: "Client",
 		nominee_name: "",
 		relation: "",
+		share_percent: defaultShare,
+		relationAutoLocked: false,
+		selfNominationError: "",
+		checkingNominee: false,
 	};
 }
 
@@ -697,15 +781,65 @@ const providerPlaceholderLabel = computed(() => {
 	}
 });
 
-const nomineePersonOptions = computed(() => {
-	if (nominee.value.nominee_type === "Nominee") {
+const totalNomineeShare = computed(() => sumNomineeShares(nominees.value));
+
+const totalShareBadgeTheme = computed(() => {
+	const total = totalNomineeShare.value;
+	if (Math.round(total * 10000) === 1000000) return "green";
+	return "red";
+});
+
+const hasAnySelectedNominee = computed(() =>
+	nominees.value.some((row) => Boolean(row.nominee_name))
+);
+
+const shareValidation = computed(() =>
+	validateNomineeRows(nominees.value, { requireAtLeastOne: false })
+);
+
+const liveShareWarning = computed(() => {
+	if (!hasAnySelectedNominee.value) return "";
+	if (Math.round(totalNomineeShare.value * 10000) !== 1000000) {
+		return `Total nominee share must equal 100% (currently ${formatSharePercent(
+			totalNomineeShare.value
+		)}%).`;
+	}
+	return "";
+});
+
+const hasSelfNominationError = computed(() =>
+	nominees.value.some((row) => Boolean(row.selfNominationError))
+);
+
+const isCheckingAnyNominee = computed(() =>
+	nominees.value.some((row) => Boolean(row.checkingNominee))
+);
+
+function getNomineePersonOptions(rowIndex) {
+	const currentRow = nominees.value[rowIndex];
+	const otherSelectedKeys = new Set(
+		nominees.value
+			.filter((r, i) => i !== rowIndex && r.nominee_name)
+			.map((r) => `${r.nominee_type}:::${r.nominee_name}`)
+	);
+
+	if (currentRow?.nominee_type === "Nominee") {
 		return [
 			{ label: "— None / Select Nominee —", value: "" },
-			...(state.nominees || []).map((n) => ({
-				label: `${n.nominee_name} (${n.status || "Not a Client"})`,
-				value: n.name,
-			})),
-			{ label: "+ Add New Nominee...", value: ADD_NEW_NOMINEE_VALUE },
+			...(state.nominees || [])
+				.filter((n) => !otherSelectedKeys.has(`Nominee:::${n.name}`))
+				.map((n) => ({
+					label: `${n.nominee_name} (${n.status || "Not a Client"})`,
+					value: n.name,
+				})),
+			{
+				type: "custom",
+				key: `add-new-nominee-${rowIndex}`,
+				label: "+ Add New Nominee...",
+				icon: "lucide-user-plus",
+				condition: () => true,
+				onClick: () => openNewNomineeModal(rowIndex),
+			},
 		];
 	}
 	const excludedClients = new Set(
@@ -719,14 +853,23 @@ const nomineePersonOptions = computed(() => {
 	return [
 		{ label: "— None / Select Client —", value: "" },
 		...(state.clients || [])
-			.filter((c) => !excludedClients.has(c.name))
+			.filter(
+				(c) => !excludedClients.has(c.name) && !otherSelectedKeys.has(`Client:::${c.name}`)
+			)
 			.map((c) => ({
 				label: `${c.client_name} (${c.status || "Active"})`,
 				value: c.name,
 			})),
-		{ label: "+ Add New Nominee...", value: ADD_NEW_NOMINEE_VALUE },
+		{
+			type: "custom",
+			key: `add-new-client-${rowIndex}`,
+			label: "+ Add New Client...",
+			icon: "lucide-user-plus",
+			condition: () => true,
+			onClick: () => openNewClientModalForNominee(rowIndex),
+		},
 	];
-});
+}
 
 const providerOptions = computed(() => {
 	const list = state.identityMasters?.providers || [];
@@ -800,13 +943,13 @@ watch(
 	(isOpen) => {
 		if (isOpen) {
 			error.value = "";
-			selfNominationError.value = "";
 			newNomineeError.value = "";
 			showInlineNewNominee.value = false;
+			showNewClientModal.value = false;
 			newNomineeForm.value = createInitialNewNomineeForm();
-			relationAutoLocked.value = false;
 			form.value = createInitialForm();
-			nominee.value = createInitialNominee();
+			nominees.value = [createInitialNominee(100)];
+			activeNomineeRowIndex.value = 0;
 		}
 	}
 );
@@ -831,6 +974,9 @@ watch(
 		} else {
 			form.value.guardian = "";
 		}
+		nominees.value.forEach((_, idx) => {
+			checkNomineeRowSelection(idx);
+		});
 	}
 );
 
@@ -856,62 +1002,115 @@ watch(
 	}
 );
 
-watch(
-	() => nominee.value.nominee_type,
-	() => {
-		nominee.value.nominee_name = "";
-		nominee.value.relation = "";
-		relationAutoLocked.value = false;
-		selfNominationError.value = "";
-	}
-);
+function addNomineeRow() {
+	nominees.value.push(createInitialNominee(""));
+}
 
-watch(
-	() => [form.value.client, nominee.value.nominee_type, nominee.value.nominee_name],
-	async ([investorClient, nomType, nomName]) => {
-		selfNominationError.value = "";
-		if (nomName === ADD_NEW_NOMINEE_VALUE) {
-			nominee.value.nominee_name = "";
-			nominee.value.relation = "";
-			relationAutoLocked.value = false;
-			newNomineeError.value = "";
-			showInlineNewNominee.value = true;
+function removeNomineeRow(idx) {
+	if (nominees.value.length <= 1) return;
+	nominees.value.splice(idx, 1);
+	if (
+		nominees.value.length === 1 &&
+		!nominees.value[0].nominee_name &&
+		(nominees.value[0].share_percent === "" || nominees.value[0].share_percent === null)
+	) {
+		nominees.value[0].share_percent = 100;
+	}
+}
+
+function onNomineeTypeChange(idx) {
+	const row = nominees.value[idx];
+	if (!row) return;
+	row.nominee_name = "";
+	row.relation = "";
+	row.relationAutoLocked = false;
+	row.selfNominationError = "";
+}
+
+function onNomineePersonChange(idx) {
+	checkNomineeRowSelection(idx);
+}
+
+async function checkNomineeRowSelection(idx) {
+	const row = nominees.value[idx];
+	if (!row) return;
+	row.selfNominationError = "";
+	if (!row.nominee_name) {
+		row.relation = "";
+		row.relationAutoLocked = false;
+		return;
+	}
+	row.checkingNominee = true;
+	try {
+		const res = await crmService.checkNomineeSelection(
+			form.value.client,
+			row.nominee_type,
+			row.nominee_name
+		);
+		if (res.is_self) {
+			row.selfNominationError =
+				res.message ||
+				"An investor cannot be their own nominee. Please select another person.";
+			row.nominee_name = "";
+			row.relation = "";
+			row.relationAutoLocked = false;
 			return;
 		}
-		if (!nomName) {
-			nominee.value.relation = "";
-			relationAutoLocked.value = false;
-			return;
+		if (res.found && res.relation) {
+			row.relation = res.relation;
+			row.relationAutoLocked = true;
+		} else {
+			row.relationAutoLocked = false;
 		}
-		checkingNominee.value = true;
-		try {
-			const res = await crmService.checkNomineeSelection(investorClient, nomType, nomName);
-			if (res.is_self) {
-				selfNominationError.value =
-					res.message ||
-					"An investor cannot be their own nominee. Please select another person.";
-				nominee.value.nominee_name = "";
-				nominee.value.relation = "";
-				relationAutoLocked.value = false;
-				return;
-			}
-			if (res.found && res.relation) {
-				nominee.value.relation = res.relation;
-				relationAutoLocked.value = true;
-			} else {
-				relationAutoLocked.value = false;
-			}
-		} catch (err) {
-			console.warn("Nominee check failed:", err);
-			relationAutoLocked.value = false;
-		} finally {
-			checkingNominee.value = false;
-		}
+	} catch (err) {
+		console.warn("Nominee check failed:", err);
+		row.relationAutoLocked = false;
+	} finally {
+		row.checkingNominee = false;
 	}
-);
+}
 
-function toggleInlineNewNominee() {
-	if (showInlineNewNominee.value) {
+function openNewNomineeModal(rowIndex = 0) {
+	activeNomineeRowIndex.value = typeof rowIndex === "number" ? rowIndex : 0;
+	newNomineeError.value = "";
+	showInlineNewNominee.value = true;
+}
+
+function openNewClientModalForNominee(rowIndex = 0) {
+	activeNomineeRowIndex.value = typeof rowIndex === "number" ? rowIndex : 0;
+	showNewClientModal.value = true;
+}
+
+async function handleQuickClientCreated(created) {
+	if (!created?.name) return;
+	const list = Array.isArray(state.clients) ? [...state.clients] : [];
+	if (!list.some((c) => c.name === created.name)) {
+		list.unshift({
+			name: created.name,
+			client_name: created.client_name || created.name,
+			status: created.status || "Active",
+			classification: created.classification || "Resident",
+			type: created.type || "Individual",
+		});
+		state.clients = list;
+	}
+	handleClientCreated(created);
+
+	const targetIdx = activeNomineeRowIndex.value;
+	const row = nominees.value[targetIdx] || nominees.value[0];
+	if (row) {
+		if (row.nominee_type !== "Client") {
+			row.nominee_type = "Client";
+			await nextTick();
+		}
+		row.nominee_name = created.name;
+		await checkNomineeRowSelection(targetIdx);
+	}
+	showNewClientModal.value = false;
+}
+
+function handleNewNomineeDialogOpenChange(isOpen) {
+	if (!isOpen) {
 		cancelInlineNewNominee();
 	} else {
 		newNomineeError.value = "";
@@ -964,12 +1163,17 @@ async function handleCreateInlineNominee() {
 			state.nominees = list;
 		}
 
-		if (nominee.value.nominee_type !== "Nominee") {
-			nominee.value.nominee_type = "Nominee";
-			await nextTick();
+		const targetIdx = activeNomineeRowIndex.value;
+		const row = nominees.value[targetIdx] || nominees.value[0];
+		if (row) {
+			if (row.nominee_type !== "Nominee") {
+				row.nominee_type = "Nominee";
+				await nextTick();
+			}
+			row.relation = created.relation || newNomineeForm.value.relation || "";
+			row.nominee_name = created.name;
+			await checkNomineeRowSelection(targetIdx);
 		}
-		nominee.value.relation = created.relation || newNomineeForm.value.relation || "";
-		nominee.value.nominee_name = created.name;
 
 		showInlineNewNominee.value = false;
 		newNomineeForm.value = createInitialNewNomineeForm();
@@ -990,8 +1194,19 @@ async function handleSubmit() {
 		error.value = "Investor Client is required.";
 		return;
 	}
-	if (selfNominationError.value) {
-		error.value = selfNominationError.value;
+	if (form.value.investment_doctype === "Post Office Investment") {
+		if (!form.value.scheme_name) {
+			error.value = "Please select a PO Scheme.";
+			return;
+		}
+	} else if (!form.value.provider) {
+		error.value = "Please select an AMC / Issuer / Provider.";
+		return;
+	}
+	if (hasSelfNominationError.value) {
+		error.value =
+			nominees.value.find((r) => r.selfNominationError)?.selfNominationError ||
+			"Self-nomination is not allowed.";
 		return;
 	}
 	if (showGuardianSection.value && !form.value.guardian) {
@@ -1014,8 +1229,8 @@ async function handleSubmit() {
 			return;
 		}
 	}
-	if (nominee.value.nominee_name && !nominee.value.relation) {
-		error.value = "Please select the nominee's relationship.";
+	if (!shareValidation.value.valid) {
+		error.value = shareValidation.value.error;
 		return;
 	}
 
@@ -1035,15 +1250,14 @@ async function handleSubmit() {
 	delete payload.joint_holder_1;
 	delete payload.joint_holder_2;
 
-	if (nominee.value.nominee_name) {
-		payload.nominees = [
-			{
-				nominee_type: nominee.value.nominee_type,
-				nominee_name: nominee.value.nominee_name,
-				relation: nominee.value.relation,
-				share_percent: 100,
-			},
-		];
+	const selectedNominees = nominees.value.filter((r) => Boolean(r.nominee_name));
+	if (selectedNominees.length) {
+		payload.nominees = selectedNominees.map((r) => ({
+			nominee_type: r.nominee_type,
+			nominee_name: r.nominee_name,
+			relation: r.relation,
+			share_percent: Number(r.share_percent),
+		}));
 	}
 
 	submitting.value = true;

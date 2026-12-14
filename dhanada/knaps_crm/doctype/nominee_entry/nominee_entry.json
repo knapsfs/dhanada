@@ -64,9 +64,7 @@
    "fieldtype": "Percent",
    "in_list_view": 1,
    "label": "Share Percent",
-   "reqd": 0,
-   "default": "100",
-   "read_only": 1
+   "reqd": 1
   },
   {
    "fieldname": "guardian_details_section",

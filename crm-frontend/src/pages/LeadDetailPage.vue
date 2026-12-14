@@ -43,8 +43,9 @@
 							>Stage:</span
 						>
 						<div class="w-40">
-							<Select
+							<Combobox
 								:modelValue="leadData?.status || 'New'"
+								trigger="button"
 								:options="stageOptions"
 								:disabled="actionLoading === 'status'"
 								variant="outline"
@@ -142,7 +143,12 @@
 						@click="confirmConvertClient"
 					/>
 					<template v-else>
-						<Badge variant="subtle" theme="green" size="lg" label="Converted to Client" />
+						<Badge
+							variant="subtle"
+							theme="green"
+							size="lg"
+							label="Converted to Client"
+						/>
 						<Button
 							v-if="leadData?.converted_client || leadData?.client"
 							variant="outline"
@@ -150,7 +156,11 @@
 							size="sm"
 							icon-left="lucide-external-link"
 							label="View Client"
-							@click="router.push(`/clients/${leadData.converted_client || leadData.client}`)"
+							@click="
+								router.push(
+									`/clients/${leadData.converted_client || leadData.client}`
+								)
+							"
 						/>
 					</template>
 
@@ -1009,9 +1019,9 @@ import {
 	Badge,
 	Button,
 	Checkbox,
+	Combobox,
 	FormControl,
 	Progress,
-	Select,
 	Spinner,
 	TabButtons,
 	Tooltip,

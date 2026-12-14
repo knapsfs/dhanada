@@ -849,6 +849,7 @@ def get_client_details(client_name: str):
 	linked_leads = get_client_linked_leads(client_name)
 	family_memberships = _get_client_family_context(client_name)
 	nominee_appearances = _get_person_nominee_appearances(client_name=client_name)
+	client_nominees = _get_client_nominees(client_name)
 	portfolio = _get_client_portfolio(client_name)
 
 	return {
@@ -859,6 +860,7 @@ def get_client_details(client_name: str):
 		"linked_leads": linked_leads,
 		"family_memberships": family_memberships,
 		"nominee_appearances": nominee_appearances,
+		"client_nominees": client_nominees,
 		"portfolio": portfolio,
 		"conversations": conversations_res["conversations"],
 		"conversations_total": conversations_res["total_count"],
@@ -2100,12 +2102,140 @@ def _get_person_nominee_appearances(
 					"amount": parent_doc.get(meta["amount_field"]) if meta["amount_field"] else None,
 					"status": parent_doc.get(meta["status_field"]) if meta["status_field"] else "Active",
 					"relation": entry.relation or "",
-					"share_percent": entry.share_percent or 100,
+					"share_percent": float(entry.share_percent) if entry.share_percent is not None else 0,
 					"as_type": n_type,
 					"as_record": n_name,
 				}
 			)
 	return appearances
+
+
+def _get_client_nominees(client_name: str) -> list[dict]:
+	"""Returns all Nominees assigned across the given Client's own investments and insurance policies."""
+	if not client_name:
+		return []
+
+	client_cache: dict[str, dict | None] = {}
+	nominee_cache: dict[str, dict | None] = {}
+	rows: list[dict] = []
+
+	for doctype, meta in INVESTMENT_PARENT_TYPES.items():
+		dt_fields = {f.fieldname for f in frappe.get_meta(doctype).fields}
+		parent_fields = ["name", meta["provider_field"]]
+		if meta["ref_field"]:
+			parent_fields.append(meta["ref_field"])
+		if meta["status_field"]:
+			parent_fields.append(meta["status_field"])
+
+		if doctype == "Insurance Policy" and "proposer" in dt_fields:
+			docs = frappe.get_all(
+				doctype,
+				or_filters=[
+					[doctype, "proposer", "=", client_name],
+					[doctype, "client", "=", client_name],
+				],
+				fields=parent_fields,
+			)
+		else:
+			docs = frappe.get_all(doctype, filters={"client": client_name}, fields=parent_fields)
+
+		if not docs:
+			continue
+
+		doc_map = {d.name: d for d in docs}
+		entries = frappe.get_all(
+			"Nominee Entry",
+			filters={"parenttype": doctype, "parent": ["in", list(doc_map.keys())]},
+			fields=[
+				"name",
+				"parent",
+				"nominee_type",
+				"nominee_name",
+				"relation",
+				"share_percent",
+				"is_minor",
+			],
+			order_by="idx asc",
+		)
+		for entry in entries:
+			parent_doc = doc_map.get(entry.parent)
+			if not parent_doc:
+				continue
+
+			n_type = entry.nominee_type or "Client"
+			n_id = entry.nominee_name
+			display_name = n_id or "Unknown"
+			client_status = "Not a Client"
+			linked_client = None
+			can_convert = False
+			dob = None
+			pan = ""
+			mobile_no = ""
+			email = ""
+
+			if n_type == "Client" and n_id:
+				if n_id not in client_cache:
+					client_cache[n_id] = frappe.db.get_value(
+						"Client",
+						n_id,
+						["name", "client_name", "status", "dob", "pan", "primary_mobile", "primary_email"],
+						as_dict=True,
+					)
+				c = client_cache[n_id]
+				if c:
+					display_name = c.client_name or c.name
+					client_status = c.status or "Active"
+					linked_client = c.name
+					dob = str(c.dob) if c.dob else None
+					pan = c.pan or ""
+					mobile_no = c.primary_mobile or ""
+					email = c.primary_email or ""
+			elif n_type == "Nominee" and n_id:
+				if n_id not in nominee_cache:
+					nominee_cache[n_id] = frappe.db.get_value(
+						"Nominee",
+						n_id,
+						["name", "nominee_name", "status", "client", "dob", "pan", "mobile_no", "email"],
+						as_dict=True,
+					)
+				nom = nominee_cache[n_id]
+				if nom:
+					display_name = nom.nominee_name or nom.name
+					linked_client = (
+						nom.client if nom.client and frappe.db.exists("Client", nom.client) else None
+					)
+					_, client_status = _resolve_live_client_status(linked_client)
+					can_convert = not bool(linked_client)
+					dob = str(nom.dob) if nom.dob else None
+					pan = nom.pan or ""
+					mobile_no = nom.mobile_no or ""
+					email = nom.email or ""
+
+			rows.append(
+				{
+					"entry_name": entry.name,
+					"parenttype": doctype,
+					"parent": entry.parent,
+					"category": meta["category"],
+					"provider": parent_doc.get(meta["provider_field"]) or "",
+					"reference_no": parent_doc.get(meta["ref_field"]) if meta["ref_field"] else entry.parent,
+					"nominee_type": n_type,
+					"nominee_name": n_id,
+					"display_name": display_name,
+					"relation": entry.relation or "",
+					"share_percent": float(entry.share_percent) if entry.share_percent is not None else 0,
+					"is_minor": bool(entry.is_minor),
+					"client_status": client_status,
+					"linked_client": linked_client,
+					"can_convert": can_convert,
+					"dob": dob,
+					"pan": pan,
+					"mobile_no": mobile_no,
+					"email": email,
+				}
+			)
+
+	return rows
 
 
 def _get_client_portfolio(client_name: str) -> dict:
@@ -2632,6 +2762,7 @@ def get_crm_investments(
 				"Nominee Entry",
 				filters={"parenttype": doctype, "parent": ["in", doc_names]},
 				fields=["parent", "nominee_type", "nominee_name", "relation", "share_percent"],
+				order_by="idx asc",
 			)
 			for ne in nom_entries:
 				display = (
@@ -2645,7 +2776,7 @@ def get_crm_investments(
 						"nominee_name": ne.nominee_name,
 						"display_name": display,
 						"relation": ne.relation,
-						"share_percent": ne.share_percent or 100,
+						"share_percent": float(ne.share_percent) if ne.share_percent is not None else 0,
 					}
 				)
 
@@ -2682,9 +2813,61 @@ def get_crm_investments(
 	return items
 
 
+def _prepare_nominee_entries(client_id: str | None, raw_nominees: list) -> list[dict]:
+	"""Normalize nominee rows, auto-resolve missing relations, default single omitted share to 100%, and validate total == 100%."""
+	from dhanada.knaps_crm.client_sync import validate_no_self_nomination, validate_nominee_shares
+	from dhanada.knaps_crm.relation_resolver import resolve_relationship
+
+	valid_rows = [n for n in (raw_nominees or []) if n.get("nominee_name")]
+	if not valid_rows:
+		return []
+
+	is_single = len(valid_rows) == 1
+	nominee_list: list[dict] = []
+	for nom in valid_rows:
+		n_type = nom.get("nominee_type") or "Client"
+		n_name = nom["nominee_name"]
+		rel = (nom.get("relation") or "").strip()
+		if not rel and client_id:
+			resolved = resolve_relationship(primary_client=client_id, target_type=n_type, target_name=n_name)
+			if resolved.get("found") and resolved.get("relation"):
+				rel = resolved["relation"]
+
+		raw_share = nom.get("share_percent")
+		if is_single and raw_share in (None, ""):
+			share_val = 100.0
+		elif raw_share in (None, ""):
+			share_val = 0.0
+		else:
+			try:
+				share_val = float(raw_share)
+			except (ValueError, TypeError):
+				frappe.throw(
+					_("Invalid nominee share percentage: {0}.").format(raw_share),
+					frappe.ValidationError,
+				)
+
+		nom_entry = {
+			"nominee_type": n_type,
+			"nominee_name": n_name,
+			"relation": rel,
+			"share_percent": share_val,
+		}
+		if nom.get("guardian_name"):
+			nom_entry["guardian_name"] = nom["guardian_name"]
+		if nom.get("guardian_relation"):
+			nom_entry["guardian_relation"] = nom["guardian_relation"]
+		nominee_list.append(nom_entry)
+
+	if client_id:
+		validate_no_self_nomination(client_id, [frappe._dict(entry) for entry in nominee_list])
+	validate_nominee_shares(nominee_list)
+	return nominee_list
+
+
 @frappe.whitelist(methods=["POST"])
 def create_crm_investment(investment_doctype: str, payload: dict | str | None = None):
-	"""Creates an Investment or Insurance record with enforced single-nominee 100% share & self-nomination guard."""
+	"""Creates an Investment or Insurance record with total-100% nominee share & self-nomination validation."""
 	_check_crm_permission()
 	if investment_doctype not in INVESTMENT_PARENT_TYPES:
 		frappe.throw(_("Unsupported investment type: {0}").format(investment_doctype))
@@ -2722,35 +2905,8 @@ def create_crm_investment(investment_doctype: str, payload: dict | str | None = 
 			if (h.get("holder") if isinstance(h, dict) else h)
 		]
 
-	# Single-nominee workflow: always set share_percent to 100
 	if data.get("nominees"):
-		nominee_list = []
-		for nom in data["nominees"]:
-			if not nom.get("nominee_name"):
-				continue
-			n_type = nom.get("nominee_type") or "Client"
-			n_name = nom["nominee_name"]
-			rel = nom.get("relation") or ""
-			if not rel and client_id:
-				from dhanada.knaps_crm.relation_resolver import resolve_relationship
-
-				resolved = resolve_relationship(
-					primary_client=client_id, target_type=n_type, target_name=n_name
-				)
-				if resolved.get("found") and resolved.get("relation"):
-					rel = resolved["relation"]
-			nom_entry = {
-				"nominee_type": n_type,
-				"nominee_name": n_name,
-				"relation": rel,
-				"share_percent": 100,
-			}
-			if nom.get("guardian_name"):
-				nom_entry["guardian_name"] = nom["guardian_name"]
-			if nom.get("guardian_relation"):
-				nom_entry["guardian_relation"] = nom["guardian_relation"]
-			nominee_list.append(nom_entry)
-		doc_dict["nominees"] = nominee_list
+		doc_dict["nominees"] = _prepare_nominee_entries(client_id, data["nominees"])
 
 	if investment_doctype == "MF Folio":
 		doc_dict["amc"] = data.get("amc") or data.get("provider")
@@ -2809,8 +2965,10 @@ def assign_investment_nominee(
 	nominee_type: str = "Client",
 	nominee_name: str = "",
 	relation: str = "",
+	share_percent: float | int | str | None = None,
+	nominees: list | str | None = None,
 ):
-	"""Assigns a single 100%-share nominee to an existing Investment/Policy with self-nomination guard."""
+	"""Assigns one or more nominees to an existing Investment/Policy enforcing total share == 100% and self-nomination guard."""
 	_check_crm_permission()
 	if investment_doctype not in INVESTMENT_PARENT_TYPES:
 		frappe.throw(_("Unsupported investment type: {0}").format(investment_doctype))
@@ -2819,48 +2977,42 @@ def assign_investment_nominee(
 			_("You do not have permission to update {0}.").format(investment_doctype),
 			frappe.PermissionError,
 		)
-	if not nominee_name:
-		frappe.throw(_("Nominee is required."), frappe.MandatoryError)
 
 	doc = frappe.get_doc(investment_doctype, investment_name)
 
-	from dhanada.knaps_crm.client_sync import is_same_person
-	from dhanada.knaps_crm.relation_resolver import resolve_relationship
-
-	if is_same_person(doc.client, nominee_type or "Client", nominee_name):
-		frappe.throw(_("An investor cannot be their own nominee. Please select another person."))
-
-	resolved_relation = (relation or "").strip()
-	if not resolved_relation and doc.client:
-		resolved = resolve_relationship(
-			primary_client=doc.client,
-			target_type=nominee_type or "Client",
-			target_name=nominee_name,
-		)
-		if resolved.get("found") and resolved.get("relation"):
-			resolved_relation = resolved["relation"]
-
-	if not resolved_relation:
-		frappe.throw(_("Relationship is required for the nominee."), frappe.MandatoryError)
-
-	doc.set(
-		"nominees",
-		[
+	if nominees is not None:
+		raw_list = json.loads(nominees) if isinstance(nominees, str) else nominees
+	else:
+		if not nominee_name:
+			frappe.throw(_("Nominee is required."), frappe.MandatoryError)
+		raw_list = [
 			{
 				"nominee_type": nominee_type or "Client",
 				"nominee_name": nominee_name,
-				"relation": resolved_relation,
-				"share_percent": 100,
+				"relation": relation,
+				"share_percent": share_percent,
 			}
-		],
-	)
+		]
+
+	if not raw_list:
+		frappe.throw(_("At least one nominee is required."), frappe.MandatoryError)
+
+	nominee_entries = _prepare_nominee_entries(doc.client, raw_list)
+	for entry in nominee_entries:
+		if not entry.get("relation"):
+			frappe.throw(_("Relationship is required for every nominee."), frappe.MandatoryError)
+
+	doc.set("nominees", nominee_entries)
 	doc.save()
+
+	first = nominee_entries[0]
 	return {
 		"parenttype": investment_doctype,
 		"parent": doc.name,
 		"client": doc.client,
-		"nominee_type": nominee_type or "Client",
-		"nominee_name": nominee_name,
-		"relation": resolved_relation,
-		"share_percent": 100,
+		"nominee_type": first["nominee_type"],
+		"nominee_name": first["nominee_name"],
+		"relation": first["relation"],
+		"share_percent": first["share_percent"],
+		"nominees": nominee_entries,
 	}

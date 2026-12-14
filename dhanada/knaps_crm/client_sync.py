@@ -1,3 +1,5 @@
+from decimal import Decimal, InvalidOperation
+
 import frappe
 
 
@@ -16,9 +18,7 @@ def _norm_mobile(val):
 	return digits[-10:] if len(digits) >= 10 else digits
 
 
-def _is_strong_match(
-	c_pan, c_mob, c_email, c_name, c_dob, r_pan, r_mob, r_email, r_name, r_dob
-):
+def _is_strong_match(c_pan, c_mob, c_email, c_name, c_dob, r_pan, r_mob, r_email, r_name, r_dob):
 	if c_pan and r_pan:
 		return c_pan == r_pan
 	if not c_name or not r_name or c_name != r_name:
@@ -187,7 +187,17 @@ def reconcile_all_client_identities():
 	"""Reconcile all existing Nominee and Family Member records against existing Clients."""
 	clients = frappe.get_all(
 		"Client",
-		fields=["name", "client_name", "status", "dob", "pan", "primary_mobile", "primary_email", "party", "lead"],
+		fields=[
+			"name",
+			"client_name",
+			"status",
+			"dob",
+			"pan",
+			"primary_mobile",
+			"primary_email",
+			"party",
+			"lead",
+		],
 	)
 	for c in clients:
 		sync_client_identity_across_crm(c)
@@ -233,6 +243,44 @@ def is_same_person(investor_client: str, nominee_type: str, nominee_name: str) -
 			nom.dob,
 		)
 	return False
+
+
+def validate_nominee_shares(nominees) -> Decimal:
+	"""Validate individual (>0, <=100) and combined (== 100%) nominee share percentages safely using Decimal."""
+	if not nominees:
+		return Decimal("0")
+
+	total = Decimal("0")
+	for row in nominees:
+		raw_share = row.get("share_percent") if isinstance(row, dict) else getattr(row, "share_percent", None)
+		if raw_share in (None, ""):
+			frappe.throw(
+				frappe._("Share Percentage is required for every nominee and must be greater than 0%."),
+				frappe.ValidationError,
+			)
+		try:
+			share = Decimal(str(round(float(raw_share), 6)))
+		except (ValueError, TypeError, InvalidOperation):
+			frappe.throw(
+				frappe._("Invalid nominee share percentage: {0}.").format(raw_share),
+				frappe.ValidationError,
+			)
+		if share <= 0 or share > 100:
+			frappe.throw(
+				frappe._("Each nominee's share percentage must be greater than 0% and at most 100%."),
+				frappe.ValidationError,
+			)
+		total += share
+
+	if total != Decimal("100"):
+		total_str = f"{total.quantize(Decimal('0.01')).normalize():f}" if total % 1 else str(int(total))
+		frappe.throw(
+			frappe._("Total share percentage of nominees must equal 100% (currently {0}%).").format(
+				total_str
+			),
+			frappe.ValidationError,
+		)
+	return total
 
 
 def validate_no_self_nomination(investor_client: str, nominees) -> None:

@@ -97,37 +97,42 @@
 							placeholder="Mobile / email..."
 							@update:modelValue="currentPage = 1"
 						/>
-						<Select
+						<Combobox
 							v-model="filters.product"
+							trigger="button"
 							:options="productFilterOptions"
 							variant="outline"
 							size="sm"
 							@update:modelValue="currentPage = 1"
 						/>
-						<Select
+						<Combobox
 							v-model="filters.source"
+							trigger="button"
 							:options="sourceFilterOptions"
 							variant="outline"
 							size="sm"
 							@update:modelValue="currentPage = 1"
 						/>
-						<Select
+						<Combobox
 							v-model="filters.touchpoints"
+							trigger="button"
 							:options="touchpointOptions"
 							variant="outline"
 							size="sm"
 							@update:modelValue="currentPage = 1"
 						/>
-						<Select
+						<Combobox
 							v-model="filters.status"
+							trigger="button"
 							:options="statusFilterOptions"
 							variant="outline"
 							size="sm"
 							@update:modelValue="onStatusFilterSelect"
 						/>
 						<div class="space-y-1">
-							<Select
+							<Combobox
 								v-model="filters.createdPreset"
+								trigger="button"
 								:options="createdPresetOptions"
 								variant="outline"
 								size="sm"
@@ -373,8 +378,9 @@
 				<div class="flex items-center gap-2 ml-2 border-l border-outline-gray-1 pl-3">
 					<span class="text-ink-gray-6 text-xs whitespace-nowrap">Rows per page:</span>
 					<div class="w-20">
-						<Select
+						<Combobox
 							v-model="pageSize"
+							trigger="button"
 							:options="
 								[10, 15, 25, 50].map((n) => ({ label: String(n), value: n }))
 							"
@@ -426,20 +432,16 @@
 <script setup>
 import { reactive, ref, computed } from "vue";
 import { useRouter } from "vue-router";
-import {
-	Badge,
-	Button,
-	DatePicker,
-	Select,
-	TextInput,
-	Tooltip,
-	dialog,
-	toast,
-} from "frappe-ui";
+import { Badge, Button, Combobox, DatePicker, TextInput, Tooltip, dialog, toast } from "frappe-ui";
 import { List, ListCell, ListHeader, ListHeaderCell, ListRow, ListRows } from "frappe-ui/list";
 import { useCrmStore } from "../composables/useCrmStore";
 import { crmService } from "../services/crmService";
-import { formatShortDate, getContactStatus, maskEmail, maskMobile } from "../utils/crmContactUtils";
+import {
+	formatShortDate,
+	getContactStatus,
+	maskEmail,
+	maskMobile,
+} from "../utils/crmContactUtils";
 
 const router = useRouter();
 const { state, openNewLeadModal, handleLeadDeleted } = useCrmStore();

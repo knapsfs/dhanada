@@ -6,6 +6,7 @@
 		icon="lucide-user-plus"
 		theme="blue"
 		size="2xl"
+		:dismissible="dismissible"
 		@update:open="emit('update:open', $event)"
 	>
 		<form id="new-client-form" class="space-y-4 pt-1" @submit.prevent="handleSubmit">
@@ -27,7 +28,8 @@
 				/>
 				<FormControl
 					v-model="form.classification"
-					type="select"
+					type="combobox"
+					trigger="button"
 					label="Client Classification"
 					:options="classificationOptions"
 					required
@@ -45,7 +47,8 @@
 				<FormControl v-model="form.dob" type="date" label="Date of Birth" required />
 				<FormControl
 					v-model="form.gender"
-					type="select"
+					type="combobox"
+					trigger="button"
 					label="Gender"
 					:options="genderOptions"
 					placeholder="Select gender..."
@@ -68,7 +71,8 @@
 				/>
 				<FormControl
 					v-model="form.status"
-					type="select"
+					type="combobox"
+					trigger="button"
 					label="Client Status"
 					:options="['Active', 'Inactive', 'Deceased']"
 				/>
@@ -115,6 +119,7 @@ const props = defineProps({
 	prefill: { type: Object, default: null },
 	sourceDoctype: { type: String, default: null },
 	sourceName: { type: String, default: null },
+	dismissible: { type: Boolean, default: true },
 });
 
 const emit = defineEmits(["update:open", "created"]);

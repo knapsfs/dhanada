@@ -21,13 +21,15 @@
 			<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 				<FormControl
 					v-model="form.activity_type"
-					type="select"
+					type="combobox"
+					trigger="button"
 					label="Activity Type"
 					:options="activityTypes"
 				/>
 				<FormControl
 					v-model="form.priority"
-					type="select"
+					type="combobox"
+					trigger="button"
 					label="Priority"
 					:options="['Low', 'Medium', 'High', 'Urgent']"
 				/>

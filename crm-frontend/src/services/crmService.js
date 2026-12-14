@@ -426,8 +426,10 @@ export const crmService = {
 		investment_doctype,
 		investment_name,
 		nominee_type = "Client",
-		nominee_name,
+		nominee_name = "",
 		relation = "",
+		share_percent = undefined,
+		nominees = undefined,
 	}) =>
 		fetchCrmApi("/api/method/dhanada.crm_api.assign_investment_nominee", "POST", {
 			investment_doctype,
@@ -435,5 +437,7 @@ export const crmService = {
 			nominee_type,
 			nominee_name,
 			relation,
+			share_percent,
+			nominees,
 		}),
 };

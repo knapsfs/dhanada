@@ -336,7 +336,8 @@
 			<div class="space-y-4 pt-1">
 				<FormControl
 					v-model="selectedTemplate"
-					type="select"
+					type="combobox"
+					trigger="button"
 					label="Select Template"
 					:options="templateSelectOptions"
 					@update:modelValue="onTemplateChange"

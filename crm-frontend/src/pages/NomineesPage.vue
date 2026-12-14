@@ -292,7 +292,8 @@
 					/>
 					<FormControl
 						v-model="nomineeForm.relation"
-						type="select"
+						type="combobox"
+						trigger="button"
 						label="Default Relationship"
 						:options="relationOptions"
 					/>

@@ -15,14 +15,16 @@
 			<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 				<FormControl
 					v-model="form.targetFamily"
-					type="select"
+					type="combobox"
+					trigger="button"
 					label="Target Family"
 					:options="targetFamilyOptions"
 					required
 				/>
 				<FormControl
 					v-model="form.relation"
-					type="select"
+					type="combobox"
+					trigger="button"
 					label="Relationship"
 					:options="relationOptions"
 					required
@@ -57,7 +59,8 @@
 				<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 					<FormControl
 						v-model="form.memberSource"
-						type="select"
+						type="combobox"
+						trigger="button"
 						label="Member Source"
 						:options="MEMBER_SOURCES"
 					/>
@@ -65,7 +68,8 @@
 					<FormControl
 						v-if="form.memberSource === 'Client'"
 						v-model="form.memberContact"
-						type="select"
+						type="combobox"
+						trigger="button"
 						label="Select Client"
 						:options="clientMemberOptions"
 						required
@@ -73,7 +77,8 @@
 					<FormControl
 						v-else-if="form.memberSource === 'Family Member'"
 						v-model="form.memberContact"
-						type="select"
+						type="combobox"
+						trigger="button"
 						label="Select Family Member"
 						:options="standaloneMemberOptions"
 						required

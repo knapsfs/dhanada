@@ -353,7 +353,7 @@
 						},
 						{
 							value: 'nominations',
-							label: `Nominee Appearances (${nomineeAppearances.length})`,
+							label: `Nominees (${clientNominees.length})`,
 						},
 						{
 							value: 'portfolio',
@@ -463,7 +463,8 @@
 						<FormControl
 							v-if="isEditing"
 							v-model="editForm.kyc_status"
-							type="select"
+							type="combobox"
+							trigger="button"
 							label="KYC Status"
 							:options="['Pending', 'In Progress', 'Verified', 'Rejected']"
 						/>
@@ -499,7 +500,8 @@
 						<FormControl
 							v-if="isEditing"
 							v-model="editForm.gender"
-							type="select"
+							type="combobox"
+							trigger="button"
 							label="Gender"
 							:options="['Male', 'Female', 'Other']"
 						/>
@@ -515,7 +517,8 @@
 						<FormControl
 							v-if="isEditing"
 							v-model="editForm.client_type"
-							type="select"
+							type="combobox"
+							trigger="button"
 							label="Client Type"
 							:options="['Individual', 'Organization', 'Family']"
 						/>
@@ -535,7 +538,8 @@
 						<FormControl
 							v-if="isEditing"
 							v-model="editForm.income_slab"
-							type="select"
+							type="combobox"
+							trigger="button"
 							label="Income Slab"
 							:options="[
 								'Below 5 Lakhs',
@@ -557,7 +561,8 @@
 						<FormControl
 							v-if="isEditing"
 							v-model="editForm.occupation"
-							type="select"
+							type="combobox"
+							trigger="button"
 							label="Occupation"
 							:options="[
 								'Salaried',
@@ -823,7 +828,8 @@
 						<FormControl
 							v-if="isEditing"
 							v-model="editForm.nominee_relationship"
-							type="select"
+							type="combobox"
+							trigger="button"
 							label="Relationship"
 							:options="[
 								'Mother',
@@ -900,7 +906,8 @@
 						<FormControl
 							v-if="isEditing"
 							v-model="editForm.nominee_id_type"
-							type="select"
+							type="combobox"
+							trigger="button"
 							label="Nominee ID Type"
 							:options="['PAN', 'Aadhaar', 'Passport', 'Voter ID', 'Other']"
 						/>
@@ -1087,7 +1094,8 @@
 						<FormControl
 							v-if="isEditing"
 							v-model="editForm.bank_entry_method"
-							type="select"
+							type="combobox"
+							trigger="button"
 							label="Verification Method"
 							:options="['Manual', 'Upload']"
 						/>
@@ -1145,7 +1153,8 @@
 						<FormControl
 							v-if="isEditing"
 							v-model="editForm.risk_profile"
-							type="select"
+							type="combobox"
+							trigger="button"
 							label="Risk Profile"
 							:options="[
 								'Conservative',
@@ -1166,7 +1175,8 @@
 						<FormControl
 							v-if="isEditing"
 							v-model="editForm.investor_category"
-							type="select"
+							type="combobox"
+							trigger="button"
 							label="Investor Category"
 							:options="[
 								'Retail',
@@ -1193,7 +1203,8 @@
 						<FormControl
 							v-if="isEditing"
 							v-model="editForm.investment_horizon"
-							type="select"
+							type="combobox"
+							trigger="button"
 							label="Investment Horizon"
 							:options="[
 								'Short Term (< 1 year)',
@@ -1218,7 +1229,8 @@
 						<FormControl
 							v-if="isEditing"
 							v-model="editForm.investment_experience"
-							type="select"
+							type="combobox"
+							trigger="button"
 							label="Investment Experience"
 							:options="['Beginner', 'Intermediate', 'Experienced', 'Expert']"
 						/>
@@ -1238,7 +1250,8 @@
 						<FormControl
 							v-if="isEditing"
 							v-model="editForm.investment_capacity"
-							type="select"
+							type="combobox"
+							trigger="button"
 							label="Investment Capacity"
 							:options="[
 								'Below 10 Lakhs',
@@ -1267,7 +1280,8 @@
 						<FormControl
 							v-if="isEditing"
 							v-model="editForm.investment_objectives"
-							type="select"
+							type="combobox"
+							trigger="button"
 							label="Investment Objectives"
 							:options="[
 								'Capital Preservation',
@@ -1709,7 +1723,7 @@
 				</div>
 			</div>
 
-			<!-- TAB: NOMINEE APPEARANCES -->
+			<!-- TAB: CLIENT NOMINEES -->
 			<div v-else-if="activeTab === 'nominations'" class="space-y-5">
 				<div
 					class="bg-surface-base rounded-7 border border-outline-gray-1 p-6 shadow-sm space-y-4"
@@ -1717,11 +1731,11 @@
 					<div class="flex items-center justify-between gap-3 flex-wrap">
 						<div>
 							<h3 class="text-sm font-bold text-ink-gray-9">
-								Nominee Appearances Across Investments
+								Client Nominees Across Holdings
 							</h3>
 							<p class="text-xs text-ink-gray-6 mt-0.5">
-								Investments and policies where {{ displayName }} (or linked Nominee
-								records) is listed as Nominee
+								People nominated on {{ displayName }}'s investments and insurance
+								policies
 							</p>
 						</div>
 						<Button
@@ -1729,66 +1743,99 @@
 							theme="blue"
 							size="sm"
 							icon-left="lucide-plus"
-							label="Add Nominee Appearance"
+							label="Add Nominee"
 							@click="isAddNomineeAppModalOpen = true"
 						/>
 					</div>
 
 					<div
-						v-if="nomineeAppearances.length === 0"
+						v-if="clientNominees.length === 0"
 						class="p-8 text-center rounded-6 bg-surface-gray-1 text-xs text-ink-gray-5"
 					>
-						No nominee appearances found across Mutual Funds, Fixed Investments, Post
-						Office, Demat, or Insurance.
+						No nominees assigned across {{ displayName }}'s Mutual Funds, Fixed
+						Investments, Post Office, Demat, or Insurance holdings yet.
 					</div>
 
 					<div v-else class="space-y-2.5">
 						<div
-							v-for="app in nomineeAppearances"
-							:key="app.entry_name"
+							v-for="nom in clientNominees"
+							:key="nom.entry_name"
 							class="p-4 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap"
 						>
-							<div class="space-y-1">
+							<div class="space-y-1 min-w-0">
 								<div class="flex items-center gap-2 flex-wrap">
+									<span class="text-sm font-extrabold text-ink-gray-9">
+										{{ nom.display_name }}
+									</span>
 									<Badge
-										:label="app.category"
+										v-if="nom.relation"
+										:label="nom.relation"
+										theme="gray"
+										variant="subtle"
+										size="sm"
+									/>
+									<ClientStatusBadge :status="nom.client_status" />
+								</div>
+								<div
+									class="text-xs text-ink-gray-6 flex items-center gap-2 flex-wrap"
+								>
+									<Badge
+										:label="nom.category"
 										theme="blue"
 										variant="subtle"
 										size="sm"
 									/>
-									<span class="text-xs font-extrabold text-ink-gray-9">
-										{{ app.provider || app.parent }}
+									<span class="font-semibold text-ink-gray-8">
+										{{ nom.provider || nom.parent }}
 									</span>
-									<span class="text-xs font-mono text-ink-gray-6">
-										#{{ app.reference_no }}
+									<span class="font-mono text-ink-gray-6">
+										#{{ nom.reference_no }}
 									</span>
-								</div>
-								<div class="text-xs text-ink-gray-6">
-									Investor:
-									<button
-										v-if="app.investor_client"
-										type="button"
-										class="font-bold text-[#032e92] hover:underline cursor-pointer"
-										@click="
-											router.push(
-												`/clients/${encodeURIComponent(
-													app.investor_client
-												)}`
-											)
-										"
-									>
-										{{ app.investor_name }}
-									</button>
-									<span v-else>{{ app.investor_name }}</span>
-									· Relationship: <strong>{{ app.relation || "—" }}</strong>
+									<span v-if="nom.pan">· PAN: {{ nom.pan }}</span>
 								</div>
 							</div>
-							<Badge
-								:label="`${app.share_percent}% Share`"
-								theme="green"
-								variant="subtle"
-								size="sm"
-							/>
+
+							<div class="flex items-center gap-2 flex-wrap shrink-0">
+								<Badge
+									:label="`${nom.share_percent}% Share`"
+									theme="green"
+									variant="subtle"
+									size="sm"
+								/>
+								<Button
+									v-if="nom.linked_client"
+									variant="ghost"
+									theme="blue"
+									size="xs"
+									label="Client"
+									icon-right="lucide-external-link"
+									@click="
+										router.push(
+											`/clients/${encodeURIComponent(nom.linked_client)}`
+										)
+									"
+								/>
+								<Button
+									v-else-if="nom.can_convert"
+									variant="solid"
+									theme="blue"
+									size="xs"
+									label="Convert to Client"
+									@click="
+										openNewClientModal({
+											prefill: {
+												client_name: nom.display_name,
+												dob: nom.dob || '',
+												pan: nom.pan || '',
+												primary_mobile: nom.mobile_no || '',
+												primary_email: nom.email || '',
+											},
+											sourceDoctype: 'Nominee',
+											sourceName: nom.nominee_name,
+										})
+									"
+								/>
+							</div>
 						</div>
 					</div>
 				</div>
@@ -2099,6 +2146,7 @@ const submissionData = ref(null);
 const linkedLeads = ref([]);
 const familyMemberships = ref([]);
 const nomineeAppearances = ref([]);
+const clientNominees = ref([]);
 const portfolio = ref({ total_count: 0 });
 const interactions = ref([]);
 const tasks = ref([]);
@@ -2209,6 +2257,7 @@ async function loadDetails(preserveFeedback = false) {
 		linkedLeads.value = res.linked_leads || [];
 		familyMemberships.value = res.family_memberships || [];
 		nomineeAppearances.value = res.nominee_appearances || [];
+		clientNominees.value = res.client_nominees || [];
 		portfolio.value = res.portfolio || { total_count: 0 };
 		interactions.value = res.interactions || [];
 		tasks.value = res.tasks || [];

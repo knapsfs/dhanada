@@ -37,14 +37,16 @@
 			<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 				<FormControl
 					v-model="form.product_interest"
-					type="select"
+					type="combobox"
+					trigger="button"
 					label="Goal / Product of Interest"
 					:options="productOptions"
 					placeholder="Select product..."
 				/>
 				<FormControl
 					v-model="form.source"
-					type="select"
+					type="combobox"
+					trigger="button"
 					label="Acquisition Source"
 					:options="sourceOptions"
 					placeholder="Select source..."

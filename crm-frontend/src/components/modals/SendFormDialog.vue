@@ -53,8 +53,9 @@
 			>
 				<span class="font-semibold text-ink-gray-9">Link Validity Duration:</span>
 				<div class="w-40">
-					<Select
+					<Combobox
 						v-model="expiresInDays"
+						trigger="button"
 						:options="validityOptions"
 						:disabled="Boolean(generatedResult)"
 						variant="outline"
@@ -206,12 +207,12 @@ import {
 	Badge,
 	Button,
 	Checkbox,
+	Combobox,
 	Dialog,
 	Divider,
 	FormLabel,
 	Radio,
 	RadioGroup,
-	Select,
 	TextInput,
 	toast,
 } from "frappe-ui";

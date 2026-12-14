@@ -14,13 +14,15 @@
 			<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 				<FormControl
 					v-model="form.interaction_type"
-					type="select"
+					type="combobox"
+					trigger="button"
 					label="Touchpoint Type"
 					:options="interactionTypes"
 				/>
 				<FormControl
 					v-model="form.direction"
-					type="select"
+					type="combobox"
+					trigger="button"
 					label="Direction"
 					:options="directionOptions"
 				/>

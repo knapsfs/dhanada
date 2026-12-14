@@ -17,7 +17,6 @@ class InsurancePolicy(Document):
 
 	if TYPE_CHECKING:
 		from frappe.types import DF
-
 		from wms.wms_core.doctype.wms_nominee.wms_nominee import WMSNominee
 		from wms.wms_insurance.doctype.wms_insurance_member.wms_insurance_member import WMSInsuranceMember
 
@@ -77,6 +76,7 @@ class InsurancePolicy(Document):
 
 	def validate(self):
 		from dhanada.knaps_crm.client_sync import validate_no_self_nomination
+
 		validate_no_self_nomination(self.client, self.nominees)
 		self.validate_client()
 		self.validate_nominee()
@@ -128,9 +128,9 @@ class InsurancePolicy(Document):
 
 	def validate_nominee(self):
 		if self.nominees and len(self.nominees) > 0:
-			share_percentage = 0
+			from dhanada.knaps_crm.client_sync import validate_nominee_shares
+
 			for nominee in self.nominees:
-				share_percentage += nominee.share_percent
 				if nominee.nominee_name == self.client:
 					frappe.throw("Client cannot be a nominee.")
 				if nominee.dob:
@@ -145,8 +145,7 @@ class InsurancePolicy(Document):
 						if nominee.nominee_name == nominee.guardian_name:
 							frappe.throw("Nominee and Guardian cannot be the same person.")
 
-			if share_percentage != 100:
-				frappe.throw("Total share percentage of nominees must be 100%.")
+			validate_nominee_shares(self.nominees)
 		else:
 			frappe.msgprint("No Nominee added in the policy.")
 

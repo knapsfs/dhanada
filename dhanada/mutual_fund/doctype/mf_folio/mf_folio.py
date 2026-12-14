@@ -16,7 +16,6 @@ class MFFolio(Document):
 
 	if TYPE_CHECKING:
 		from frappe.types import DF
-
 		from wms.wms_core.doctype.wms_nominee.wms_nominee import WMSNominee
 		from wms.wms_investment.doctype.wms_investment_holder.wms_investment_holder import WMSInvestmentHolder
 
@@ -49,6 +48,7 @@ class MFFolio(Document):
 
 	def validate(self):
 		from dhanada.knaps_crm.client_sync import validate_no_self_nomination
+
 		validate_no_self_nomination(self.client, self.nominees)
 		self.validate_holders()
 		self.validate_nominee()
@@ -86,10 +86,10 @@ class MFFolio(Document):
 
 	def validate_nominee(self):
 		if self.nominees and len(self.nominees) > 0:
+			from dhanada.knaps_crm.client_sync import validate_nominee_shares
+
 			holders = [holder.holder for holder in self.holders] if len(self.holders) > 0 else []
-			share_percentage = 0
 			for nominee in self.nominees:
-				share_percentage += nominee.share_percent
 				if nominee.nominee_name == self.client:
 					frappe.throw(_("Client cannot be a nominee."))
 				if nominee.nominee_name in holders:
@@ -110,8 +110,7 @@ class MFFolio(Document):
 						if nominee.guardian_name in holders:
 							frappe.throw(_("Holder cannot be the guardian."))
 
-			if share_percentage != 100:
-				frappe.throw(_("Total share percentage of nominees must be 100%."))
+			validate_nominee_shares(self.nominees)
 
 	def validate_holders(self):
 		if self.holders and len(self.holders) > 0:

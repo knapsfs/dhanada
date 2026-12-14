@@ -48,9 +48,19 @@ class PostOfficeInvestment(Document):
 		scheme_code: DF.Data | None
 		scheme_name: DF.Link
 		start_date: DF.Date | None
-		status: DF.Literal["Entry Done", "Submitted", "Active", "Renewed", "Matured", "Pre-Matured", "Transmitted", "Rejected"]
+		status: DF.Literal[
+			"Entry Done",
+			"Submitted",
+			"Active",
+			"Renewed",
+			"Matured",
+			"Pre-Matured",
+			"Transmitted",
+			"Rejected",
+		]
 		submit_branch: DF.Data | None
 		through_us: DF.Check
+
 	# end: auto-generated types
 	def autoname(self):
 		FY = get_financial_year_code(self.entry_date)
@@ -76,6 +86,7 @@ class PostOfficeInvestment(Document):
 
 	def validate(self):
 		from dhanada.knaps_crm.client_sync import validate_no_self_nomination
+
 		validate_no_self_nomination(self.client, self.nominees)
 		self.validate_holders()
 		self.validate_nominee()
@@ -96,10 +107,10 @@ class PostOfficeInvestment(Document):
 
 	def validate_nominee(self):
 		if self.nominees and len(self.nominees) > 0:
+			from dhanada.knaps_crm.client_sync import validate_nominee_shares
+
 			holders = [holder.holder for holder in self.holders] if len(self.holders) > 0 else []
-			share_percentage = 0
 			for nominee in self.nominees:
-				share_percentage += nominee.share_percent
 				if nominee.nominee_name == self.client:
 					frappe.throw(_("Client cannot be a nominee."))
 				if nominee.nominee_name in holders:
@@ -120,8 +131,7 @@ class PostOfficeInvestment(Document):
 						if nominee.guardian_name in holders:
 							frappe.throw(_("Holder cannot be the guardian."))
 
-			if share_percentage != 100:
-				frappe.throw(_("Total share percentage of nominees must be 100%."))
+			validate_nominee_shares(self.nominees)
 
 	def validate_holders(self):
 		if self.holders and len(self.holders) > 0:

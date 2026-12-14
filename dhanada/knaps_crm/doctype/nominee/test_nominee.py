@@ -62,10 +62,24 @@ class TestNominee(IntegrationTestCase):
 		from dhanada.knaps_crm.client_sync import validate_no_self_nomination
 
 		c1 = frappe.get_doc(
-			{"doctype": "Client", "client_name": "Investor One", "classification": "Resident", "dob": "1990-01-01", "primary_mobile": "+91-9811100001", "pan": "ABCPV1111A"}
+			{
+				"doctype": "Client",
+				"client_name": "Investor One",
+				"classification": "Resident",
+				"dob": "1990-01-01",
+				"primary_mobile": "+91-9811100001",
+				"pan": "ABCPV1111A",
+			}
 		).insert()
 		c2 = frappe.get_doc(
-			{"doctype": "Client", "client_name": "Nominee Two", "classification": "Resident", "dob": "1991-01-01", "primary_mobile": "+91-9811100002", "pan": "ABCPV2222B"}
+			{
+				"doctype": "Client",
+				"client_name": "Nominee Two",
+				"classification": "Resident",
+				"dob": "1991-01-01",
+				"primary_mobile": "+91-9811100002",
+				"pan": "ABCPV2222B",
+			}
 		).insert()
 		nom_self = frappe.get_doc(
 			{"doctype": "Nominee", "nominee_name": "Investor One", "pan": "ABCPV1111A"}
@@ -73,26 +87,57 @@ class TestNominee(IntegrationTestCase):
 
 		# Self-nomination via Client or linked Nominee must fail
 		with self.assertRaises(frappe.ValidationError):
-			validate_no_self_nomination(c1.name, [frappe._dict({"nominee_type": "Client", "nominee_name": c1.name})])
+			validate_no_self_nomination(
+				c1.name, [frappe._dict({"nominee_type": "Client", "nominee_name": c1.name})]
+			)
 		with self.assertRaises(frappe.ValidationError):
-			validate_no_self_nomination(c1.name, [frappe._dict({"nominee_type": "Nominee", "nominee_name": nom_self.name})])
+			validate_no_self_nomination(
+				c1.name, [frappe._dict({"nominee_type": "Nominee", "nominee_name": nom_self.name})]
+			)
 
 		# Nominating another person must succeed
-		validate_no_self_nomination(c1.name, [frappe._dict({"nominee_type": "Client", "nominee_name": c2.name})])
+		validate_no_self_nomination(
+			c1.name, [frappe._dict({"nominee_type": "Client", "nominee_name": c2.name})]
+		)
 
 	def test_party_shared_across_all_four_doctypes_and_no_orphan_on_fail(self):
 		pan = "ABCPV7777Z"
 		c = frappe.get_doc(
-			{"doctype": "Client", "client_name": "Party Verify User", "classification": "Resident", "dob": "1993-03-03", "primary_mobile": "+91-9877700001", "pan": pan}
+			{
+				"doctype": "Client",
+				"client_name": "Party Verify User",
+				"classification": "Resident",
+				"dob": "1993-03-03",
+				"primary_mobile": "+91-9877700001",
+				"pan": pan,
+			}
 		).insert()
 		n = frappe.get_doc(
-			{"doctype": "Nominee", "nominee_name": "Party Verify User", "dob": "1993-03-03", "mobile_no": "+91-9877700001", "pan": pan}
+			{
+				"doctype": "Nominee",
+				"nominee_name": "Party Verify User",
+				"dob": "1993-03-03",
+				"mobile_no": "+91-9877700001",
+				"pan": pan,
+			}
 		).insert()
 		fm = frappe.get_doc(
-			{"doctype": "Family Member", "member_name": "Party Verify User", "dob": "1993-03-03", "mobile_no": "+91-9877700001", "pan": pan}
+			{
+				"doctype": "Family Member",
+				"member_name": "Party Verify User",
+				"dob": "1993-03-03",
+				"mobile_no": "+91-9877700001",
+				"pan": pan,
+			}
 		).insert()
 		lead = frappe.get_doc(
-			{"doctype": "Lead", "lead_name": "Party Verify User", "mobile_no": "+91-9877700001", "email": "pv@example.com", "pan": pan}
+			{
+				"doctype": "Lead",
+				"lead_name": "Party Verify User",
+				"mobile_no": "+91-9877700001",
+				"email": "pv@example.com",
+				"pan": pan,
+			}
 		).insert()
 
 		self.assertTrue(c.party)
@@ -184,3 +229,385 @@ class TestNominee(IntegrationTestCase):
 			}
 		).insert()
 		self.assertNotEqual(c1.party, c2.party)
+
+	def _ensure_investment_masters(self):
+		if not frappe.db.exists("Relation", "Spouse"):
+			frappe.get_doc({"doctype": "Relation", "relation": "Spouse"}).insert(ignore_permissions=True)
+		if not frappe.db.exists("Relation", "Son"):
+			frappe.get_doc({"doctype": "Relation", "relation": "Son"}).insert(ignore_permissions=True)
+		if not frappe.db.exists("Relation", "Daughter"):
+			frappe.get_doc({"doctype": "Relation", "relation": "Daughter"}).insert(ignore_permissions=True)
+		if not frappe.db.exists("Holding Type", "Single"):
+			frappe.get_doc({"doctype": "Holding Type", "holding_type": "Single"}).insert(
+				ignore_permissions=True
+			)
+		if not frappe.db.exists("Product", "Mutual Fund"):
+			frappe.get_doc({"doctype": "Product", "product_name": "Mutual Fund"}).insert(
+				ignore_permissions=True
+			)
+		if not frappe.db.exists("Product", "Fixed Income"):
+			frappe.get_doc({"doctype": "Product", "product_name": "Fixed Income"}).insert(
+				ignore_permissions=True
+			)
+		amc = frappe.db.get_value("Product Provider", {"product": "Mutual Fund"}, "name")
+		if not amc:
+			amc = (
+				frappe.get_doc(
+					{
+						"doctype": "Product Provider",
+						"provider_name": "Test Share Mutual Fund",
+						"product": "Mutual Fund",
+					}
+				)
+				.insert(ignore_permissions=True)
+				.name
+			)
+		fi_provider = frappe.db.get_value("Product Provider", {"product": "Fixed Income"}, "name")
+		if not fi_provider:
+			fi_provider = (
+				frappe.get_doc(
+					{
+						"doctype": "Product Provider",
+						"provider_name": "Test Fixed Income Corp",
+						"product": "Fixed Income",
+					}
+				)
+				.insert(ignore_permissions=True)
+				.name
+			)
+		return amc, fi_provider
+
+	def test_nominee_share_percentage_doctype_validation(self):
+		from dhanada.knaps_crm.client_sync import validate_nominee_shares
+
+		amc, fi_provider = self._ensure_investment_masters()
+		investor = frappe.get_doc(
+			{
+				"doctype": "Client",
+				"client_name": "Share Test Investor",
+				"classification": "Resident",
+				"dob": "1985-05-05",
+				"primary_mobile": "+91-9811130001",
+				"pan": "ABCPV3001A",
+			}
+		).insert()
+		nom1 = frappe.get_doc(
+			{"doctype": "Nominee", "nominee_name": "Share Nominee One", "pan": "ABCPV3002B"}
+		).insert()
+		nom2 = frappe.get_doc(
+			{"doctype": "Nominee", "nominee_name": "Share Nominee Two", "pan": "ABCPV3003C"}
+		).insert()
+		nom3 = frappe.get_doc(
+			{"doctype": "Nominee", "nominee_name": "Share Nominee Three", "pan": "ABCPV3004D"}
+		).insert()
+
+		# Scenario 1: One nominee with 100% -> PASS (MF Folio)
+		mf1 = frappe.get_doc(
+			{
+				"doctype": "MF Folio",
+				"client": investor.name,
+				"amc": amc,
+				"holding_type": "Single",
+				"folio_number": "88001101",
+				"nominees": [
+					{
+						"nominee_type": "Nominee",
+						"nominee_name": nom1.name,
+						"relation": "Spouse",
+						"share_percent": 100,
+					}
+				],
+			}
+		).insert()
+		self.assertEqual(mf1.nominees[0].share_percent, 100)
+
+		# Scenario 2: Two nominees with 50% each -> PASS (MF Folio)
+		mf2 = frappe.get_doc(
+			{
+				"doctype": "MF Folio",
+				"client": investor.name,
+				"amc": amc,
+				"holding_type": "Single",
+				"folio_number": "88001102",
+				"nominees": [
+					{
+						"nominee_type": "Nominee",
+						"nominee_name": nom1.name,
+						"relation": "Spouse",
+						"share_percent": 50,
+					},
+					{
+						"nominee_type": "Nominee",
+						"nominee_name": nom2.name,
+						"relation": "Son",
+						"share_percent": 50,
+					},
+				],
+			}
+		).insert()
+		self.assertEqual(len(mf2.nominees), 2)
+
+		# Scenario 3: Two nominees with 60% + 40% -> PASS (Fixed Investment)
+		fi1 = frappe.get_doc(
+			{
+				"doctype": "Fixed Investment",
+				"client": investor.name,
+				"investment_type": "FD",
+				"investment_mode": "Cumulative",
+				"provider": fi_provider,
+				"holding_type": "Single",
+				"amount": 100000,
+				"period": 12,
+				"fd_status": "Not Created",
+				"nominees": [
+					{
+						"nominee_type": "Nominee",
+						"nominee_name": nom1.name,
+						"relation": "Spouse",
+						"share_percent": 60,
+					},
+					{
+						"nominee_type": "Nominee",
+						"nominee_name": nom2.name,
+						"relation": "Son",
+						"share_percent": 40,
+					},
+				],
+			}
+		).insert()
+		self.assertEqual([n.share_percent for n in fi1.nominees], [60, 40])
+
+		# Scenario 4: Three nominees with 40% + 30% + 30% + decimal 33.33 + 33.33 + 33.34 -> PASS
+		mf3 = frappe.get_doc(
+			{
+				"doctype": "MF Folio",
+				"client": investor.name,
+				"amc": amc,
+				"holding_type": "Single",
+				"folio_number": "88001103",
+				"nominees": [
+					{
+						"nominee_type": "Nominee",
+						"nominee_name": nom1.name,
+						"relation": "Spouse",
+						"share_percent": 40,
+					},
+					{
+						"nominee_type": "Nominee",
+						"nominee_name": nom2.name,
+						"relation": "Son",
+						"share_percent": 30,
+					},
+					{
+						"nominee_type": "Nominee",
+						"nominee_name": nom3.name,
+						"relation": "Daughter",
+						"share_percent": 30,
+					},
+				],
+			}
+		).insert()
+		self.assertEqual(len(mf3.nominees), 3)
+		self.assertEqual(
+			str(
+				validate_nominee_shares(
+					[{"share_percent": 33.33}, {"share_percent": 33.33}, {"share_percent": 33.34}]
+				)
+			),
+			"100.00",
+		)
+
+		# Scenario 5: Total below 100% -> blocked
+		with self.assertRaises(frappe.ValidationError):
+			frappe.get_doc(
+				{
+					"doctype": "MF Folio",
+					"client": investor.name,
+					"amc": amc,
+					"holding_type": "Single",
+					"folio_number": "88001104",
+					"nominees": [
+						{
+							"nominee_type": "Nominee",
+							"nominee_name": nom1.name,
+							"relation": "Spouse",
+							"share_percent": 50,
+						},
+						{
+							"nominee_type": "Nominee",
+							"nominee_name": nom2.name,
+							"relation": "Son",
+							"share_percent": 40,
+						},
+					],
+				}
+			).insert()
+
+		# Scenario 6: Total above 100% -> blocked
+		with self.assertRaises(frappe.ValidationError):
+			frappe.get_doc(
+				{
+					"doctype": "Fixed Investment",
+					"client": investor.name,
+					"investment_type": "FD",
+					"investment_mode": "Cumulative",
+					"provider": fi_provider,
+					"holding_type": "Single",
+					"amount": 100000,
+					"period": 12,
+					"fd_status": "Not Created",
+					"nominees": [
+						{
+							"nominee_type": "Nominee",
+							"nominee_name": nom1.name,
+							"relation": "Spouse",
+							"share_percent": 60,
+						},
+						{
+							"nominee_type": "Nominee",
+							"nominee_name": nom2.name,
+							"relation": "Son",
+							"share_percent": 50,
+						},
+					],
+				}
+			).insert()
+
+	def test_crm_api_nominee_share_validation(self):
+		from dhanada.crm_api import assign_investment_nominee, create_crm_investment
+
+		amc, _fi = self._ensure_investment_masters()
+		investor = frappe.get_doc(
+			{
+				"doctype": "Client",
+				"client_name": "API Share Investor",
+				"classification": "Resident",
+				"dob": "1984-04-04",
+				"primary_mobile": "+91-9811131001",
+				"pan": "ABCPV3101A",
+			}
+		).insert()
+		nom1 = frappe.get_doc(
+			{"doctype": "Nominee", "nominee_name": "API Nominee One", "pan": "ABCPV3102B"}
+		).insert()
+		nom2 = frappe.get_doc(
+			{"doctype": "Nominee", "nominee_name": "API Nominee Two", "pan": "ABCPV3103C"}
+		).insert()
+
+		# Single nominee with omitted share_percent defaults to 100%
+		created_single = create_crm_investment(
+			"MF Folio",
+			{
+				"client": investor.name,
+				"amc": amc,
+				"holding_type": "Single",
+				"folio_number": "88002201",
+				"nominees": [{"nominee_type": "Nominee", "nominee_name": nom1.name, "relation": "Spouse"}],
+			},
+		)
+		self.assertEqual(created_single["nominees"][0]["share_percent"], 100)
+
+		# Multiple nominees 60% + 40% via API -> PASS
+		created_multi = create_crm_investment(
+			"MF Folio",
+			{
+				"client": investor.name,
+				"amc": amc,
+				"holding_type": "Single",
+				"folio_number": "88002202",
+				"nominees": [
+					{
+						"nominee_type": "Nominee",
+						"nominee_name": nom1.name,
+						"relation": "Spouse",
+						"share_percent": 60,
+					},
+					{
+						"nominee_type": "Nominee",
+						"nominee_name": nom2.name,
+						"relation": "Son",
+						"share_percent": 40,
+					},
+				],
+			},
+		)
+		self.assertEqual([n["share_percent"] for n in created_multi["nominees"]], [60, 40])
+
+		# API rejects invalid totals (single 80%, multi 40+40, multi 60+50)
+		with self.assertRaises(frappe.ValidationError):
+			create_crm_investment(
+				"MF Folio",
+				{
+					"client": investor.name,
+					"amc": amc,
+					"holding_type": "Single",
+					"folio_number": "88002203",
+					"nominees": [
+						{
+							"nominee_type": "Nominee",
+							"nominee_name": nom1.name,
+							"relation": "Spouse",
+							"share_percent": 80,
+						}
+					],
+				},
+			)
+		with self.assertRaises(frappe.ValidationError):
+			assign_investment_nominee(
+				"MF Folio",
+				created_single["name"],
+				nominees=[
+					{
+						"nominee_type": "Nominee",
+						"nominee_name": nom1.name,
+						"relation": "Spouse",
+						"share_percent": 40,
+					},
+					{
+						"nominee_type": "Nominee",
+						"nominee_name": nom2.name,
+						"relation": "Son",
+						"share_percent": 40,
+					},
+				],
+			)
+		with self.assertRaises(frappe.ValidationError):
+			assign_investment_nominee(
+				"MF Folio",
+				created_single["name"],
+				nominees=[
+					{
+						"nominee_type": "Nominee",
+						"nominee_name": nom1.name,
+						"relation": "Spouse",
+						"share_percent": 70,
+					},
+					{
+						"nominee_type": "Nominee",
+						"nominee_name": nom2.name,
+						"relation": "Son",
+						"share_percent": 50,
+					},
+				],
+			)
+
+		# Valid update via assign_investment_nominee (50 + 50)
+		updated = assign_investment_nominee(
+			"MF Folio",
+			created_single["name"],
+			nominees=[
+				{
+					"nominee_type": "Nominee",
+					"nominee_name": nom1.name,
+					"relation": "Spouse",
+					"share_percent": 50,
+				},
+				{
+					"nominee_type": "Nominee",
+					"nominee_name": nom2.name,
+					"relation": "Son",
+					"share_percent": 50,
+				},
+			],
+		)
+		self.assertEqual([n["share_percent"] for n in updated["nominees"]], [50, 50])

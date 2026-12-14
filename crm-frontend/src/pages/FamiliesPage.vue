@@ -392,7 +392,8 @@
 					/>
 					<FormControl
 						v-model="memberForm.relation"
-						type="select"
+						type="combobox"
+						trigger="button"
 						label="Default Relationship"
 						:options="relationOptions"
 					/>
@@ -457,7 +458,8 @@
 					/>
 					<FormControl
 						v-model="familyForm.family_head"
-						type="select"
+						type="combobox"
+						trigger="button"
 						label="Family Head (Client)"
 						:options="clientOptions"
 						required
@@ -473,13 +475,15 @@
 					<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
 						<FormControl
 							v-model="familyForm.member_type"
-							type="select"
+							type="combobox"
+							trigger="button"
 							label="Member Source"
 							:options="['Family Member', 'Client']"
 						/>
 						<FormControl
 							v-model="familyForm.member_contact"
-							type="select"
+							type="combobox"
+							trigger="button"
 							label="Select Person"
 							:options="
 								familyForm.member_type === 'Client'
@@ -490,7 +494,8 @@
 						/>
 						<FormControl
 							v-model="familyForm.relation"
-							type="select"
+							type="combobox"
+							trigger="button"
 							label="Relation"
 							:options="relationOptions"
 							required
@@ -529,13 +534,15 @@
 				<ErrorMessage v-if="entryError" :message="entryError" />
 				<FormControl
 					v-model="entryForm.member_type"
-					type="select"
+					type="combobox"
+					trigger="button"
 					label="Member Source"
 					:options="['Family Member', 'Client']"
 				/>
 				<FormControl
 					v-model="entryForm.member_contact"
-					type="select"
+					type="combobox"
+					trigger="button"
 					label="Select Person"
 					:options="
 						entryForm.member_type === 'Client' ? clientOptions : familyMemberOptions
@@ -544,7 +551,8 @@
 				/>
 				<FormControl
 					v-model="entryForm.relation"
-					type="select"
+					type="combobox"
+					trigger="button"
 					label="Relationship to Family Head"
 					:options="relationOptions"
 					required
