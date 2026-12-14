@@ -346,14 +346,10 @@
 				<TabButtons
 					v-model="activeTab"
 					:options="[
-						{ value: 'onboarding', label: 'Client Onboarding Submission Data' },
+						{ value: 'onboarding', label: 'Client Data' },
 						{
 							value: 'family',
 							label: `Family Relationships (${familyMemberships.length})`,
-						},
-						{
-							value: 'nominations',
-							label: `Nominees (${clientNominees.length})`,
 						},
 						{
 							value: 'portfolio',
@@ -363,7 +359,7 @@
 						{ value: 'whatsapp', label: `WhatsApp (${whatsappTotal})` },
 						{
 							value: 'remarks',
-							label: `Touchpoints & Remarks (${interactions.length})`,
+							label: `Remarks (${interactions.length})`,
 						},
 						{ value: 'tasks', label: `Client Tasks (${tasks.length})` },
 					]"
@@ -1723,124 +1719,6 @@
 				</div>
 			</div>
 
-			<!-- TAB: CLIENT NOMINEES -->
-			<div v-else-if="activeTab === 'nominations'" class="space-y-5">
-				<div
-					class="bg-surface-base rounded-7 border border-outline-gray-1 p-6 shadow-sm space-y-4"
-				>
-					<div class="flex items-center justify-between gap-3 flex-wrap">
-						<div>
-							<h3 class="text-sm font-bold text-ink-gray-9">
-								Client Nominees Across Holdings
-							</h3>
-							<p class="text-xs text-ink-gray-6 mt-0.5">
-								People nominated on {{ displayName }}'s investments and insurance
-								policies
-							</p>
-						</div>
-						<Button
-							variant="solid"
-							theme="blue"
-							size="sm"
-							icon-left="lucide-plus"
-							label="Add Nominee"
-							@click="isAddNomineeAppModalOpen = true"
-						/>
-					</div>
-
-					<div
-						v-if="clientNominees.length === 0"
-						class="p-8 text-center rounded-6 bg-surface-gray-1 text-xs text-ink-gray-5"
-					>
-						No nominees assigned across {{ displayName }}'s Mutual Funds, Fixed
-						Investments, Post Office, Demat, or Insurance holdings yet.
-					</div>
-
-					<div v-else class="space-y-2.5">
-						<div
-							v-for="nom in clientNominees"
-							:key="nom.entry_name"
-							class="p-4 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap"
-						>
-							<div class="space-y-1 min-w-0">
-								<div class="flex items-center gap-2 flex-wrap">
-									<span class="text-sm font-extrabold text-ink-gray-9">
-										{{ nom.display_name }}
-									</span>
-									<Badge
-										v-if="nom.relation"
-										:label="nom.relation"
-										theme="gray"
-										variant="subtle"
-										size="sm"
-									/>
-									<ClientStatusBadge :status="nom.client_status" />
-								</div>
-								<div
-									class="text-xs text-ink-gray-6 flex items-center gap-2 flex-wrap"
-								>
-									<Badge
-										:label="nom.category"
-										theme="blue"
-										variant="subtle"
-										size="sm"
-									/>
-									<span class="font-semibold text-ink-gray-8">
-										{{ nom.provider || nom.parent }}
-									</span>
-									<span class="font-mono text-ink-gray-6">
-										#{{ nom.reference_no }}
-									</span>
-									<span v-if="nom.pan">· PAN: {{ nom.pan }}</span>
-								</div>
-							</div>
-
-							<div class="flex items-center gap-2 flex-wrap shrink-0">
-								<Badge
-									:label="`${nom.share_percent}% Share`"
-									theme="green"
-									variant="subtle"
-									size="sm"
-								/>
-								<Button
-									v-if="nom.linked_client"
-									variant="ghost"
-									theme="blue"
-									size="xs"
-									label="Client"
-									icon-right="lucide-external-link"
-									@click="
-										router.push(
-											`/clients/${encodeURIComponent(nom.linked_client)}`
-										)
-									"
-								/>
-								<Button
-									v-else-if="nom.can_convert"
-									variant="solid"
-									theme="blue"
-									size="xs"
-									label="Convert to Client"
-									@click="
-										openNewClientModal({
-											prefill: {
-												client_name: nom.display_name,
-												dob: nom.dob || '',
-												pan: nom.pan || '',
-												primary_mobile: nom.mobile_no || '',
-												primary_email: nom.email || '',
-											},
-											sourceDoctype: 'Nominee',
-											sourceName: nom.nominee_name,
-										})
-									"
-								/>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-
 			<!-- TAB: INVESTMENTS & PORTFOLIO -->
 			<div v-else-if="activeTab === 'portfolio'" class="space-y-5">
 				<div
@@ -2092,13 +1970,6 @@
 				:family-memberships="familyMemberships"
 				@saved="loadDetails(true)"
 			/>
-
-			<AddNomineeAppearanceDialog
-				v-model:open="isAddNomineeAppModalOpen"
-				:client-name="clientData?.name || clientName"
-				:client-display-name="displayName"
-				@saved="loadDetails(true)"
-			/>
 		</template>
 	</div>
 </template>
@@ -2125,7 +1996,6 @@ import WhatsAppConversations from "../components/conversations/WhatsAppConversat
 import SendFormDialog from "../components/modals/SendFormDialog.vue";
 import NewInvestmentDialog from "../components/modals/NewInvestmentDialog.vue";
 import AddFamilyRelationDialog from "../components/modals/AddFamilyRelationDialog.vue";
-import AddNomineeAppearanceDialog from "../components/modals/AddNomineeAppearanceDialog.vue";
 import ClientStatusBadge from "../components/shared/ClientStatusBadge.vue";
 
 const props = defineProps({
@@ -2145,8 +2015,6 @@ const clientData = ref(null);
 const submissionData = ref(null);
 const linkedLeads = ref([]);
 const familyMemberships = ref([]);
-const nomineeAppearances = ref([]);
-const clientNominees = ref([]);
 const portfolio = ref({ total_count: 0 });
 const interactions = ref([]);
 const tasks = ref([]);
@@ -2158,7 +2026,6 @@ const whatsappTotal = ref(0);
 const activeTab = ref("onboarding");
 const isNewInvModalOpen = ref(false);
 const isAddFamilyModalOpen = ref(false);
-const isAddNomineeAppModalOpen = ref(false);
 const focusEmailComposer = ref(false);
 const loading = ref(true);
 const saving = ref(false);
@@ -2256,8 +2123,6 @@ async function loadDetails(preserveFeedback = false) {
 		submissionData.value = res.submission || null;
 		linkedLeads.value = res.linked_leads || [];
 		familyMemberships.value = res.family_memberships || [];
-		nomineeAppearances.value = res.nominee_appearances || [];
-		clientNominees.value = res.client_nominees || [];
 		portfolio.value = res.portfolio || { total_count: 0 };
 		interactions.value = res.interactions || [];
 		tasks.value = res.tasks || [];

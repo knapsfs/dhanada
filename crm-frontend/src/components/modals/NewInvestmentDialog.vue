@@ -393,7 +393,7 @@
 									type="combobox"
 									trigger="button"
 									label="Nominee Source"
-									:options="['Client', 'Nominee']"
+									:options="['Family Member', 'Nominee']"
 									@update:modelValue="onNomineeTypeChange(idx)"
 								/>
 							</div>
@@ -407,7 +407,7 @@
 									:placeholder="
 										row.nominee_type === 'Nominee'
 											? '— None / Select Nominee —'
-											: '— None / Select Client —'
+											: '— None / Select Family Member —'
 									"
 									@update:modelValue="onNomineePersonChange(idx)"
 								/>
@@ -568,11 +568,14 @@
 		</template>
 	</Dialog>
 
-	<!-- Quick Add New Client Popup (Opens when + Add New Client... selected for Client Nominee Source) -->
-	<NewClientDialog
-		v-model:open="showNewClientModal"
-		:dismissible="false"
-		@created="handleQuickClientCreated"
+	<!-- Quick Add Family Member Popup (Opens when + Add Family Member... selected for Family Member Nominee Source) -->
+	<AddFamilyRelationDialog
+		v-if="form.client"
+		v-model:open="showAddFamilyModal"
+		:client-name="form.client"
+		:client-display-name="selectedClientObj?.client_name || form.client"
+		:family-memberships="investorFamilies"
+		@saved="handleQuickFamilyMemberSaved"
 	/>
 </template>
 
@@ -586,7 +589,7 @@ import {
 	sumNomineeShares,
 	validateNomineeRows,
 } from "../../utils/nomineeShareUtils";
-import NewClientDialog from "./NewClientDialog.vue";
+import AddFamilyRelationDialog from "./AddFamilyRelationDialog.vue";
 
 const INVESTMENT_TYPES = [
 	"MF Folio",
@@ -611,7 +614,7 @@ const props = defineProps({
 
 const emit = defineEmits(["update:open", "created"]);
 
-const { state, loadCrmData, handleClientCreated } = useCrmStore();
+const { state, loadCrmData } = useCrmStore();
 
 let nextRowKey = 1;
 
@@ -619,7 +622,7 @@ const form = ref(createInitialForm());
 const nominees = ref([createInitialNominee(100)]);
 const activeNomineeRowIndex = ref(0);
 const showInlineNewNominee = ref(false);
-const showNewClientModal = ref(false);
+const showAddFamilyModal = ref(false);
 const creatingNominee = ref(false);
 const newNomineeError = ref("");
 const newNomineeForm = ref(createInitialNewNomineeForm());
@@ -659,7 +662,7 @@ function createInitialForm() {
 function createInitialNominee(defaultShare = "") {
 	return {
 		_key: nextRowKey++,
-		nominee_type: "Client",
+		nominee_type: "Family Member",
 		nominee_name: "",
 		relation: "",
 		share_percent: defaultShare,
@@ -793,8 +796,29 @@ const hasAnySelectedNominee = computed(() =>
 	nominees.value.some((row) => Boolean(row.nominee_name))
 );
 
+function resolveRowTarget(row) {
+	const rawType = row?.nominee_type || "Family Member";
+	const rawName = String(row?.nominee_name || "");
+	if (rawType === "Family Member" && rawName.includes(":::")) {
+		const [actualType, actualName] = rawName.split(":::", 2);
+		return [actualType || "Family Member", actualName || ""];
+	}
+	return [rawType, rawName];
+}
+
+const normalizedNomineeRows = computed(() =>
+	nominees.value.map((r) => {
+		const [actualType, actualName] = resolveRowTarget(r);
+		return {
+			...r,
+			nominee_type: actualType,
+			nominee_name: actualName,
+		};
+	})
+);
+
 const shareValidation = computed(() =>
-	validateNomineeRows(nominees.value, { requireAtLeastOne: false })
+	validateNomineeRows(normalizedNomineeRows.value, { requireAtLeastOne: false })
 );
 
 const liveShareWarning = computed(() => {
@@ -815,12 +839,94 @@ const isCheckingAnyNominee = computed(() =>
 	nominees.value.some((row) => Boolean(row.checkingNominee))
 );
 
+const investorFamilies = computed(() => {
+	const invId = form.value.client;
+	if (!invId) return [];
+	return (state.families || []).filter(
+		(fam) =>
+			fam.family_head === invId ||
+			(fam.members || []).some(
+				(m) =>
+					(m.member_type === "Client" && m.member_contact === invId) ||
+					m.linked_client === invId
+			)
+	);
+});
+
+const investorFamilyMembers = computed(() => {
+	const invId = form.value.client;
+	if (!invId) return [];
+
+	const excludedClients = new Set(
+		[
+			invId,
+			isMinorInvestor.value ? form.value.guardian : "",
+			form.value.joint_holder_1,
+			form.value.joint_holder_2,
+		].filter(Boolean)
+	);
+
+	const seen = new Set();
+	const membersList = [];
+	const clientById = new Map((state.clients || []).map((c) => [c.name, c]));
+
+	for (const fam of investorFamilies.value) {
+		if (fam.family_head && !excludedClients.has(fam.family_head)) {
+			const key = `Client:::${fam.family_head}`;
+			if (!seen.has(key)) {
+				seen.add(key);
+				const headClient = clientById.get(fam.family_head);
+				const headName =
+					headClient?.client_name || fam.family_head_name || fam.family_head;
+				const headStatus = headClient?.status || fam.family_head_status || "Active";
+				membersList.push({
+					key,
+					value: key,
+					linkedClientId: fam.family_head,
+					fmName: "",
+					label: `${headName} (Family Head · ${headStatus})`,
+				});
+			}
+		}
+
+		for (const m of fam.members || []) {
+			const linkedClientId =
+				m.member_type === "Client" ? m.member_contact : m.linked_client || "";
+			if (linkedClientId && excludedClients.has(linkedClientId)) continue;
+
+			const targetType = linkedClientId ? "Client" : "Family Member";
+			const targetId = linkedClientId || m.member_contact;
+			if (!targetId) continue;
+
+			const key = `${targetType}:::${targetId}`;
+			if (seen.has(key)) continue;
+			seen.add(key);
+
+			const displayName = m.display_name || m.linked_client_name || targetId;
+			const statusText = linkedClientId ? m.client_status || "Active" : "Not a Client";
+			const metaParts = [m.relation, statusText].filter(Boolean);
+			membersList.push({
+				key,
+				value: key,
+				linkedClientId,
+				fmName: m.member_type === "Family Member" ? m.member_contact : "",
+				label: `${displayName} (${metaParts.join(" · ")})`,
+			});
+		}
+	}
+
+	return membersList;
+});
+
 function getNomineePersonOptions(rowIndex) {
 	const currentRow = nominees.value[rowIndex];
 	const otherSelectedKeys = new Set(
 		nominees.value
 			.filter((r, i) => i !== rowIndex && r.nominee_name)
-			.map((r) => `${r.nominee_type}:::${r.nominee_name}`)
+			.map((r) => {
+				const [t, n] = resolveRowTarget(r);
+				return `${t}:::${n}`;
+			})
 	);
 
 	if (currentRow?.nominee_type === "Nominee") {
@@ -842,31 +948,26 @@ function getNomineePersonOptions(rowIndex) {
 			},
 		];
 	}
-	const excludedClients = new Set(
-		[
-			form.value.client,
-			isMinorInvestor.value ? form.value.guardian : "",
-			form.value.joint_holder_1,
-			form.value.joint_holder_2,
-		].filter(Boolean)
-	);
+
+	if (!form.value.client) {
+		return [{ label: "— Select Investor Client first —", value: "" }];
+	}
+
 	return [
-		{ label: "— None / Select Client —", value: "" },
-		...(state.clients || [])
-			.filter(
-				(c) => !excludedClients.has(c.name) && !otherSelectedKeys.has(`Client:::${c.name}`)
-			)
-			.map((c) => ({
-				label: `${c.client_name} (${c.status || "Active"})`,
-				value: c.name,
+		{ label: "— None / Select Family Member —", value: "" },
+		...investorFamilyMembers.value
+			.filter((m) => !otherSelectedKeys.has(m.key))
+			.map((m) => ({
+				label: m.label,
+				value: m.value,
 			})),
 		{
 			type: "custom",
-			key: `add-new-client-${rowIndex}`,
-			label: "+ Add New Client...",
+			key: `add-family-member-${rowIndex}`,
+			label: "+ Add Family Member...",
 			icon: "lucide-user-plus",
-			condition: () => true,
-			onClick: () => openNewClientModalForNominee(rowIndex),
+			condition: () => Boolean(form.value.client),
+			onClick: () => openAddFamilyModalForNominee(rowIndex),
 		},
 	];
 }
@@ -945,7 +1046,7 @@ watch(
 			error.value = "";
 			newNomineeError.value = "";
 			showInlineNewNominee.value = false;
-			showNewClientModal.value = false;
+			showAddFamilyModal.value = false;
 			newNomineeForm.value = createInitialNewNomineeForm();
 			form.value = createInitialForm();
 			nominees.value = [createInitialNominee(100)];
@@ -974,7 +1075,19 @@ watch(
 		} else {
 			form.value.guardian = "";
 		}
-		nominees.value.forEach((_, idx) => {
+		nominees.value.forEach((row, idx) => {
+			if (row.nominee_type === "Family Member" && row.nominee_name) {
+				const validValues = new Set(
+					investorFamilyMembers.value.map((m) => m.value).filter(Boolean)
+				);
+				if (!validValues.has(row.nominee_name)) {
+					row.nominee_name = "";
+					row.relation = "";
+					row.relationAutoLocked = false;
+					row.selfNominationError = "";
+					return;
+				}
+			}
 			checkNomineeRowSelection(idx);
 		});
 	}
@@ -1042,10 +1155,11 @@ async function checkNomineeRowSelection(idx) {
 	}
 	row.checkingNominee = true;
 	try {
+		const [targetType, targetName] = resolveRowTarget(row);
 		const res = await crmService.checkNomineeSelection(
 			form.value.client,
-			row.nominee_type,
-			row.nominee_name
+			targetType,
+			targetName
 		);
 		if (res.is_self) {
 			row.selfNominationError =
@@ -1076,37 +1190,31 @@ function openNewNomineeModal(rowIndex = 0) {
 	showInlineNewNominee.value = true;
 }
 
-function openNewClientModalForNominee(rowIndex = 0) {
+function openAddFamilyModalForNominee(rowIndex = 0) {
+	if (!form.value.client) return;
 	activeNomineeRowIndex.value = typeof rowIndex === "number" ? rowIndex : 0;
-	showNewClientModal.value = true;
+	showAddFamilyModal.value = true;
 }
 
-async function handleQuickClientCreated(created) {
-	if (!created?.name) return;
-	const list = Array.isArray(state.clients) ? [...state.clients] : [];
-	if (!list.some((c) => c.name === created.name)) {
-		list.unshift({
-			name: created.name,
-			client_name: created.client_name || created.name,
-			status: created.status || "Active",
-			classification: created.classification || "Resident",
-			type: created.type || "Individual",
-		});
-		state.clients = list;
-	}
-	handleClientCreated(created);
-
+async function handleQuickFamilyMemberSaved(savedInfo) {
 	const targetIdx = activeNomineeRowIndex.value;
 	const row = nominees.value[targetIdx] || nominees.value[0];
-	if (row) {
-		if (row.nominee_type !== "Client") {
-			row.nominee_type = "Client";
+	if (!row || !savedInfo?.memberContact) return;
+	await nextTick();
+	const candidate = investorFamilyMembers.value.find(
+		(m) =>
+			m.value === `${savedInfo.memberType}:::${savedInfo.memberContact}` ||
+			m.linkedClientId === savedInfo.memberContact ||
+			m.fmName === savedInfo.memberContact
+	);
+	if (candidate) {
+		if (row.nominee_type !== "Family Member") {
+			row.nominee_type = "Family Member";
 			await nextTick();
 		}
-		row.nominee_name = created.name;
+		row.nominee_name = candidate.value;
 		await checkNomineeRowSelection(targetIdx);
 	}
-	showNewClientModal.value = false;
 }
 
 function handleNewNomineeDialogOpenChange(isOpen) {
@@ -1252,12 +1360,15 @@ async function handleSubmit() {
 
 	const selectedNominees = nominees.value.filter((r) => Boolean(r.nominee_name));
 	if (selectedNominees.length) {
-		payload.nominees = selectedNominees.map((r) => ({
-			nominee_type: r.nominee_type,
-			nominee_name: r.nominee_name,
-			relation: r.relation,
-			share_percent: Number(r.share_percent),
-		}));
+		payload.nominees = selectedNominees.map((r) => {
+			const [actualType, actualName] = resolveRowTarget(r);
+			return {
+				nominee_type: actualType,
+				nominee_name: actualName,
+				relation: r.relation,
+				share_percent: Number(r.share_percent),
+			};
+		});
 	}
 
 	submitting.value = true;

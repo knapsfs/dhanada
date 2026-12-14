@@ -6,6 +6,7 @@
 		icon="lucide-users"
 		theme="blue"
 		size="lg"
+		:dismissible="false"
 		@update:open="emit('update:open', $event)"
 	>
 		<form id="add-family-relation-form" class="space-y-4 pt-1" @submit.prevent="handleSubmit">
@@ -72,56 +73,19 @@
 						trigger="button"
 						label="Select Client"
 						:options="clientMemberOptions"
+						placeholder="— Select Client —"
 						required
 					/>
 					<FormControl
-						v-else-if="form.memberSource === 'Family Member'"
+						v-else
 						v-model="form.memberContact"
 						type="combobox"
 						trigger="button"
 						label="Select Family Member"
 						:options="standaloneMemberOptions"
+						placeholder="— Select Family Member —"
 						required
 					/>
-					<div v-else class="flex items-end pb-1">
-						<span class="text-xs text-ink-gray-6">
-							Creates an independent Family Member (auto-links if PAN/contact matches
-							an existing Client).
-						</span>
-					</div>
-				</div>
-
-				<div
-					v-if="form.memberSource === 'New Family Member'"
-					class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1"
-				>
-					<FormControl
-						v-model="newMember.member_name"
-						label="Member Full Name"
-						placeholder="e.g. Anshika Bajpai"
-						required
-					/>
-					<FormControl v-model="newMember.dob" type="date" label="Date of Birth" />
-					<FormControl
-						v-model="newMember.pan"
-						label="PAN (Optional)"
-						placeholder="ABCDE1234F"
-						maxlength="10"
-					/>
-					<FormControl
-						v-model="newMember.mobile_no"
-						type="tel"
-						label="Mobile Number"
-						placeholder="10-digit mobile"
-					/>
-					<div class="sm:col-span-2">
-						<FormControl
-							v-model="newMember.email"
-							type="email"
-							label="Email Address"
-							placeholder="name@example.com"
-						/>
-					</div>
 				</div>
 			</div>
 		</form>
@@ -147,19 +111,89 @@
 			</div>
 		</template>
 	</Dialog>
+
+	<!-- Quick Create New Family Member Popup -->
+	<Dialog
+		:open="showQuickMemberModal"
+		title="Create New Family Member"
+		message="Creates an independent Family Member (auto-links if PAN/contact matches an existing Client) and selects them"
+		icon="lucide-user-plus"
+		theme="blue"
+		size="lg"
+		:dismissible="false"
+		@update:open="handleQuickMemberOpenChange"
+	>
+		<form
+			id="quick-new-family-member-form"
+			class="space-y-4 pt-1"
+			@submit.prevent="handleCreateQuickMember"
+		>
+			<ErrorMessage v-if="quickMemberError" :message="quickMemberError" />
+			<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+				<FormControl
+					v-model="newMember.member_name"
+					label="Member Full Name"
+					placeholder="e.g. Anshika Bajpai"
+					required
+				/>
+				<FormControl v-model="newMember.dob" type="date" label="Date of Birth" />
+				<FormControl
+					v-model="newMember.pan"
+					label="PAN (Optional)"
+					placeholder="ABCDE1234F"
+					maxlength="10"
+				/>
+				<FormControl
+					v-model="newMember.mobile_no"
+					type="tel"
+					label="Mobile Number"
+					placeholder="10-digit mobile"
+				/>
+				<div class="sm:col-span-2">
+					<FormControl
+						v-model="newMember.email"
+						type="email"
+						label="Email Address"
+						placeholder="name@example.com"
+					/>
+				</div>
+			</div>
+		</form>
+
+		<template #actions>
+			<div class="flex items-center justify-end gap-2 w-full">
+				<Button
+					type="button"
+					variant="solid"
+					theme="blue"
+					icon-left="lucide-check"
+					label="Create & Select Member"
+					:loading="creatingMember"
+					@click="handleCreateQuickMember"
+				/>
+			</div>
+		</template>
+	</Dialog>
+
+	<!-- Quick Add New Client Popup -->
+	<NewClientDialog
+		v-model:open="showQuickClientModal"
+		:dismissible="false"
+		@created="handleQuickClientCreated"
+	/>
 </template>
 
 <script setup>
-import { ref, computed, watch } from "vue";
+import { ref, computed, watch, nextTick } from "vue";
 import { Badge, Button, Dialog, ErrorMessage, FormControl, toast } from "frappe-ui";
 import { crmService } from "../../services/crmService";
 import { useCrmStore } from "../../composables/useCrmStore";
+import NewClientDialog from "./NewClientDialog.vue";
 
 const NEW_FAMILY_VALUE = "__CREATE_NEW_FAMILY__";
 const MEMBER_SOURCES = [
 	{ label: "Existing Client", value: "Client" },
 	{ label: "Existing Family Member", value: "Family Member" },
-	{ label: "Create New Family Member", value: "New Family Member" },
 ];
 
 const props = defineProps({
@@ -171,10 +205,14 @@ const props = defineProps({
 
 const emit = defineEmits(["update:open", "saved"]);
 
-const { state, loadCrmData } = useCrmStore();
+const { state, loadCrmData, handleClientCreated } = useCrmStore();
 
 const form = ref(createInitialForm());
 const newMember = ref(createInitialNewMember());
+const showQuickMemberModal = ref(false);
+const showQuickClientModal = ref(false);
+const creatingMember = ref(false);
+const quickMemberError = ref("");
 const submitting = ref(false);
 const error = ref("");
 
@@ -255,6 +293,14 @@ const clientMemberOptions = computed(() => [
 			label: `${c.client_name} (${c.status || "Active"})`,
 			value: c.name,
 		})),
+	{
+		type: "custom",
+		key: "add-new-client",
+		label: "+ Add New Client...",
+		icon: "lucide-user-plus",
+		condition: () => true,
+		onClick: openQuickClientModal,
+	},
 ]);
 
 const standaloneMemberOptions = computed(() => [
@@ -265,6 +311,14 @@ const standaloneMemberOptions = computed(() => [
 			label: `${m.member_name} (${m.status || "Not a Client"})`,
 			value: m.name,
 		})),
+	{
+		type: "custom",
+		key: "create-new-family-member",
+		label: "+ Create New Family Member...",
+		icon: "lucide-user-plus",
+		condition: () => true,
+		onClick: openQuickFamilyMemberModal,
+	},
 ]);
 
 watch(
@@ -272,6 +326,9 @@ watch(
 	(isOpen) => {
 		if (isOpen) {
 			error.value = "";
+			quickMemberError.value = "";
+			showQuickMemberModal.value = false;
+			showQuickClientModal.value = false;
 			form.value = createInitialForm();
 			newMember.value = createInitialNewMember();
 		}
@@ -286,6 +343,90 @@ watch(
 	}
 );
 
+function openQuickFamilyMemberModal() {
+	quickMemberError.value = "";
+	showQuickMemberModal.value = true;
+}
+
+function openQuickClientModal() {
+	showQuickClientModal.value = true;
+}
+
+function handleQuickMemberOpenChange(isOpen) {
+	if (!isOpen) {
+		showQuickMemberModal.value = false;
+		quickMemberError.value = "";
+		newMember.value = createInitialNewMember();
+	}
+}
+
+async function handleQuickClientCreated(created) {
+	if (!created?.name) return;
+	const list = Array.isArray(state.clients) ? [...state.clients] : [];
+	if (!list.some((c) => c.name === created.name)) {
+		list.unshift({
+			name: created.name,
+			client_name: created.client_name || created.name,
+			status: created.status || "Active",
+			classification: created.classification || "Resident",
+			type: created.type || "Individual",
+		});
+		state.clients = list;
+	}
+	handleClientCreated(created);
+	if (form.value.memberSource !== "Client") {
+		form.value.memberSource = "Client";
+		await nextTick();
+	}
+	form.value.memberContact = created.name;
+	showQuickClientModal.value = false;
+}
+
+async function handleCreateQuickMember() {
+	quickMemberError.value = "";
+	const trimmedName = (newMember.value.member_name || "").trim();
+	if (!trimmedName) {
+		quickMemberError.value = "Member Full Name is required.";
+		return;
+	}
+
+	creatingMember.value = true;
+	try {
+		const createdFm = await crmService.createFamilyMember({
+			...newMember.value,
+			member_name: trimmedName,
+			relation: form.value.relation,
+		});
+		const fmList = Array.isArray(state.familyMembers) ? [...state.familyMembers] : [];
+		if (!fmList.some((fm) => fm.name === createdFm.name)) {
+			fmList.unshift({
+				name: createdFm.name,
+				member_name: createdFm.member_name,
+				status: createdFm.status || "Not a Client",
+				relation: createdFm.relation || "",
+				dob: createdFm.dob || "",
+				pan: createdFm.pan || "",
+				mobile_no: createdFm.mobile_no || "",
+				email: createdFm.email || "",
+			});
+			state.familyMembers = fmList;
+		}
+		if (form.value.memberSource !== "Family Member") {
+			form.value.memberSource = "Family Member";
+			await nextTick();
+		}
+		form.value.memberContact = createdFm.name;
+		showQuickMemberModal.value = false;
+		newMember.value = createInitialNewMember();
+		toast.success(`Family Member "${createdFm.member_name}" created and selected.`);
+		loadCrmData(true).catch(() => {});
+	} catch (err) {
+		quickMemberError.value = err.message || "Failed to create family member.";
+	} finally {
+		creatingMember.value = false;
+	}
+}
+
 async function handleSubmit() {
 	error.value = "";
 	if (!form.value.relation) {
@@ -296,40 +437,21 @@ async function handleSubmit() {
 		error.value = "New Family Name is required.";
 		return;
 	}
-
-	let memberType = form.value.memberSource;
-	let memberContact = form.value.memberContact;
-
-	if (form.value.memberSource === "New Family Member") {
-		if (!newMember.value.member_name.trim()) {
-			error.value = "Member Full Name is required.";
-			return;
-		}
-	} else if (!memberContact) {
+	if (!form.value.memberContact) {
 		error.value = `Please select a ${form.value.memberSource}.`;
 		return;
 	}
 
 	submitting.value = true;
 	try {
-		if (form.value.memberSource === "New Family Member") {
-			const createdFm = await crmService.createFamilyMember({
-				...newMember.value,
-				member_name: newMember.value.member_name.trim(),
-				relation: form.value.relation,
-			});
-			memberType = "Family Member";
-			memberContact = createdFm.name;
-		}
-
 		if (form.value.targetFamily === NEW_FAMILY_VALUE) {
 			await crmService.createFamily({
 				family_name: form.value.newFamilyName.trim(),
 				family_head: props.clientName,
 				members: [
 					{
-						member_type: memberType,
-						member_contact: memberContact,
+						member_type: form.value.memberSource,
+						member_contact: form.value.memberContact,
 						relation: form.value.relation,
 					},
 				],
@@ -340,15 +462,19 @@ async function handleSubmit() {
 		} else {
 			await crmService.addFamilyMemberEntry({
 				family_name: form.value.targetFamily,
-				member_type: memberType,
-				member_contact: memberContact,
+				member_type: form.value.memberSource,
+				member_contact: form.value.memberContact,
 				relation: form.value.relation,
 			});
 			toast.success("Family relationship added.");
 		}
 
 		await loadCrmData(true);
-		emit("saved");
+		emit("saved", {
+			memberType: form.value.memberSource,
+			memberContact: form.value.memberContact,
+			relation: form.value.relation,
+		});
 		emit("update:open", false);
 	} catch (err) {
 		error.value = err.message || "Failed to save family relationship.";

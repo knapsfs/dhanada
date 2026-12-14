@@ -2813,6 +2813,51 @@ def get_crm_investments(
 	return items
 
 
+def _resolve_family_member_nominee(fm_name: str, resolved_relation: str = "") -> tuple[str, str]:
+	"""Map a selected Family Member into a valid Nominee Entry target (Client or Nominee) sharing Party."""
+	fm = frappe.db.get_value(
+		"Family Member",
+		fm_name,
+		["name", "member_name", "client", "party", "pan", "dob", "mobile_no", "email", "relation"],
+		as_dict=True,
+	)
+	if not fm:
+		frappe.throw(_("Family Member '{0}' does not exist.").format(fm_name), frappe.DoesNotExistError)
+
+	if fm.client and frappe.db.exists("Client", fm.client):
+		return "Client", fm.client
+
+	existing_nom = None
+	if fm.party:
+		existing_nom = frappe.db.get_value("Nominee", {"party": fm.party}, "name")
+	if not existing_nom and fm.pan:
+		existing_nom = frappe.db.get_value("Nominee", {"pan": fm.pan}, "name")
+	if existing_nom:
+		return "Nominee", existing_nom
+
+	nom_payload = {
+		"doctype": "Nominee",
+		"nominee_name": fm.member_name or fm.name,
+		"relation": resolved_relation or fm.relation or "",
+	}
+	if fm.dob:
+		nom_payload["dob"] = fm.dob
+	if fm.pan:
+		nom_payload["pan"] = fm.pan
+	if fm.mobile_no:
+		nom_payload["mobile_no"] = fm.mobile_no
+	if fm.email:
+		nom_payload["email"] = fm.email
+	if fm.party:
+		nom_payload["party"] = fm.party
+
+	nom_doc = frappe.get_doc(nom_payload)
+	nom_doc.insert()
+	if nom_doc.client and frappe.db.exists("Client", nom_doc.client):
+		return "Client", nom_doc.client
+	return "Nominee", nom_doc.name
+
+
 def _prepare_nominee_entries(client_id: str | None, raw_nominees: list) -> list[dict]:
 	"""Normalize nominee rows, auto-resolve missing relations, default single omitted share to 100%, and validate total == 100%."""
 	from dhanada.knaps_crm.client_sync import validate_no_self_nomination, validate_nominee_shares
@@ -2832,6 +2877,14 @@ def _prepare_nominee_entries(client_id: str | None, raw_nominees: list) -> list[
 			resolved = resolve_relationship(primary_client=client_id, target_type=n_type, target_name=n_name)
 			if resolved.get("found") and resolved.get("relation"):
 				rel = resolved["relation"]
+
+		if client_id:
+			validate_no_self_nomination(
+				client_id, [frappe._dict({"nominee_type": n_type, "nominee_name": n_name})]
+			)
+
+		if n_type == "Family Member":
+			n_type, n_name = _resolve_family_member_nominee(n_name, resolved_relation=rel)
 
 		raw_share = nom.get("share_percent")
 		if is_single and raw_share in (None, ""):

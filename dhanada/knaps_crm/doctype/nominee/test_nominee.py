@@ -611,3 +611,149 @@ class TestNominee(IntegrationTestCase):
 			],
 		)
 		self.assertEqual([n["share_percent"] for n in updated["nominees"]], [50, 50])
+
+	def test_crm_api_family_member_nominee_resolution(self):
+		from dhanada.crm_api import create_crm_investment
+
+		amc, _fi = self._ensure_investment_masters()
+		investor = frappe.get_doc(
+			{
+				"doctype": "Client",
+				"client_name": "Family Nom Investor",
+				"classification": "Resident",
+				"dob": "1986-06-06",
+				"primary_mobile": "+91-9811141001",
+				"pan": "ABCPV4101A",
+			}
+		).insert()
+		spouse_client = frappe.get_doc(
+			{
+				"doctype": "Client",
+				"client_name": "Family Nom Spouse",
+				"classification": "Resident",
+				"dob": "1988-08-08",
+				"primary_mobile": "+91-9811141002",
+				"pan": "ABCPV4102B",
+			}
+		).insert()
+		fm_linked = frappe.get_doc(
+			{
+				"doctype": "Family Member",
+				"member_name": "Family Nom Spouse",
+				"dob": "1988-08-08",
+				"mobile_no": "+91-9811141002",
+				"pan": "ABCPV4102B",
+			}
+		).insert()
+		fm_unlinked = frappe.get_doc(
+			{
+				"doctype": "Family Member",
+				"member_name": "Family Nom Sister",
+				"dob": "1992-02-02",
+				"mobile_no": "+91-9811141003",
+				"pan": "ABCPV4103C",
+			}
+		).insert()
+		fm_self = frappe.get_doc(
+			{
+				"doctype": "Family Member",
+				"member_name": "Family Nom Investor",
+				"dob": "1986-06-06",
+				"mobile_no": "+91-9811141001",
+				"pan": "ABCPV4101A",
+			}
+		).insert()
+
+		frappe.get_doc(
+			{
+				"doctype": "Family",
+				"family_name": "Family Nom Resolve Group",
+				"family_head": investor.name,
+				"family_members": [
+					{
+						"member_type": "Family Member",
+						"member_contact": fm_linked.name,
+						"relation": "Spouse",
+					},
+					{
+						"member_type": "Family Member",
+						"member_contact": fm_unlinked.name,
+						"relation": "Sister",
+					},
+				],
+			}
+		).insert()
+
+		created = create_crm_investment(
+			"MF Folio",
+			{
+				"client": investor.name,
+				"amc": amc,
+				"holding_type": "Single",
+				"folio_number": "88003301",
+				"nominees": [
+					{
+						"nominee_type": "Family Member",
+						"nominee_name": fm_linked.name,
+						"share_percent": 60,
+					},
+					{
+						"nominee_type": "Family Member",
+						"nominee_name": fm_unlinked.name,
+						"share_percent": 40,
+					},
+				],
+			},
+		)
+		nom_rows = created["nominees"]
+		self.assertEqual(len(nom_rows), 2)
+		self.assertEqual(nom_rows[0]["nominee_type"], "Client")
+		self.assertEqual(nom_rows[0]["nominee_name"], spouse_client.name)
+		self.assertEqual(nom_rows[0]["relation"], "Spouse")
+		self.assertEqual(nom_rows[0]["share_percent"], 60)
+
+		self.assertEqual(nom_rows[1]["nominee_type"], "Nominee")
+		self.assertEqual(nom_rows[1]["relation"], "Sister")
+		self.assertEqual(nom_rows[1]["share_percent"], 40)
+		linked_nom_party = frappe.db.get_value("Nominee", nom_rows[1]["nominee_name"], "party")
+		self.assertEqual(linked_nom_party, fm_unlinked.party)
+
+		# Re-using the same unlinked Family Member reuses the same Party-linked Nominee
+		nom_count_before = frappe.db.count("Nominee")
+		created_reuse = create_crm_investment(
+			"MF Folio",
+			{
+				"client": investor.name,
+				"amc": amc,
+				"holding_type": "Single",
+				"folio_number": "88003302",
+				"nominees": [
+					{
+						"nominee_type": "Family Member",
+						"nominee_name": fm_unlinked.name,
+						"share_percent": 100,
+					}
+				],
+			},
+		)
+		self.assertEqual(created_reuse["nominees"][0]["nominee_name"], nom_rows[1]["nominee_name"])
+		self.assertEqual(frappe.db.count("Nominee"), nom_count_before)
+
+		# Self-nomination through a Family Member record matching Investor must be blocked
+		with self.assertRaises(frappe.ValidationError):
+			create_crm_investment(
+				"MF Folio",
+				{
+					"client": investor.name,
+					"amc": amc,
+					"holding_type": "Single",
+					"folio_number": "88003303",
+					"nominees": [
+						{
+							"nominee_type": "Family Member",
+							"nominee_name": fm_self.name,
+							"share_percent": 100,
+						}
+					],
+				},
+			)
