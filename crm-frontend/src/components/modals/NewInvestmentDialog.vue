@@ -935,9 +935,17 @@ async function handleCreateInlineNominee() {
 
 	creatingNominee.value = true;
 	try {
+		let mob = (newNomineeForm.value.mobile_no || "").trim();
+		if (mob && !mob.startsWith("+")) {
+			const digits = mob.replace(/\D/g, "");
+			if (digits.length === 10) {
+				mob = `+91-${digits}`;
+			}
+		}
 		const created = await crmService.createNominee({
 			...newNomineeForm.value,
 			nominee_name: trimmedName,
+			mobile_no: mob,
 		});
 
 		const list = Array.isArray(state.nominees) ? [...state.nominees] : [];

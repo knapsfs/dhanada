@@ -60,7 +60,8 @@
   "conversion_section",
   "converted_client",
   "converted_on",
-  "legacy_crm_lead_id"
+  "legacy_crm_lead_id",
+  "party"
  ],
  "fields": [
   {
@@ -432,6 +433,14 @@
    "no_copy": 1,
    "read_only": 1,
    "search_index": 1
+  },
+  {
+   "fieldname": "party",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Party",
+   "options": "Party",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,

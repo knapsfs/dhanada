@@ -132,7 +132,7 @@
 					/>
 
 					<Button
-						v-if="leadData?.status !== 'Converted'"
+						v-if="!leadData?.converted_client && leadData?.status !== 'Converted'"
 						variant="solid"
 						theme="blue"
 						size="sm"
@@ -141,6 +141,18 @@
 						:loading="actionLoading === 'convert'"
 						@click="confirmConvertClient"
 					/>
+					<template v-else>
+						<Badge variant="subtle" theme="green" size="lg" label="Converted to Client" />
+						<Button
+							v-if="leadData?.converted_client || leadData?.client"
+							variant="outline"
+							theme="gray"
+							size="sm"
+							icon-left="lucide-external-link"
+							label="View Client"
+							@click="router.push(`/clients/${leadData.converted_client || leadData.client}`)"
+						/>
+					</template>
 
 					<Tooltip text="Delete Lead">
 						<Button
@@ -1027,6 +1039,7 @@ const {
 	openNewTaskModal,
 	openNewInteractionModal,
 	openNewAppointmentModal,
+	openNewClientModal,
 } = useCrmStore();
 
 const stageOptions = ["New", "Interested", "Nurturing", "Converted", "Not Interested", "Junk"];
@@ -1188,24 +1201,19 @@ async function handleSendWelcome() {
 }
 
 function confirmConvertClient() {
-	dialog.confirm({
-		title: "Convert Lead to Client?",
-		message: `Convert ${leadData.value?.lead_name || "this lead"} into a formal KNAPS Client?`,
-		confirmLabel: "Convert to Client",
-		theme: "blue",
-		onConfirm: async () => {
-			actionLoading.value = "convert";
-			try {
-				const res = await crmService.convertToClient(leadData.value.name);
-				const msg = `Lead successfully converted to Client ${res.client_id || ""}!`;
-				feedback.value = { type: "success", message: msg };
-				toast.success(msg);
-				await loadDetails(true);
-				handleLeadUpdated({ ...leadData.value, status: "Converted" });
-			} finally {
-				actionLoading.value = "";
-			}
+	const lead = leadData.value;
+	if (!lead) return;
+	openNewClientModal({
+		prefill: {
+			client_name: lead.lead_name || lead.first_name || "",
+			primary_mobile: lead.mobile_no || "",
+			primary_email: lead.email || "",
+			pan: lead.pan || "",
+			dob: lead.dob || "",
+			lead: lead.name,
 		},
+		sourceDoctype: "Lead",
+		sourceName: lead.name,
 	});
 }
 

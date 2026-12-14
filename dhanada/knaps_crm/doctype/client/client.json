@@ -80,7 +80,8 @@
   "current_portfolio_value",
   "column_break_fin",
   "last_investment_date",
-  "dashboard_tab"
+  "dashboard_tab",
+  "party"
  ],
  "fields": [
   {
@@ -538,6 +539,14 @@
    "fieldtype": "Tab Break",
    "label": "Dashboard",
    "show_dashboard": 1
+  },
+  {
+   "fieldname": "party",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Party",
+   "options": "Party",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,

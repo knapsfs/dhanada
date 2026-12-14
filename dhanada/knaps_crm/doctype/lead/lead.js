@@ -219,43 +219,19 @@ frappe.ui.form.on("Lead", {
 			);
 		}
 
-		// 5. Action: Convert to Client (STRICT: only when both submissions completed)
-		if (canConvert) {
+		// 5. Action: Convert to Client (opens prefilled New Client form)
+		if (!frm.is_new() && !frm.doc.converted_client && !["Converted", "Junk"].includes(frm.doc.status)) {
 			frm.add_custom_button(
 				__("Convert to Client"),
 				() => {
-					frappe.confirm(
-						__(
-							"Both Onboarding (PAN verified) and Risk Profiler submissions have been verified server-side.<br><br>Convert lead <b>{0}</b> to a permanent Client?",
-							[frm.doc.lead_name]
-						),
-						() => {
-							frappe.call({
-								method: "dhanada.lifecycle.api.convert_lead_to_client",
-								args: { lead_id: frm.doc.name },
-								freeze: true,
-								freeze_message: __(
-									"Validating submissions and converting Lead to Client..."
-								),
-								callback(r) {
-									if (r.message && r.message.success) {
-										frappe.show_alert({
-											message: r.message.message,
-											indicator: "green",
-										});
-										frappe.set_route("Form", "Client", r.message.client);
-									} else if (r.message) {
-										frappe.msgprint({
-											title: __("Conversion Incomplete"),
-											message: r.message.message,
-											indicator: "orange",
-										});
-										frm.reload_doc();
-									}
-								},
-							});
-						}
-					);
+					frappe.new_doc("Client", {
+						client_name: frm.doc.lead_name || frm.doc.first_name || "",
+						primary_mobile: frm.doc.mobile_no || "",
+						primary_email: frm.doc.email || "",
+						pan: frm.doc.pan || "",
+						dob: frm.doc.dob || "",
+						lead: frm.doc.name,
+					});
 				},
 				__("Actions")
 			);

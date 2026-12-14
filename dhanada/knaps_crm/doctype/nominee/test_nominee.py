@@ -79,3 +79,85 @@ class TestNominee(IntegrationTestCase):
 
 		# Nominating another person must succeed
 		validate_no_self_nomination(c1.name, [frappe._dict({"nominee_type": "Client", "nominee_name": c2.name})])
+
+	def test_party_shared_across_all_four_doctypes_and_no_orphan_on_fail(self):
+		pan = "ABCPV7777Z"
+		c = frappe.get_doc(
+			{"doctype": "Client", "client_name": "Party Verify User", "classification": "Resident", "dob": "1993-03-03", "primary_mobile": "+91-9877700001", "pan": pan}
+		).insert()
+		n = frappe.get_doc(
+			{"doctype": "Nominee", "nominee_name": "Party Verify User", "dob": "1993-03-03", "mobile_no": "+91-9877700001", "pan": pan}
+		).insert()
+		fm = frappe.get_doc(
+			{"doctype": "Family Member", "member_name": "Party Verify User", "dob": "1993-03-03", "mobile_no": "+91-9877700001", "pan": pan}
+		).insert()
+		lead = frappe.get_doc(
+			{"doctype": "Lead", "lead_name": "Party Verify User", "mobile_no": "+91-9877700001", "email": "pv@example.com", "pan": pan}
+		).insert()
+
+		self.assertTrue(c.party)
+		self.assertEqual({c.party, n.party, fm.party, lead.party}, {c.party})
+
+		before_cnt = frappe.db.count("Party")
+		with self.assertRaises(frappe.MandatoryError):
+			frappe.get_doc({"doctype": "Client", "classification": "Resident"}).insert()
+		self.assertEqual(frappe.db.count("Party"), before_cnt)
+
+	def test_duplicate_pan_party_reused_without_duplicate(self):
+		pan = "ABCPV8888Z"
+		p1 = frappe.get_doc({"doctype": "Party", "party_name": "Concurrent User", "pan": pan}).insert()
+		with self.assertRaises(frappe.UniqueValidationError):
+			frappe.get_doc({"doctype": "Party", "party_name": "Concurrent User", "pan": pan}).insert()
+		lead = frappe.get_doc({"doctype": "Lead", "lead_name": "Concurrent User", "pan": pan}).insert()
+		self.assertEqual(lead.party, p1.name)
+
+	def test_lead_to_client_conversion_links_lead_and_shares_party(self):
+		lead = frappe.get_doc(
+			{
+				"doctype": "Lead",
+				"lead_name": "Lead Convert User",
+				"mobile_no": "+91-9877700099",
+				"email": "lead.conv@example.com",
+				"pan": "ABCPV6666Z",
+			}
+		).insert()
+		client = frappe.get_doc(
+			{
+				"doctype": "Client",
+				"client_name": "Lead Convert User",
+				"classification": "Resident",
+				"dob": "1994-04-04",
+				"primary_mobile": "+91-9877700099",
+				"primary_email": "lead.conv@example.com",
+				"pan": "ABCPV6666Z",
+				"lead": lead.name,
+			}
+		).insert()
+		lead.reload()
+		self.assertEqual(lead.status, "Converted")
+		self.assertEqual(lead.converted_client, client.name)
+		self.assertEqual(lead.party, client.party)
+
+	def test_existing_party_backfills_missing_pan_and_dob_on_client_create(self):
+		p = frappe.get_doc(
+			{"doctype": "Party", "party_name": "Backfill User", "primary_mobile": "9877700055"}
+		).insert()
+		self.assertFalse(p.pan)
+		self.assertFalse(p.dob)
+
+		c = frappe.get_doc(
+			{
+				"doctype": "Client",
+				"client_name": "Backfill User",
+				"classification": "Resident",
+				"dob": "1992-08-15",
+				"primary_mobile": "+91-9877700055",
+				"primary_email": "backfill@example.com",
+				"pan": "ABCPV5555Z",
+			}
+		).insert()
+		self.assertEqual(c.party, p.name)
+		p.reload()
+		self.assertEqual(p.pan, "ABCPV5555Z")
+		self.assertEqual(str(p.dob), "1992-08-15")
+		self.assertEqual(p.primary_email, "backfill@example.com")

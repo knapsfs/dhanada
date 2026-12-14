@@ -110,6 +110,29 @@ def sync_client_identity_across_crm(client_doc):
 					c_status,
 					update_modified=False,
 				)
+
+		# 3. Sync Lead conversion if Client was created from a Lead or shares a Party with a Lead
+		lead_names = set()
+		if getattr(client_doc, "lead", None) and frappe.db.exists("Lead", client_doc.lead):
+			lead_names.add(client_doc.lead)
+		if getattr(client_doc, "party", None):
+			for ln in frappe.get_all("Lead", filters={"party": client_doc.party}, pluck="name"):
+				lead_names.add(ln)
+
+		for lead_name in lead_names:
+			lead_row = frappe.db.get_value("Lead", lead_name, ["status", "converted_client"], as_dict=True)
+			if lead_row and (lead_row.status != "Converted" or not lead_row.converted_client):
+				frappe.db.set_value(
+					"Lead",
+					lead_name,
+					{
+						"converted_client": client_doc.name,
+						"client": client_doc.name,
+						"status": "Converted",
+						"converted_on": frappe.utils.nowdate(),
+					},
+					update_modified=False,
+				)
 	finally:
 		frappe.flags.in_client_identity_sync = False
 
@@ -164,7 +187,7 @@ def reconcile_all_client_identities():
 	"""Reconcile all existing Nominee and Family Member records against existing Clients."""
 	clients = frappe.get_all(
 		"Client",
-		fields=["name", "client_name", "status", "dob", "pan", "primary_mobile", "primary_email"],
+		fields=["name", "client_name", "status", "dob", "pan", "primary_mobile", "primary_email", "party", "lead"],
 	)
 	for c in clients:
 		sync_client_identity_across_crm(c)
@@ -177,11 +200,12 @@ def is_same_person(investor_client: str, nominee_type: str, nominee_name: str) -
 		return False
 	if nominee_type == "Client":
 		return nominee_name == investor_client
-	if nominee_type == "Nominee":
+	if nominee_type in ("Nominee", "Family Member"):
+		name_col = "nominee_name" if nominee_type == "Nominee" else "member_name"
 		nom = frappe.db.get_value(
-			"Nominee",
+			nominee_type,
 			nominee_name,
-			["client", "nominee_name", "dob", "pan", "mobile_no", "email"],
+			["client", name_col, "dob", "pan", "mobile_no", "email"],
 			as_dict=True,
 		)
 		if not nom:
@@ -205,7 +229,7 @@ def is_same_person(investor_client: str, nominee_type: str, nominee_name: str) -
 			_norm_pan(nom.pan),
 			_norm_mobile(nom.mobile_no),
 			_norm_str(nom.email),
-			_norm_str(nom.nominee_name),
+			_norm_str(nom.get(name_col)),
 			nom.dob,
 		)
 	return False

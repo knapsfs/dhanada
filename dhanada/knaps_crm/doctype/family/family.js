@@ -9,6 +9,12 @@ frappe.ui.form.on("Family Member Entry", {
 			frappe.model.set_value(cdt, cdn, "client_status", "");
 			return;
 		}
+		if (frm.doc.family_head && row.member_type === "Client" && row.member_contact === frm.doc.family_head) {
+			frappe.model.set_value(cdt, cdn, "member_contact", "");
+			frappe.model.set_value(cdt, cdn, "client_status", "");
+			frappe.msgprint(__("Family Head cannot also be a member of the same Family."));
+			return;
+		}
 		if (row.member_type === "Client") {
 			frappe.db.get_value("Client", row.member_contact, "status", (r) => {
 				frappe.model.set_value(cdt, cdn, "client_status", (r && r.status) || "Active");

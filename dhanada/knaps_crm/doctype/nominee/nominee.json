@@ -14,7 +14,8 @@
   "contact_section",
   "pan",
   "mobile_no",
-  "email"
+  "email",
+  "party"
  ],
  "fields": [
   {
@@ -79,6 +80,14 @@
    "fieldname": "email",
    "fieldtype": "Data",
    "label": "Email"
+  },
+  {
+   "fieldname": "party",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Party",
+   "options": "Party",
+   "read_only": 1
   }
  ],
  "istable": 0,

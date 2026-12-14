@@ -218,6 +218,18 @@ doc_events = {
 	"WA Message": {
 		"before_insert": "dhanada.whatsapp_adapter.match_and_link_inbound_message",
 	},
+	"Client": {
+		"before_insert": "dhanada.knaps_crm.party_resolver.resolve_or_create_party",
+	},
+	"Nominee": {
+		"before_insert": "dhanada.knaps_crm.party_resolver.resolve_or_create_party",
+	},
+	"Family Member": {
+		"before_insert": "dhanada.knaps_crm.party_resolver.resolve_or_create_party",
+	},
+	"Lead": {
+		"before_insert": "dhanada.knaps_crm.party_resolver.resolve_or_create_party",
+	},
 }
 
 # Scheduled Tasks

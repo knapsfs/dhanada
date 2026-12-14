@@ -82,6 +82,15 @@ class Family(Document):
 
 			if not family_member.member_type:
 				family_member.member_type = "Client"
+			from dhanada.knaps_crm.client_sync import is_same_person
+
+			if self.family_head and is_same_person(
+				self.family_head, family_member.member_type, family_member.member_contact
+			):
+				frappe.throw(
+					_("Family Head cannot also be a member of the same Family."),
+					frappe.ValidationError,
+				)
 			if family_member.member_type == "Client":
 				family_member.client_status = "Active"
 			elif family_member.member_type == "Family Member":
