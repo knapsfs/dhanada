@@ -19,8 +19,8 @@ def _norm_mobile(val):
 def _is_strong_match(
 	c_pan, c_mob, c_email, c_name, c_dob, r_pan, r_mob, r_email, r_name, r_dob
 ):
-	if c_pan and r_pan and c_pan == r_pan:
-		return True
+	if c_pan and r_pan:
+		return c_pan == r_pan
 	if not c_name or not r_name or c_name != r_name:
 		return False
 	if c_mob and r_mob and c_mob == r_mob:

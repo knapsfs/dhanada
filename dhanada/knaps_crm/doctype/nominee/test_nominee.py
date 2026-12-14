@@ -161,3 +161,26 @@ class TestNominee(IntegrationTestCase):
 		self.assertEqual(p.pan, "ABCPV5555Z")
 		self.assertEqual(str(p.dob), "1992-08-15")
 		self.assertEqual(p.primary_email, "backfill@example.com")
+
+	def test_different_pan_with_same_mobile_creates_separate_party(self):
+		c1 = frappe.get_doc(
+			{
+				"doctype": "Client",
+				"client_name": "Same Name User",
+				"classification": "Resident",
+				"dob": "1990-01-01",
+				"primary_mobile": "+91-9899900011",
+				"pan": "ABCPV1001A",
+			}
+		).insert()
+		c2 = frappe.get_doc(
+			{
+				"doctype": "Client",
+				"client_name": "Same Name User",
+				"classification": "Resident",
+				"dob": "1990-01-01",
+				"primary_mobile": "+91-9899900011",
+				"pan": "ABCPV1001B",
+			}
+		).insert()
+		self.assertNotEqual(c1.party, c2.party)
