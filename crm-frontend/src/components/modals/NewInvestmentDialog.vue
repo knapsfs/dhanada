@@ -80,6 +80,145 @@
 			</div>
 
 			<div
+				v-else-if="form.investment_doctype === 'SIF Investment'"
+				class="grid grid-cols-1 sm:grid-cols-3 gap-4"
+			>
+				<FormControl
+					v-model="form.provider"
+					type="combobox"
+					trigger="button"
+					label="AMC / Fund House"
+					:options="providerOptions"
+				/>
+				<FormControl v-model="form.folio_number" label="Folio Number" placeholder="e.g. 91028374" />
+				<FormControl
+					v-model="form.investment_amount"
+					type="number"
+					label="Investment Amount"
+					placeholder="1000000"
+				/>
+				<FormControl
+					v-model="form.plan_type"
+					type="combobox"
+					trigger="button"
+					label="Plan"
+					:options="['Regular', 'Direct']"
+				/>
+				<FormControl
+					v-model="form.option_type"
+					type="combobox"
+					trigger="button"
+					label="Option"
+					:options="['Growth', 'IDCW']"
+				/>
+				<FormControl
+					v-model="form.holding_type"
+					type="combobox"
+					trigger="button"
+					label="Holding Type"
+					:options="holdingTypeOptions"
+				/>
+			</div>
+
+			<div
+				v-else-if="form.investment_doctype === 'PMS Investment'"
+				class="grid grid-cols-1 sm:grid-cols-3 gap-4"
+			>
+				<FormControl
+					v-model="form.provider"
+					type="combobox"
+					trigger="button"
+					label="Portfolio Manager"
+					:options="providerOptions"
+				/>
+				<FormControl v-model="form.strategy_name" label="Strategy Name" required />
+				<FormControl v-model="form.account_number" label="PMS Account Number" />
+				<FormControl
+					v-model="form.investment_amount"
+					type="number"
+					label="Initial Corpus"
+					placeholder="5000000"
+				/>
+				<FormControl
+					v-model="form.holding_type"
+					type="combobox"
+					trigger="button"
+					label="Holding Type"
+					:options="holdingTypeOptions"
+				/>
+			</div>
+
+			<div
+				v-else-if="form.investment_doctype === 'NPS Account'"
+				class="grid grid-cols-1 sm:grid-cols-3 gap-4"
+			>
+				<FormControl v-model="form.pran" label="PRAN" placeholder="12-digit PRAN" />
+				<FormControl
+					v-model="form.tier"
+					type="combobox"
+					trigger="button"
+					label="Tier"
+					:options="['Tier I', 'Tier II', 'Both']"
+				/>
+				<FormControl v-model="form.pfm" label="Pension Fund Manager (PFM)" />
+				<FormControl
+					v-model="form.investment_choice"
+					type="combobox"
+					trigger="button"
+					label="Investment Choice"
+					:options="['Auto Choice', 'Active Choice']"
+				/>
+				<FormControl
+					v-if="form.investment_choice === 'Auto Choice'"
+					v-model="form.auto_choice_lifecycle"
+					type="combobox"
+					trigger="button"
+					label="Auto Choice Lifecycle"
+					:options="['LC75', 'LC50', 'LC25']"
+				/>
+				<FormControl
+					v-model="form.contribution_amount"
+					type="number"
+					label="Contribution Amount"
+					placeholder="50000"
+				/>
+			</div>
+
+			<div
+				v-else-if="form.investment_doctype === 'AIF Investment'"
+				class="grid grid-cols-1 sm:grid-cols-3 gap-4"
+			>
+				<FormControl
+					v-model="form.provider"
+					type="combobox"
+					trigger="button"
+					label="Fund Manager / Provider"
+					:options="providerOptions"
+				/>
+				<FormControl v-model="form.fund_name" label="AIF Fund / Scheme Name" required />
+				<FormControl
+					v-model="form.aif_category"
+					type="combobox"
+					trigger="button"
+					label="AIF Category"
+					:options="['Category I', 'Category II', 'Category III']"
+				/>
+				<FormControl
+					v-model="form.commitment_amount"
+					type="number"
+					label="Commitment Amount"
+					placeholder="10000000"
+				/>
+				<FormControl
+					v-model="form.holding_type"
+					type="combobox"
+					trigger="button"
+					label="Holding Type"
+					:options="holdingTypeOptions"
+				/>
+			</div>
+
+			<div
 				v-else-if="form.investment_doctype === 'Fixed Investment'"
 				class="grid grid-cols-1 sm:grid-cols-3 gap-4"
 			>
@@ -597,6 +736,10 @@ const INVESTMENT_TYPES = [
 	"Post Office Investment",
 	"Demat Account",
 	"Insurance Policy",
+	"SIF Investment",
+	"PMS Investment",
+	"NPS Account",
+	"AIF Investment",
 ];
 
 const GUARDIAN_ELIGIBLE_DOCTYPES = ["MF Folio", "Fixed Investment", "Post Office Investment"];
@@ -605,6 +748,9 @@ const HOLDER_ELIGIBLE_DOCTYPES = [
 	"Fixed Investment",
 	"Post Office Investment",
 	"Demat Account",
+	"SIF Investment",
+	"PMS Investment",
+	"AIF Investment",
 ];
 
 const props = defineProps({

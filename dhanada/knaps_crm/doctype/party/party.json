@@ -6,8 +6,13 @@
  "field_order": [
   "party_name",
   "party_type",
-  "dob",
   "pan",
+  "individual_section",
+  "dob",
+  "gender",
+  "organization_section",
+  "date_of_incorporation",
+  "contact_section",
   "primary_mobile",
   "primary_email"
  ],
@@ -28,9 +33,40 @@
    "options": "Individual\nOrganization"
   },
   {
+   "fieldname": "individual_section",
+   "fieldtype": "Section Break",
+   "label": "Individual Details",
+   "depends_on": "eval:doc.party_type=='Individual'"
+  },
+  {
    "fieldname": "dob",
    "fieldtype": "Date",
-   "label": "Date of Birth"
+   "label": "Date of Birth",
+   "depends_on": "eval:doc.party_type=='Individual'"
+  },
+  {
+   "fieldname": "gender",
+   "fieldtype": "Select",
+   "label": "Gender",
+   "options": "\nMale\nFemale\nOther",
+   "depends_on": "eval:doc.party_type=='Individual'"
+  },
+  {
+   "fieldname": "organization_section",
+   "fieldtype": "Section Break",
+   "label": "Organization Details",
+   "depends_on": "eval:doc.party_type=='Organization'"
+  },
+  {
+   "fieldname": "date_of_incorporation",
+   "fieldtype": "Date",
+   "label": "Date of Incorporation",
+   "depends_on": "eval:doc.party_type=='Organization'"
+  },
+  {
+   "fieldname": "contact_section",
+   "fieldtype": "Section Break",
+   "label": "Contact Details"
   },
   {
    "fieldname": "pan",

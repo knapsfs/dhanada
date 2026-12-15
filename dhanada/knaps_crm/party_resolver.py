@@ -8,7 +8,9 @@ def _extract_identity(doc):
 	if dt == "Client":
 		name = getattr(doc, "client_name", None)
 		ptype = "Individual" if (getattr(doc, "type", None) or "Individual") == "Individual" else "Organization"
-		dob = getattr(doc, "dob", None)
+		dob = getattr(doc, "dob", None) if ptype == "Individual" else None
+		doi = getattr(doc, "date_of_incorporation", None) if ptype == "Organization" else None
+		gender = getattr(doc, "gender", None) if ptype == "Individual" else None
 		pan = getattr(doc, "pan", None)
 		mob = getattr(doc, "primary_mobile", None) or getattr(doc, "mobile_no", None)
 		email = getattr(doc, "primary_email", None) or getattr(doc, "email", None)
@@ -16,6 +18,8 @@ def _extract_identity(doc):
 		name = getattr(doc, "nominee_name", None)
 		ptype = "Individual"
 		dob = getattr(doc, "dob", None)
+		doi = None
+		gender = getattr(doc, "gender", None)
 		pan = getattr(doc, "pan", None)
 		mob = getattr(doc, "mobile_no", None)
 		email = getattr(doc, "email", None)
@@ -23,6 +27,8 @@ def _extract_identity(doc):
 		name = getattr(doc, "member_name", None)
 		ptype = "Individual"
 		dob = getattr(doc, "dob", None)
+		doi = None
+		gender = getattr(doc, "gender", None)
 		pan = getattr(doc, "pan", None)
 		mob = getattr(doc, "mobile_no", None)
 		email = getattr(doc, "email", None)
@@ -30,13 +36,15 @@ def _extract_identity(doc):
 		name = getattr(doc, "lead_name", None) or getattr(doc, "first_name", None)
 		ptype = "Individual"
 		dob = getattr(doc, "dob", None)
+		doi = None
+		gender = getattr(doc, "gender", None)
 		pan = getattr(doc, "pan", None)
 		mob = getattr(doc, "mobile_no", None)
 		email = getattr(doc, "email", None)
-	return (name or "").strip(), ptype, dob, _norm_pan(pan), _norm_mobile(mob), _norm_str(email)
+	return (name or "").strip(), ptype, dob, doi, gender, _norm_pan(pan), _norm_mobile(mob), _norm_str(email)
 
 
-def _backfill_party_fields(party_name, name, ptype, dob, pan, mob, email):
+def _backfill_party_fields(party_name, name, ptype, dob, doi, gender, pan, mob, email):
 	"""Populate missing identity fields on an existing Party without overwriting valid data."""
 	if not party_name:
 		return
@@ -44,7 +52,7 @@ def _backfill_party_fields(party_name, name, ptype, dob, pan, mob, email):
 	existing = frappe.db.get_value(
 		"Party",
 		party_name,
-		["party_name", "party_type", "dob", "pan", "primary_mobile", "primary_email"],
+		["party_name", "party_type", "dob", "date_of_incorporation", "gender", "pan", "primary_mobile", "primary_email"],
 		as_dict=True,
 	)
 	if not existing:
@@ -55,6 +63,10 @@ def _backfill_party_fields(party_name, name, ptype, dob, pan, mob, email):
 		updates["party_type"] = ptype
 	if not existing.dob and dob:
 		updates["dob"] = dob
+	if not existing.date_of_incorporation and doi:
+		updates["date_of_incorporation"] = doi
+	if not existing.gender and gender:
+		updates["gender"] = gender
 	if not existing.pan and pan and not frappe.db.exists("Party", {"pan": pan, "name": ["!=", party_name]}):
 		updates["pan"] = pan
 	if not existing.primary_mobile and mob:
@@ -67,9 +79,9 @@ def _backfill_party_fields(party_name, name, ptype, dob, pan, mob, email):
 
 def resolve_or_create_party(doc, method=None):
 	"""Before-insert hook for Client, Nominee, Family Member, and Lead to attach a canonical Party."""
-	name, ptype, dob, pan, mob, email = _extract_identity(doc)
+	name, ptype, dob, doi, gender, pan, mob, email = _extract_identity(doc)
 	if getattr(doc, "party", None) and frappe.db.exists("Party", doc.party):
-		_backfill_party_fields(doc.party, name, ptype, dob, pan, mob, email)
+		_backfill_party_fields(doc.party, name, ptype, dob, doi, gender, pan, mob, email)
 		return
 
 	if not name:
@@ -80,7 +92,7 @@ def resolve_or_create_party(doc, method=None):
 		existing = frappe.db.get_value("Party", {"pan": pan}, "name")
 		if existing:
 			doc.party = existing
-			_backfill_party_fields(existing, name, ptype, dob, pan, mob, email)
+			_backfill_party_fields(existing, name, ptype, dob, doi, gender, pan, mob, email)
 			return
 
 	# 2. Strong match by normalized name + (mobile / email / dob)
@@ -104,7 +116,7 @@ def resolve_or_create_party(doc, method=None):
 				dob,
 			):
 				doc.party = p.name
-				_backfill_party_fields(p.name, name, ptype, dob, pan, mob, email)
+				_backfill_party_fields(p.name, name, ptype, dob, doi, gender, pan, mob, email)
 				return
 
 	# 3. Create new Party
@@ -114,6 +126,8 @@ def resolve_or_create_party(doc, method=None):
 			"party_name": name,
 			"party_type": ptype,
 			"dob": dob,
+			"date_of_incorporation": doi,
+			"gender": gender or None,
 			"pan": pan or None,
 			"primary_mobile": mob or None,
 			"primary_email": email or None,

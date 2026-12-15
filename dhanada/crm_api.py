@@ -1895,6 +1895,38 @@ INVESTMENT_PARENT_TYPES = {
 		"amount_field": "sum_assured",
 		"status_field": "status",
 	},
+	"SIF Investment": {
+		"label": "SIF Investment",
+		"category": "SIF",
+		"provider_field": "amc",
+		"ref_field": "folio_number",
+		"amount_field": "investment_amount",
+		"status_field": "status",
+	},
+	"PMS Investment": {
+		"label": "PMS Investment",
+		"category": "PMS",
+		"provider_field": "provider",
+		"ref_field": "account_number",
+		"amount_field": "investment_amount",
+		"status_field": "status",
+	},
+	"NPS Account": {
+		"label": "NPS Account",
+		"category": "NPS",
+		"provider_field": "pfm",
+		"ref_field": "pran",
+		"amount_field": "contribution_amount",
+		"status_field": "status",
+	},
+	"AIF Investment": {
+		"label": "AIF Investment",
+		"category": "AIF",
+		"provider_field": "provider",
+		"ref_field": "fund_name",
+		"amount_field": "commitment_amount",
+		"status_field": "status",
+	},
 }
 
 
@@ -3005,6 +3037,46 @@ def create_crm_investment(investment_doctype: str, payload: dict | str | None = 
 		doc_dict["premium"] = float(data.get("premium") or 0)
 		doc_dict["period"] = int(data.get("period") or 1)
 		doc_dict["period_type"] = data.get("period_type") or "Years"
+	elif investment_doctype == "SIF Investment":
+		doc_dict["amc"] = data.get("amc") or data.get("provider")
+		doc_dict["scheme_plan"] = data.get("scheme_plan")
+		doc_dict["folio_number"] = data.get("folio_number")
+		doc_dict["plan_type"] = data.get("plan_type") or "Regular"
+		doc_dict["option_type"] = data.get("option_type") or "Growth"
+		doc_dict["investment_amount"] = float(data.get("investment_amount") or 0)
+		if data.get("investment_date"):
+			doc_dict["investment_date"] = data["investment_date"]
+		doc_dict["status"] = data.get("status") or "Active"
+	elif investment_doctype == "PMS Investment":
+		doc_dict["provider"] = data.get("provider")
+		doc_dict["strategy_name"] = data.get("strategy_name")
+		doc_dict["account_number"] = data.get("account_number")
+		doc_dict["investment_amount"] = float(data.get("investment_amount") or 0)
+		doc_dict["current_value"] = float(data.get("current_value") or 0)
+		if data.get("start_date"):
+			doc_dict["start_date"] = data["start_date"]
+		doc_dict["status"] = data.get("status") or "Active"
+	elif investment_doctype == "NPS Account":
+		doc_dict["pran"] = data.get("pran")
+		doc_dict["tier"] = data.get("tier") or "Tier I"
+		doc_dict["pfm"] = data.get("pfm")
+		doc_dict["investment_choice"] = data.get("investment_choice") or "Auto Choice"
+		if data.get("auto_choice_lifecycle"):
+			doc_dict["auto_choice_lifecycle"] = data["auto_choice_lifecycle"]
+		doc_dict["contribution_amount"] = float(data.get("contribution_amount") or 0)
+		if data.get("opening_date"):
+			doc_dict["opening_date"] = data["opening_date"]
+		doc_dict["status"] = data.get("status") or "Active"
+	elif investment_doctype == "AIF Investment":
+		doc_dict["provider"] = data.get("provider")
+		doc_dict["fund_name"] = data.get("fund_name")
+		doc_dict["aif_category"] = data.get("aif_category") or "Category II"
+		doc_dict["commitment_amount"] = float(data.get("commitment_amount") or 0)
+		doc_dict["drawdown_amount"] = float(data.get("drawdown_amount") or 0)
+		doc_dict["current_value"] = float(data.get("current_value") or 0)
+		if data.get("commitment_date"):
+			doc_dict["commitment_date"] = data["commitment_date"]
+		doc_dict["status"] = data.get("status") or "Active"
 
 	doc = frappe.get_doc(doc_dict)
 	doc.insert()
