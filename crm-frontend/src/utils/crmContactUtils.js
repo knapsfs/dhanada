@@ -66,7 +66,7 @@ export function formatContactDate(dateStr) {
 	}
 }
 
-export function formatShortDate(dateStr) {
+export function formatShortDate(dateStr, includeYear = false) {
 	if (!dateStr) return "—";
 	try {
 		const d = new Date(dateStr);
@@ -74,21 +74,39 @@ export function formatShortDate(dateStr) {
 		return d.toLocaleDateString("en-IN", {
 			day: "numeric",
 			month: "short",
+			...(includeYear ? { year: "numeric" } : {}),
 		});
 	} catch {
 		return String(dateStr);
 	}
 }
 
-export function maskMobile(mobile) {
+export function maskMobile(mobile, revealPrefix = 0) {
 	if (!mobile) return "—";
 	const digits = String(mobile).replace(/\D/g, "");
 	if (!digits) return "—";
+	if (revealPrefix > 0) {
+		let localDigits = digits;
+		if (digits.length === 12 && digits.startsWith("91")) {
+			localDigits = digits.slice(2);
+		} else if (digits.length === 11 && digits.startsWith("0")) {
+			localDigits = digits.slice(1);
+		}
+		if (localDigits.length <= revealPrefix) return "*".repeat(localDigits.length);
+		return localDigits.slice(0, revealPrefix) + "*".repeat(localDigits.length - revealPrefix);
+	}
 	if (digits.length <= 4) return "*".repeat(digits.length);
 	return "*****" + digits.slice(-4);
 }
 
-export function maskEmail(email) {
-	if (!email || !String(email).trim()) return "";
+export function maskEmail(email, revealPrefix = 0) {
+	const raw = String(email || "").trim();
+	if (!raw) return "";
+	if (revealPrefix > 0) {
+		const atIdx = raw.indexOf("@");
+		const localPart = atIdx >= 0 ? raw.slice(0, atIdx) : raw;
+		const visible = localPart.slice(0, revealPrefix);
+		return `${visible}*****@*****`;
+	}
 	return "*****@*****";
 }

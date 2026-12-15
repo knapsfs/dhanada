@@ -146,17 +146,17 @@
 						/>
 						<div class="space-y-2">
 							<div class="flex items-center gap-2 flex-wrap">
-								<Badge
-									:label="clientStatus"
-									:theme="
-										clientStatus === 'Active'
-											? 'green'
-											: clientStatus === 'Dormant'
-											? 'amber'
-											: 'gray'
-									"
-									variant="subtle"
-									size="md"
+								<Dropdown
+									:options="clientStatusOptions"
+									:button="{
+										label: clientStatus,
+										variant: 'subtle',
+										theme: clientStatusTheme,
+										size: 'sm',
+										iconRight: 'lucide-chevron-down',
+										loading: updatingStatus,
+									}"
+									:disabled="updatingStatus"
 								/>
 								<Badge
 									:label="`KYC: ${kycStatus}`"
@@ -167,16 +167,6 @@
 											? 'red'
 											: 'amber'
 									"
-									variant="subtle"
-									size="md"
-								/>
-								<Badge
-									:label="
-										submissionData?.investor_category ||
-										clientData?.investor_category ||
-										'Retail'
-									"
-									theme="blue"
 									variant="subtle"
 									size="md"
 								/>
@@ -198,12 +188,6 @@
 								>
 									{{ displayName }}
 								</h1>
-								<Badge
-									:label="clientName"
-									theme="gray"
-									variant="subtle"
-									size="md"
-								/>
 								<Badge
 									v-if="submissionData?.name"
 									:label="submissionData.name"
@@ -241,77 +225,11 @@
 									</strong>
 								</span>
 							</p>
-
-							<!-- Linked Leads -->
-							<div class="flex items-center gap-2 flex-wrap pt-1">
-								<span class="text-xs font-bold text-ink-gray-6 uppercase">
-									Linked Opportunities ({{
-										linkedLeads.length || (clientData?.lead ? 1 : 0)
-									}}):
-								</span>
-								<template v-if="linkedLeads.length > 0">
-									<Button
-										v-for="ld in linkedLeads"
-										:key="ld.name"
-										variant="outline"
-										theme="blue"
-										size="xs"
-										icon-right="lucide-external-link"
-										:label="`${ld.product_interest || 'General'} (${
-											ld.status
-										})`"
-										@click="
-											router.push(`/leads/${encodeURIComponent(ld.name)}`)
-										"
-									/>
-								</template>
-								<Button
-									v-else-if="clientData?.lead"
-									variant="outline"
-									theme="blue"
-									size="xs"
-									icon-right="lucide-external-link"
-									:label="clientData.lead"
-									@click="
-										router.push(
-											`/leads/${encodeURIComponent(clientData.lead)}`
-										)
-									"
-								/>
-								<span v-else class="text-xs text-ink-gray-5 italic"
-									>No linked leads</span
-								>
-							</div>
 						</div>
 					</div>
 
 					<!-- Vital Stats Bar -->
-					<div class="grid grid-cols-2 sm:grid-cols-3 gap-3 shrink-0">
-						<div
-							class="bg-surface-gray-1 p-3.5 rounded-6 border border-outline-gray-1"
-						>
-							<span class="text-[10px] uppercase font-bold text-ink-gray-5 block"
-								>Contact Health</span
-							>
-							<div class="mt-1">
-								<span
-									v-if="contactInfo.isOverdue"
-									class="text-xs font-bold text-ink-amber-7"
-								>
-									Overdue ({{ contactInfo.days }}d)
-								</span>
-								<span
-									v-else-if="contactInfo.status === 'never_contacted'"
-									class="text-xs text-ink-gray-6"
-								>
-									No contact yet
-								</span>
-								<span v-else class="text-xs font-bold text-ink-green-6">{{
-									contactInfo.label
-								}}</span>
-							</div>
-						</div>
-
+					<div class="grid grid-cols-2 gap-3 shrink-0">
 						<div
 							class="bg-surface-gray-1 p-3.5 rounded-6 border border-outline-gray-1"
 						>
@@ -324,7 +242,7 @@
 						</div>
 
 						<div
-							class="bg-surface-gray-1 p-3.5 rounded-6 border border-outline-gray-1 col-span-2 sm:col-span-1"
+							class="bg-surface-gray-1 p-3.5 rounded-6 border border-outline-gray-1"
 						>
 							<span class="text-[10px] uppercase font-bold text-ink-gray-5 block"
 								>Onboarding Form</span
@@ -398,20 +316,8 @@
 								<h3 class="text-sm font-bold text-ink-gray-9">
 									Personal & KYC Information
 								</h3>
-								<p class="text-xs text-ink-gray-6">
-									Identity details recorded during onboarding
-								</p>
 							</div>
 						</div>
-						<Button
-							v-if="!isEditing"
-							variant="ghost"
-							theme="blue"
-							size="xs"
-							icon-left="lucide-pencil"
-							label="Edit"
-							@click="startEdit"
-						/>
 					</div>
 
 					<div
@@ -608,9 +514,6 @@
 						</div>
 						<div>
 							<h3 class="text-sm font-bold text-ink-gray-9">Contact Details</h3>
-							<p class="text-xs text-ink-gray-6">
-								Communication coordinates verified during onboarding
-							</p>
 						</div>
 					</div>
 
@@ -702,9 +605,6 @@
 							<h3 class="text-sm font-bold text-ink-gray-9">
 								Residential / Permanent Address
 							</h3>
-							<p class="text-xs text-ink-gray-6">
-								Postal and residential address registered during onboarding
-							</p>
 						</div>
 					</div>
 
@@ -784,243 +684,6 @@
 					</div>
 				</div>
 
-				<!-- Section 4: Nominee & Guardian Details -->
-				<div
-					class="bg-surface-base rounded-7 border border-outline-gray-1 p-6 shadow-sm space-y-5"
-				>
-					<div class="flex items-center gap-2.5 border-b border-outline-gray-1 pb-4">
-						<div
-							class="w-8 h-8 rounded-5 bg-surface-amber-1 text-ink-amber-6 flex items-center justify-center"
-						>
-							<span class="lucide-shield-check size-4" aria-hidden="true" />
-						</div>
-						<div>
-							<h3 class="text-sm font-bold text-ink-gray-9">
-								Nominee & Guardian Details
-							</h3>
-							<p class="text-xs text-ink-gray-6">
-								Beneficiary nomination submitted during client onboarding
-							</p>
-						</div>
-					</div>
-
-					<div
-						class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 text-xs"
-					>
-						<FormControl
-							v-if="isEditing"
-							v-model="editForm.nominee_name"
-							label="Nominee Name"
-						/>
-						<div v-else>
-							<span class="text-[10px] font-bold text-ink-gray-6 uppercase block"
-								>Nominee Name</span
-							>
-							<p class="font-bold text-ink-gray-9 py-1">
-								{{ submissionData?.nominee_name || "—" }}
-							</p>
-						</div>
-
-						<FormControl
-							v-if="isEditing"
-							v-model="editForm.nominee_relationship"
-							type="combobox"
-							trigger="button"
-							label="Relationship"
-							:options="[
-								'Mother',
-								'Father',
-								'Spouse',
-								'Child',
-								'Brother',
-								'Sister',
-								'Other',
-							]"
-						/>
-						<div v-else>
-							<span class="text-[10px] font-bold text-ink-gray-6 uppercase block"
-								>Relationship</span
-							>
-							<p class="font-medium text-ink-gray-9 py-1">
-								{{ submissionData?.nominee_relationship || "—" }}
-							</p>
-						</div>
-
-						<FormControl
-							v-if="isEditing"
-							v-model="editForm.nominee_dob"
-							type="date"
-							label="Nominee DOB"
-						/>
-						<div v-else>
-							<span class="text-[10px] font-bold text-ink-gray-6 uppercase block"
-								>Nominee Date of Birth</span
-							>
-							<p class="font-medium text-ink-gray-9 py-1">
-								{{ formatIndianDate(submissionData?.nominee_dob) }}
-							</p>
-						</div>
-
-						<div class="flex items-end pb-1">
-							<Checkbox
-								v-if="isEditing"
-								v-model="editForm.is_nominee_minor"
-								label="Yes, Nominee is Minor"
-							/>
-							<div v-else>
-								<span class="text-[10px] font-bold text-ink-gray-6 uppercase block"
-									>Is Nominee Minor?</span
-								>
-								<Badge
-									:label="
-										submissionData?.is_nominee_minor
-											? 'Yes (Minor)'
-											: 'No (Major)'
-									"
-									:theme="submissionData?.is_nominee_minor ? 'amber' : 'gray'"
-									variant="subtle"
-									size="sm"
-									class="mt-1"
-								/>
-							</div>
-						</div>
-
-						<FormControl
-							v-if="isEditing"
-							v-model="editForm.statement_name"
-							label="Statement / Allocation"
-						/>
-						<div v-else>
-							<span class="text-[10px] font-bold text-ink-gray-6 uppercase block"
-								>Statement / Allocation</span
-							>
-							<p class="font-medium text-ink-gray-9 py-1">
-								{{ submissionData?.statement_name || "—" }}
-							</p>
-						</div>
-
-						<FormControl
-							v-if="isEditing"
-							v-model="editForm.nominee_id_type"
-							type="combobox"
-							trigger="button"
-							label="Nominee ID Type"
-							:options="['PAN', 'Aadhaar', 'Passport', 'Voter ID', 'Other']"
-						/>
-						<div v-else>
-							<span class="text-[10px] font-bold text-ink-gray-6 uppercase block"
-								>Nominee ID Type</span
-							>
-							<p class="font-medium text-ink-gray-9 py-1">
-								{{ submissionData?.nominee_id_type || "—" }}
-							</p>
-						</div>
-
-						<FormControl
-							v-if="isEditing"
-							v-model="editForm.nominee_id_number"
-							label="Nominee ID Number"
-						/>
-						<div v-else>
-							<span class="text-[10px] font-bold text-ink-gray-6 uppercase block"
-								>Nominee ID Number</span
-							>
-							<p class="font-mono font-medium text-ink-gray-9 py-1">
-								{{ submissionData?.nominee_id_number || "—" }}
-							</p>
-						</div>
-
-						<FormControl
-							v-if="isEditing"
-							v-model="editForm.nominee_mobile"
-							label="Nominee Mobile"
-						/>
-						<div v-else>
-							<span class="text-[10px] font-bold text-ink-gray-6 uppercase block"
-								>Nominee Mobile</span
-							>
-							<p class="font-medium text-ink-gray-9 py-1">
-								{{ submissionData?.nominee_mobile || "—" }}
-							</p>
-						</div>
-
-						<div class="sm:col-span-2">
-							<FormControl
-								v-if="isEditing"
-								v-model="editForm.nominee_address"
-								label="Nominee Address"
-							/>
-							<div v-else>
-								<span class="text-[10px] font-bold text-ink-gray-6 uppercase block"
-									>Nominee Address</span
-								>
-								<p class="font-medium text-ink-gray-9 py-1">
-									{{ submissionData?.nominee_address || "—" }}
-								</p>
-							</div>
-						</div>
-					</div>
-
-					<!-- Guardian Information -->
-					<div
-						v-if="
-							isEditing || editForm.is_nominee_minor || submissionData?.guardian_name
-						"
-						class="mt-4 pt-4 border-t border-outline-gray-1 space-y-3"
-					>
-						<Badge
-							label="Guardian Details (Required if Nominee is Minor)"
-							theme="amber"
-							variant="subtle"
-							size="sm"
-						/>
-						<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-							<FormControl
-								v-if="isEditing"
-								v-model="editForm.guardian_name"
-								label="Guardian Name"
-							/>
-							<div v-else>
-								<span class="text-[10px] font-bold text-ink-gray-6 uppercase block"
-									>Guardian Name</span
-								>
-								<p class="font-bold text-ink-gray-9 py-1">
-									{{ submissionData?.guardian_name || "—" }}
-								</p>
-							</div>
-							<FormControl
-								v-if="isEditing"
-								v-model="editForm.guardian_relationship"
-								label="Guardian Relationship"
-							/>
-							<div v-else>
-								<span class="text-[10px] font-bold text-ink-gray-6 uppercase block"
-									>Guardian Relationship</span
-								>
-								<p class="font-medium text-ink-gray-9 py-1">
-									{{ submissionData?.guardian_relationship || "—" }}
-								</p>
-							</div>
-							<FormControl
-								v-if="isEditing"
-								v-model="editForm.guardian_pan"
-								label="Guardian PAN"
-								@update:modelValue="
-									editForm.guardian_pan = String($event || '').toUpperCase()
-								"
-							/>
-							<div v-else>
-								<span class="text-[10px] font-bold text-ink-gray-6 uppercase block"
-									>Guardian PAN</span
-								>
-								<p class="font-mono font-medium text-ink-gray-9 py-1">
-									{{ submissionData?.guardian_pan || "—" }}
-								</p>
-							</div>
-						</div>
-					</div>
-				</div>
-
 				<!-- Section 5: Bank Account Details -->
 				<div
 					class="bg-surface-base rounded-7 border border-outline-gray-1 p-6 shadow-sm space-y-5"
@@ -1035,9 +698,6 @@
 							<h3 class="text-sm font-bold text-ink-gray-9">
 								Bank Account Information
 							</h3>
-							<p class="text-xs text-ink-gray-6">
-								Bank mandate provided for payouts & verification
-							</p>
 						</div>
 					</div>
 
@@ -1139,9 +799,6 @@
 							<h3 class="text-sm font-bold text-ink-gray-9">
 								Investment & Risk Preferences
 							</h3>
-							<p class="text-xs text-ink-gray-6">
-								Risk profiling and portfolio preferences
-							</p>
 						</div>
 					</div>
 
@@ -1982,7 +1639,7 @@ import {
 	Avatar,
 	Badge,
 	Button,
-	Checkbox,
+	Dropdown,
 	FormControl,
 	Spinner,
 	TabButtons,
@@ -2005,15 +1662,17 @@ const props = defineProps({
 const router = useRouter();
 const {
 	state,
+	loadCrmData,
 	handleClientUpdated,
 	openNewInteractionModal,
 	openNewTaskModal,
 	openNewClientModal,
 } = useCrmStore();
 
+const CLIENT_STATUSES = ["Active", "Inactive", "Deceased"];
+
 const clientData = ref(null);
 const submissionData = ref(null);
-const linkedLeads = ref([]);
 const familyMemberships = ref([]);
 const portfolio = ref({ total_count: 0 });
 const interactions = ref([]);
@@ -2029,6 +1688,7 @@ const isAddFamilyModalOpen = ref(false);
 const focusEmailComposer = ref(false);
 const loading = ref(true);
 const saving = ref(false);
+const updatingStatus = ref(false);
 const isEditing = ref(false);
 const editForm = reactive({});
 const sendFormModalOpen = ref(false);
@@ -2050,6 +1710,20 @@ const kycStatus = computed(
 	() => submissionData.value?.kyc_status || clientData.value?.kyc_status || "Pending"
 );
 const clientStatus = computed(() => clientData.value?.client_status || "Active");
+
+const clientStatusTheme = computed(() => {
+	if (clientStatus.value === "Active") return "green";
+	if (clientStatus.value === "Deceased") return "red";
+	return "amber";
+});
+
+const clientStatusOptions = computed(() =>
+	CLIENT_STATUSES.map((st) => ({
+		label: st,
+		icon: clientStatus.value === st ? "lucide-check" : undefined,
+		onClick: () => handleClientStatusChange(st),
+	}))
+);
 
 const contactInfo = computed(() =>
 	getContactStatus(
@@ -2121,7 +1795,6 @@ async function loadDetails(preserveFeedback = false) {
 		const res = await crmService.getClientDetails(props.clientName);
 		clientData.value = res.client || {};
 		submissionData.value = res.submission || null;
-		linkedLeads.value = res.linked_leads || [];
 		familyMemberships.value = res.family_memberships || [];
 		portfolio.value = res.portfolio || { total_count: 0 };
 		interactions.value = res.interactions || [];
@@ -2158,6 +1831,31 @@ function startEdit() {
 function cancelEdit() {
 	initFormData(clientData.value || {}, submissionData.value || {});
 	isEditing.value = false;
+}
+
+async function handleClientStatusChange(newStatus) {
+	if (!newStatus || newStatus === clientStatus.value || updatingStatus.value) return;
+	updatingStatus.value = true;
+	feedback.value = { type: "", message: "" };
+	try {
+		await crmService.updateClientStatus(props.clientName, newStatus);
+		const updatedClient = {
+			...(clientData.value || {}),
+			client_status: newStatus,
+			status: newStatus,
+		};
+		clientData.value = updatedClient;
+		handleClientUpdated(updatedClient);
+		toast.success(`Client status updated to ${newStatus}`);
+		await loadDetails(true);
+		loadCrmData(true).catch(() => {});
+	} catch (err) {
+		const msg = err.message || "Failed to update client status.";
+		feedback.value = { type: "error", message: msg };
+		toast.error(msg);
+	} finally {
+		updatingStatus.value = false;
+	}
 }
 
 async function saveDetails() {

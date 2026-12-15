@@ -61,8 +61,13 @@
 
 		<!-- Leads List (frappe-ui/list) -->
 		<div class="overflow-x-auto">
-			<div class="min-w-[1180px]">
-				<List :columns="leadColumns" divider="full" class="list-row-px-5">
+			<div class="min-w-[1000px]">
+				<List
+					:columns="leadColumns"
+					divider="full"
+					class="list-row-px-5"
+					style="--list-gap: 12px"
+				>
 					<ListHeader
 						class="bg-surface-gray-1 text-xs font-bold text-ink-gray-6 uppercase py-2.5"
 					>
@@ -70,7 +75,6 @@
 						<ListHeaderCell>Contact</ListHeaderCell>
 						<ListHeaderCell>Goal / Product</ListHeaderCell>
 						<ListHeaderCell>Source</ListHeaderCell>
-						<ListHeaderCell class="justify-center">Touchpoints</ListHeaderCell>
 						<ListHeaderCell>Status</ListHeaderCell>
 						<ListHeaderCell>Created</ListHeaderCell>
 						<ListHeaderCell class="justify-end">Actions</ListHeaderCell>
@@ -78,7 +82,7 @@
 
 					<!-- Column-wise Filter Row aligned to List grid -->
 					<div
-						class="grid items-start gap-2 py-2 px-5 bg-surface-gray-1/60 border-b border-outline-gray-1 text-xs"
+						class="grid items-start gap-3 py-2 px-5 bg-surface-gray-1/60 border-b border-outline-gray-1 text-xs"
 						:style="{ gridTemplateColumns: leadColumns.join(' ') }"
 					>
 						<TextInput
@@ -109,14 +113,6 @@
 							v-model="filters.source"
 							trigger="button"
 							:options="sourceFilterOptions"
-							variant="outline"
-							size="sm"
-							@update:modelValue="currentPage = 1"
-						/>
-						<Combobox
-							v-model="filters.touchpoints"
-							trigger="button"
-							:options="touchpointOptions"
 							variant="outline"
 							size="sm"
 							@update:modelValue="currentPage = 1"
@@ -212,9 +208,11 @@
 										>
 											{{ lead.lead_name }}
 										</div>
-										<div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+										<div
+											v-if="contactInfo(lead).isOverdue"
+											class="flex items-center gap-1.5 mt-0.5 flex-wrap"
+										>
 											<Badge
-												v-if="contactInfo(lead).isOverdue"
 												:label="contactInfo(lead).label"
 												theme="amber"
 												variant="subtle"
@@ -227,18 +225,7 @@
 													/>
 												</template>
 											</Badge>
-											<span v-else class="text-[11px] text-ink-gray-5">{{
-												contactInfo(lead).label
-											}}</span>
 										</div>
-										<p
-											v-if="lead.latest_remark"
-											class="text-xs text-ink-gray-6 italic mt-1 line-clamp-1"
-										>
-											<span class="font-semibold not-italic text-ink-gray-9"
-												>Remark: </span
-											>{{ lead.latest_remark }}
-										</p>
 									</div>
 								</ListCell>
 
@@ -248,10 +235,10 @@
 								>
 									<div class="min-w-0">
 										<div class="font-semibold text-ink-gray-9">
-											{{ maskMobile(lead.mobile_no) }}
+											{{ maskMobile(lead.mobile_no, 4) }}
 										</div>
 										<div class="text-xs text-ink-gray-6 truncate">
-											{{ maskEmail(lead.email) }}
+											{{ maskEmail(lead.email, 4) }}
 										</div>
 									</div>
 								</ListCell>
@@ -277,25 +264,6 @@
 								</ListCell>
 
 								<ListCell
-									class="justify-center cursor-pointer"
-									@click="router.push(`/leads/${encodeURIComponent(lead.name)}`)"
-								>
-									<Badge
-										:label="String(lead.interaction_count || 0)"
-										theme="gray"
-										variant="subtle"
-										size="sm"
-									>
-										<template #prefix>
-											<span
-												class="lucide-message-square size-3 text-ink-blue-6"
-												aria-hidden="true"
-											/>
-										</template>
-									</Badge>
-								</ListCell>
-
-								<ListCell
 									class="cursor-pointer"
 									@click="router.push(`/leads/${encodeURIComponent(lead.name)}`)"
 								>
@@ -311,7 +279,7 @@
 									class="cursor-pointer text-ink-gray-6 text-xs"
 									@click="router.push(`/leads/${encodeURIComponent(lead.name)}`)"
 								>
-									{{ formatShortDate(lead.creation) }}
+									{{ formatShortDate(lead.creation, true) }}
 								</ListCell>
 
 								<ListCell class="justify-end">
@@ -447,14 +415,13 @@ const router = useRouter();
 const { state, openNewLeadModal, handleLeadDeleted } = useCrmStore();
 
 const leadColumns = [
-	"minmax(200px, 1.8fr)",
-	"minmax(160px, 1.4fr)",
-	"minmax(150px, 1.2fr)",
-	"125px",
-	"125px",
-	"130px",
-	"160px",
-	"110px",
+	"minmax(155px, 1fr)",
+	"minmax(145px, 1fr)",
+	"minmax(155px, 1fr)",
+	"minmax(125px, 1fr)",
+	"minmax(115px, 1fr)",
+	"minmax(115px, 1fr)",
+	"104px",
 ];
 
 const BASE_STATUS_OPTIONS = [
@@ -471,7 +438,6 @@ const filters = reactive({
 	contact: "",
 	product: "All",
 	source: "All",
-	touchpoints: "All",
 	status: state.statusFilter || "All",
 	createdPreset: "all",
 	createdFrom: "",
@@ -480,12 +446,6 @@ const filters = reactive({
 
 const currentPage = ref(1);
 const pageSize = ref(15);
-
-const touchpointOptions = [
-	{ label: "All", value: "All" },
-	{ label: "With Touchpoints", value: "with" },
-	{ label: "Without Touchpoints", value: "without" },
-];
 
 const createdPresetOptions = [
 	{ label: "All Time", value: "all" },
@@ -540,7 +500,6 @@ const activeFilterCount = computed(() => {
 	if (filters.contact.trim()) count++;
 	if (filters.product !== "All") count++;
 	if (filters.source !== "All") count++;
-	if (filters.touchpoints !== "All") count++;
 	if (filters.status !== "All") count++;
 	if (filters.createdPreset !== "all") count++;
 	return count;
@@ -622,11 +581,6 @@ const filteredLeads = computed(() => {
 				return false;
 		}
 
-		if (filters.touchpoints === "with" && Number(lead.interaction_count || 0) <= 0)
-			return false;
-		if (filters.touchpoints === "without" && Number(lead.interaction_count || 0) > 0)
-			return false;
-
 		if (filters.status !== "All" && lead.status !== filters.status) return false;
 
 		if (
@@ -685,7 +639,6 @@ function resetAllFilters() {
 	filters.contact = "";
 	filters.product = "All";
 	filters.source = "All";
-	filters.touchpoints = "All";
 	filters.status = "All";
 	filters.createdPreset = "all";
 	filters.createdFrom = "";

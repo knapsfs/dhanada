@@ -178,6 +178,14 @@ export const crmService = {
 			payload,
 		}),
 
+	updateClientStatus: (clientName, status) =>
+		fetchCrmApi("/api/method/frappe.client.set_value", "POST", {
+			doctype: "Client",
+			name: clientName,
+			fieldname: "status",
+			value: status,
+		}),
+
 	getTasks: (params = {}) => {
 		const cleanParams = Object.fromEntries(
 			Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== "")

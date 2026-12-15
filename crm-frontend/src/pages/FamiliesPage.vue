@@ -3,22 +3,13 @@
 		<!-- Top Toolbar -->
 		<div class="crm-card p-4 sm:p-5 flex items-center justify-between gap-4 flex-wrap">
 			<div class="flex items-center gap-3 flex-wrap">
-				<TabButtons
-					v-model="activeSubView"
-					:options="[
-						{ value: 'families', label: `Families (${filteredFamilies.length})` },
-						{ value: 'members', label: `Family Members (${filteredMembers.length})` },
-					]"
-					variant="subtle"
-					size="sm"
-				/>
-				<div class="min-w-[220px] sm:w-72">
+				<div class="min-w-[240px] sm:w-80">
 					<TextInput
 						v-model="searchTerm"
 						type="search"
 						size="md"
 						variant="outline"
-						placeholder="Search family, head, PAN, member..."
+						placeholder="Search family, head, member..."
 					>
 						<template #prefix>
 							<span
@@ -50,15 +41,15 @@
 			</div>
 		</div>
 
-		<!-- TAB 1: FAMILIES DIRECTORY & PROFILE -->
-		<div v-if="activeSubView === 'families'" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+		<!-- FAMILIES DIRECTORY & PROFILE -->
+		<div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
 			<!-- Families List -->
 			<div class="lg:col-span-5 crm-card overflow-hidden flex flex-col">
 				<div
 					class="px-5 py-3.5 border-b border-outline-gray-1 bg-surface-gray-1 flex items-center justify-between"
 				>
 					<h3 class="text-xs font-bold uppercase tracking-wider text-ink-gray-7">
-						Family Groups
+						Families
 					</h3>
 					<span class="text-xs font-semibold text-ink-gray-6">
 						{{ filteredFamilies.length }} total
@@ -281,93 +272,6 @@
 						</div>
 					</div>
 				</template>
-			</div>
-		</div>
-
-		<!-- TAB 2: STANDALONE FAMILY MEMBERS DIRECTORY -->
-		<div v-else class="crm-card overflow-hidden">
-			<div
-				class="px-5 py-3.5 border-b border-outline-gray-1 bg-surface-gray-1 flex items-center justify-between"
-			>
-				<h3 class="text-xs font-bold uppercase tracking-wider text-ink-gray-7">
-					Family Member Records (Independent &amp; Client-Linked)
-				</h3>
-				<span class="text-xs text-ink-gray-6">
-					Showing <strong>{{ filteredMembers.length }}</strong> records
-				</span>
-			</div>
-
-			<div class="overflow-x-auto">
-				<div class="min-w-[820px]">
-					<div
-						v-if="filteredMembers.length === 0"
-						class="py-12 text-center text-xs text-ink-gray-5"
-					>
-						No Family Member records found.
-					</div>
-					<div v-else class="divide-y divide-outline-gray-1">
-						<div
-							v-for="fm in filteredMembers"
-							:key="fm.name"
-							class="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-surface-blue-1/30 transition-colors"
-						>
-							<div class="min-w-0 space-y-1">
-								<div class="flex items-center gap-2 flex-wrap">
-									<span class="text-sm font-bold text-ink-gray-9">
-										{{ fm.member_name }}
-									</span>
-									<Badge
-										v-if="fm.relation"
-										:label="fm.relation"
-										theme="blue"
-										variant="subtle"
-										size="sm"
-									/>
-									<ClientStatusBadge :status="fm.status" />
-								</div>
-								<div
-									class="text-xs text-ink-gray-6 flex items-center gap-2 flex-wrap"
-								>
-									<span v-if="fm.pan">PAN: {{ fm.pan }}</span>
-									<span v-if="fm.mobile_no">· {{ fm.mobile_no }}</span>
-									<span v-if="fm.email">· {{ fm.email }}</span>
-									<span v-if="fm.dob">· DOB: {{ fm.dob }}</span>
-									<span v-if="fm.families?.length">
-										· Families:
-										<strong class="text-ink-gray-8">
-											{{ fm.families.map((f) => f.family_name).join(", ") }}
-										</strong>
-									</span>
-								</div>
-							</div>
-
-							<div class="flex items-center gap-2 shrink-0">
-								<Button
-									v-if="fm.linked_client"
-									variant="outline"
-									theme="blue"
-									size="xs"
-									icon-right="lucide-external-link"
-									:label="`Linked: ${fm.linked_client_name || fm.linked_client}`"
-									@click="
-										router.push(
-											`/clients/${encodeURIComponent(fm.linked_client)}`
-										)
-									"
-								/>
-								<Button
-									v-else
-									variant="solid"
-									theme="blue"
-									size="xs"
-									icon-left="lucide-user-plus"
-									label="Convert to Client"
-									@click="handleConvertStandaloneMember(fm)"
-								/>
-							</div>
-						</div>
-					</div>
-				</div>
 			</div>
 		</div>
 
@@ -610,7 +514,6 @@ import {
 	ErrorMessage,
 	FormControl,
 	Spinner,
-	TabButtons,
 	TextInput,
 	toast,
 } from "frappe-ui";
@@ -627,7 +530,6 @@ const route = useRoute();
 const router = useRouter();
 const { state, loadCrmData, openNewClientModal, handleClientCreated } = useCrmStore();
 
-const activeSubView = ref("families");
 const searchTerm = ref("");
 const selectedFamily = ref(null);
 const selectedFamilyDetail = ref(null);
@@ -677,18 +579,6 @@ const filteredFamilies = computed(() => {
 			(f.family_name && f.family_name.toLowerCase().includes(q)) ||
 			(f.family_head_name && f.family_head_name.toLowerCase().includes(q)) ||
 			(f.members || []).some((m) => m.display_name?.toLowerCase().includes(q))
-	);
-});
-
-const filteredMembers = computed(() => {
-	const q = (searchTerm.value || state.searchQuery || "").trim().toLowerCase();
-	if (!q) return state.familyMembers || [];
-	return (state.familyMembers || []).filter(
-		(m) =>
-			(m.member_name && m.member_name.toLowerCase().includes(q)) ||
-			(m.pan && m.pan.toLowerCase().includes(q)) ||
-			(m.mobile_no && m.mobile_no.toLowerCase().includes(q)) ||
-			(m.email && m.email.toLowerCase().includes(q))
 	);
 });
 
@@ -812,20 +702,6 @@ function handleConvertFamilyMember(member) {
 		},
 		sourceDoctype: "Family Member",
 		sourceName: member.member_contact,
-	});
-}
-
-function handleConvertStandaloneMember(fm) {
-	openNewClientModal({
-		prefill: {
-			client_name: fm.member_name,
-			dob: fm.dob || "",
-			pan: fm.pan || "",
-			primary_mobile: fm.mobile_no || "",
-			primary_email: fm.email || "",
-		},
-		sourceDoctype: "Family Member",
-		sourceName: fm.name,
 	});
 }
 

@@ -1,28 +1,47 @@
 <template>
 	<div class="crm-card overflow-hidden flex flex-col">
-		<!-- Top Search Bar -->
+		<!-- Top Action & Filter Bar -->
 		<div
-			class="p-4 sm:p-5 border-b border-outline-gray-1 flex items-center justify-between gap-4 flex-wrap"
+			class="p-4 sm:p-5 border-b border-outline-gray-1 flex flex-col sm:flex-row items-center justify-between gap-4"
 		>
-			<div class="flex-1 min-w-[240px] max-w-md">
-				<TextInput
-					v-model="searchTerm"
-					type="search"
-					size="md"
-					variant="outline"
-					placeholder="Search by client name, mobile, PAN, or email..."
-				>
-					<template #prefix>
-						<span class="lucide-search size-3.5 text-ink-gray-5" aria-hidden="true" />
-					</template>
-				</TextInput>
+			<div class="flex items-center gap-3 flex-wrap w-full sm:w-auto">
+				<div class="flex items-center gap-2">
+					<span class="text-xs font-bold text-ink-gray-9 uppercase">All Clients</span>
+					<Badge
+						:label="`${filteredClients.length} ${
+							filteredClients.length === 1 ? 'client' : 'clients'
+						}`"
+						theme="blue"
+						variant="subtle"
+						size="sm"
+					/>
+				</div>
+
+				<div v-if="activeFilterCount > 0" class="flex items-center gap-2">
+					<Badge
+						:label="`${activeFilterCount} ${
+							activeFilterCount === 1 ? 'filter' : 'filters'
+						} active`"
+						theme="amber"
+						variant="subtle"
+						size="sm"
+					>
+						<template #prefix>
+							<span class="lucide-filter size-3" aria-hidden="true" />
+						</template>
+					</Badge>
+					<Button
+						variant="ghost"
+						theme="red"
+						size="xs"
+						icon-left="lucide-rotate-ccw"
+						label="Reset All"
+						@click="resetAllFilters"
+					/>
+				</div>
 			</div>
 
-			<div class="flex items-center gap-3 flex-wrap">
-				<div class="text-xs font-semibold text-ink-gray-6">
-					Showing
-					<strong class="text-ink-gray-9">{{ filteredClients.length }}</strong> Clients
-				</div>
+			<div class="flex items-center gap-2 w-full sm:w-auto justify-end flex-wrap">
 				<Button
 					variant="solid"
 					theme="blue"
@@ -36,25 +55,108 @@
 
 		<!-- Clients List (frappe-ui/list) -->
 		<div class="overflow-x-auto">
-			<div class="min-w-[980px]">
-				<List :columns="clientColumns" divider="full" class="list-row-px-5">
+			<div class="min-w-[880px]">
+				<List
+					:columns="clientColumns"
+					divider="full"
+					class="list-row-px-5"
+					style="--list-gap: 12px"
+				>
 					<ListHeader
 						class="bg-surface-gray-1 text-xs font-bold text-ink-gray-6 uppercase py-2.5"
 					>
 						<ListHeaderCell>Client</ListHeaderCell>
 						<ListHeaderCell>Contact</ListHeaderCell>
 						<ListHeaderCell>PAN &amp; KYC</ListHeaderCell>
-						<ListHeaderCell>Family Role</ListHeaderCell>
 						<ListHeaderCell>Category</ListHeaderCell>
 						<ListHeaderCell>Status</ListHeaderCell>
 						<ListHeaderCell class="justify-end">Actions</ListHeaderCell>
 					</ListHeader>
 
+					<!-- Column-wise Filter Row aligned to List grid -->
 					<div
-						v-if="filteredClients.length === 0"
-						class="py-12 text-center text-xs text-ink-gray-5 font-medium"
+						class="grid items-start gap-3 py-2 px-5 bg-surface-gray-1/60 border-b border-outline-gray-1 text-xs"
+						:style="{ gridTemplateColumns: clientColumns.join(' ') }"
 					>
-						{{ state.loading ? "Loading clients..." : "No clients found in records." }}
+						<TextInput
+							v-model="filters.client"
+							type="search"
+							size="sm"
+							variant="outline"
+							placeholder="Search name/ID..."
+						/>
+						<TextInput
+							v-model="filters.contact"
+							type="search"
+							size="sm"
+							variant="outline"
+							placeholder="Mobile / email..."
+						/>
+						<TextInput
+							v-model="filters.panKyc"
+							type="search"
+							size="sm"
+							variant="outline"
+							placeholder="PAN / KYC..."
+						/>
+						<Combobox
+							v-model="filters.category"
+							trigger="button"
+							:options="categoryFilterOptions"
+							variant="outline"
+							size="sm"
+						/>
+						<Combobox
+							v-model="filters.status"
+							trigger="button"
+							:options="statusFilterOptions"
+							variant="outline"
+							size="sm"
+						/>
+						<div class="flex justify-end items-center h-7">
+							<Button
+								v-if="activeFilterCount > 0"
+								variant="subtle"
+								theme="red"
+								size="xs"
+								icon-left="lucide-rotate-ccw"
+								label="Reset"
+								@click="resetAllFilters"
+							/>
+							<span v-else class="text-ink-gray-4 text-xs select-none">—</span>
+						</div>
+					</div>
+
+					<div v-if="filteredClients.length === 0" class="py-12 text-center">
+						<div class="flex flex-col items-center justify-center gap-2">
+							<div
+								class="w-10 h-10 rounded-full bg-surface-gray-2 flex items-center justify-center text-ink-gray-6"
+							>
+								<span class="lucide-filter size-4" aria-hidden="true" />
+							</div>
+							<p class="text-sm font-semibold text-ink-gray-9">
+								{{
+									state.loading
+										? "Loading clients..."
+										: activeFilterCount > 0
+										? "No clients match the selected filters"
+										: "No clients found in records."
+								}}
+							</p>
+							<p v-if="activeFilterCount > 0" class="text-xs text-ink-gray-6">
+								Try adjusting your search criteria or resetting filters
+							</p>
+							<Button
+								v-if="activeFilterCount > 0"
+								variant="solid"
+								theme="blue"
+								size="sm"
+								icon-left="lucide-rotate-ccw"
+								label="Reset All Filters"
+								class="mt-2"
+								@click="resetAllFilters"
+							/>
+						</div>
 					</div>
 
 					<ListRows v-else :items="filteredClients" row-key="name">
@@ -75,9 +177,11 @@
 										>
 											{{ client.client_name }}
 										</div>
-										<div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+										<div
+											v-if="contactInfo(client).isOverdue"
+											class="flex items-center gap-1.5 mt-0.5 flex-wrap"
+										>
 											<Badge
-												v-if="contactInfo(client).isOverdue"
 												:label="contactInfo(client).label"
 												theme="amber"
 												variant="subtle"
@@ -90,9 +194,6 @@
 													/>
 												</template>
 											</Badge>
-											<span v-else class="text-[11px] text-ink-gray-5">{{
-												contactInfo(client).label
-											}}</span>
 										</div>
 										<p
 											v-if="client.latest_remark"
@@ -113,10 +214,10 @@
 								>
 									<div class="min-w-0">
 										<div class="font-semibold text-ink-gray-9">
-											{{ maskMobile(client.mobile_no) }}
+											{{ maskMobile(client.mobile_no, 4) }}
 										</div>
 										<div class="text-xs text-ink-gray-6 truncate">
-											{{ maskEmail(client.email) }}
+											{{ maskEmail(client.email, 4) }}
 										</div>
 									</div>
 								</ListCell>
@@ -144,25 +245,6 @@
 											size="sm"
 										/>
 									</div>
-								</ListCell>
-
-								<ListCell
-									class="cursor-pointer"
-									@click="
-										router.push(`/clients/${encodeURIComponent(client.name)}`)
-									"
-								>
-									<span
-										v-if="client.family"
-										class="inline-flex items-center gap-1.5 font-semibold text-ink-gray-9"
-									>
-										<span
-											class="lucide-users size-3.5 text-[#032e92]"
-											aria-hidden="true"
-										/>
-										<span>{{ client.family_role || "Member" }}</span>
-									</span>
-									<span v-else class="text-ink-gray-6">Individual</span>
 								</ListCell>
 
 								<ListCell
@@ -417,9 +499,19 @@
 </template>
 
 <script setup>
-import { ref, computed } from "vue";
+import { reactive, ref, computed } from "vue";
 import { useRouter } from "vue-router";
-import { Alert, Badge, Button, Dialog, FormControl, TextInput, Tooltip, toast } from "frappe-ui";
+import {
+	Alert,
+	Badge,
+	Button,
+	Combobox,
+	Dialog,
+	FormControl,
+	TextInput,
+	Tooltip,
+	toast,
+} from "frappe-ui";
 import { List, ListCell, ListHeader, ListHeaderCell, ListRow, ListRows } from "frappe-ui/list";
 import { useCrmStore } from "../composables/useCrmStore";
 import { crmService } from "../services/crmService";
@@ -437,16 +529,21 @@ const router = useRouter();
 const { state, handleClientUpdated, openNewClientModal } = useCrmStore();
 
 const clientColumns = [
-	"minmax(220px, 2fr)",
-	"minmax(175px, 1.4fr)",
-	"minmax(145px, 1.2fr)",
-	"120px",
-	"105px",
-	"95px",
-	"175px",
+	"minmax(155px, 1fr)",
+	"minmax(145px, 1fr)",
+	"minmax(145px, 1fr)",
+	"minmax(130px, 1fr)",
+	"minmax(120px, 1fr)",
+	"150px",
 ];
 
-const searchTerm = ref("");
+const filters = reactive({
+	client: "",
+	contact: "",
+	panKyc: "",
+	category: "All",
+	status: "All",
+});
 const selectedClientForRemark = ref(null);
 const isRemarkModalOpen = ref(false);
 const remarkText = ref("");
@@ -460,17 +557,95 @@ const isEmailModalOpen = ref(false);
 const selectedClientForWhatsApp = ref(null);
 const isWhatsAppModalOpen = ref(false);
 
+const categoryFilterOptions = computed(() => {
+	const set = new Set();
+	(state.clients || []).forEach((c) => {
+		set.add((c.investor_category || "Retail").trim());
+	});
+	return [
+		{ label: "All Categories", value: "All" },
+		...Array.from(set)
+			.sort()
+			.map((cat) => ({ label: cat, value: cat })),
+	];
+});
+
+const statusFilterOptions = computed(() => {
+	const set = new Set(["Active", "Inactive", "Deceased"]);
+	(state.clients || []).forEach((c) => {
+		if (c.client_status?.trim()) set.add(c.client_status.trim());
+	});
+	return [
+		{ label: "All Statuses", value: "All" },
+		...Array.from(set).map((st) => ({ label: st, value: st })),
+	];
+});
+
+const activeFilterCount = computed(() => {
+	let count = 0;
+	if (filters.client.trim()) count++;
+	if (filters.contact.trim()) count++;
+	if (filters.panKyc.trim()) count++;
+	if (filters.category !== "All") count++;
+	if (filters.status !== "All") count++;
+	return count;
+});
+
+function resetAllFilters() {
+	filters.client = "";
+	filters.contact = "";
+	filters.panKyc = "";
+	filters.category = "All";
+	filters.status = "All";
+	state.searchQuery = "";
+}
+
 const filteredClients = computed(() => {
-	const q = (searchTerm.value || state.searchQuery).trim().toLowerCase();
-	if (!q) return state.clients;
-	return state.clients.filter(
-		(c) =>
-			(c.client_name && c.client_name.toLowerCase().includes(q)) ||
-			(c.email && c.email.toLowerCase().includes(q)) ||
-			(c.mobile_no && c.mobile_no.includes(q)) ||
-			(c.pan && c.pan.toLowerCase().includes(q)) ||
-			(c.name && c.name.toLowerCase().includes(q))
-	);
+	return (state.clients || []).filter((c) => {
+		if (filters.client.trim()) {
+			const q = filters.client.trim().toLowerCase();
+			const nameMatch = c.client_name && c.client_name.toLowerCase().includes(q);
+			const idMatch = c.name && c.name.toLowerCase().includes(q);
+			if (!nameMatch && !idMatch) return false;
+		}
+
+		if (filters.contact.trim()) {
+			const q = filters.contact.trim().toLowerCase();
+			const m = c.mobile_no && String(c.mobile_no).toLowerCase().includes(q);
+			const e = c.email && c.email.toLowerCase().includes(q);
+			if (!m && !e) return false;
+		}
+
+		if (filters.panKyc.trim()) {
+			const q = filters.panKyc.trim().toLowerCase();
+			const panMatch = c.pan && c.pan.toLowerCase().includes(q);
+			const kycVal = (c.kyc_status || "Pending").toLowerCase();
+			if (!panMatch && !kycVal.includes(q)) return false;
+		}
+
+		if (filters.category !== "All") {
+			const cat = (c.investor_category || "Retail").trim().toLowerCase();
+			if (cat !== filters.category.toLowerCase()) return false;
+		}
+
+		if (filters.status !== "All") {
+			const st = (c.client_status || "Active").trim();
+			if (st !== filters.status) return false;
+		}
+
+		if (state.searchQuery.trim()) {
+			const q = state.searchQuery.trim().toLowerCase();
+			const matchesGlobal =
+				(c.client_name && c.client_name.toLowerCase().includes(q)) ||
+				(c.email && c.email.toLowerCase().includes(q)) ||
+				(c.mobile_no && String(c.mobile_no).toLowerCase().includes(q)) ||
+				(c.pan && c.pan.toLowerCase().includes(q)) ||
+				(c.name && c.name.toLowerCase().includes(q));
+			if (!matchesGlobal) return false;
+		}
+
+		return true;
+	});
 });
 
 function contactInfo(client) {

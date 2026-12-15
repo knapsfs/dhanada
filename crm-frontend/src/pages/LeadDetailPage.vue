@@ -21,23 +21,6 @@
 						@click="router.push('/leads')"
 					/>
 
-					<div
-						class="flex items-center gap-1.5 bg-surface-base px-2.5 py-1 rounded-5 border border-outline-gray-1"
-					>
-						<span class="font-mono text-xs font-bold text-ink-gray-7">{{
-							leadData?.name || leadName
-						}}</span>
-						<Tooltip text="Copy Lead ID">
-							<Button
-								variant="ghost"
-								theme="gray"
-								size="xs"
-								:icon="copiedField === 'leadId' ? 'lucide-check' : 'lucide-copy'"
-								@click="copyText(leadData?.name || leadName, 'leadId')"
-							/>
-						</Tooltip>
-					</div>
-
 					<div class="flex items-center gap-2">
 						<span class="text-xs font-semibold text-ink-gray-6 hidden sm:inline"
 							>Stage:</span
@@ -214,13 +197,6 @@
 									size="md"
 								/>
 								<Badge
-									v-if="leadData?.source"
-									:label="`Source: ${leadData.source}`"
-									theme="gray"
-									variant="subtle"
-									size="md"
-								/>
-								<Badge
 									v-if="leadData?.product_interest"
 									:label="leadData.product_interest"
 									theme="blue"
@@ -239,48 +215,12 @@
 								class="text-xs text-ink-gray-6 font-medium flex items-center gap-3 flex-wrap"
 							>
 								<span>Created on {{ formattedCreatedDate }}</span>
-								<span>•</span>
-								<span
-									>City:
-									<strong class="text-ink-gray-9">{{
-										leadData?.city || "Not Specified"
-									}}</strong></span
-								>
 							</p>
 						</div>
 					</div>
 
-					<!-- 3 Quick Metrics -->
-					<div class="grid grid-cols-2 sm:grid-cols-3 gap-3 shrink-0">
-						<div
-							class="bg-surface-gray-1 p-3.5 rounded-6 border border-outline-gray-1"
-						>
-							<span class="text-[10px] uppercase font-bold text-ink-gray-5 block"
-								>Contact Health</span
-							>
-							<div class="mt-1">
-								<span
-									v-if="contactInfo.isOverdue"
-									class="text-xs font-bold text-ink-amber-7 flex items-center gap-1"
-								>
-									<span
-										class="lucide-alert-triangle size-3.5"
-										aria-hidden="true"
-									/>
-									Overdue ({{ contactInfo.days }}d)
-								</span>
-								<span
-									v-else-if="contactInfo.status === 'never_contacted'"
-									class="text-xs font-medium text-ink-gray-6"
-								>
-									No contact yet
-								</span>
-								<span v-else class="text-xs font-bold text-ink-green-6">{{
-									contactInfo.label
-								}}</span>
-							</div>
-						</div>
-
+					<!-- 2 Quick Metrics -->
+					<div class="grid grid-cols-2 gap-3 shrink-0">
 						<div
 							class="bg-surface-gray-1 p-3.5 rounded-6 border border-outline-gray-1"
 						>
@@ -293,7 +233,7 @@
 						</div>
 
 						<div
-							class="bg-surface-gray-1 p-3.5 rounded-6 border border-outline-gray-1 col-span-2 sm:col-span-1"
+							class="bg-surface-gray-1 p-3.5 rounded-6 border border-outline-gray-1"
 						>
 							<span class="text-[10px] uppercase font-bold text-ink-gray-5 block"
 								>Touchpoints</span
@@ -311,7 +251,7 @@
 			<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 				<!-- LEFT 8 Cols -->
 				<div class="lg:col-span-8 space-y-6">
-					<!-- Contact Health & Latest Remark -->
+					<!-- Latest Remark -->
 					<div
 						class="bg-surface-base rounded-7 border border-outline-gray-1 p-5 sm:p-6 shadow-sm space-y-4"
 					>
@@ -327,11 +267,9 @@
 								</div>
 								<div>
 									<h3 class="text-sm font-bold text-ink-gray-9">
-										Contact Health & Latest Remark
+										Latest Remark
 									</h3>
-									<p class="text-xs text-ink-gray-5">
-										Track communication and maintain advisor compliance
-									</p>
+									
 								</div>
 							</div>
 
@@ -357,32 +295,25 @@
 						/>
 
 						<div
+							v-if="leadData?.latest_remark"
 							class="bg-surface-gray-1 rounded-6 p-4 border border-outline-gray-1 text-xs"
 						>
-							<template v-if="leadData?.latest_remark">
-								<p
-									class="text-ink-gray-9 font-medium leading-relaxed whitespace-pre-wrap text-sm italic"
-								>
-									"{{ leadData.latest_remark }}"
-								</p>
-								<div
-									class="mt-3 pt-3 border-t border-outline-gray-1 flex items-center justify-between gap-3 text-xs text-ink-gray-6 flex-wrap"
-								>
-									<span
-										>Contacted by:
-										<strong class="text-ink-gray-9">{{
-											leadData.last_contacted_by || "Team Member"
-										}}</strong></span
-									>
-									<span>{{
-										formatContactDate(leadData.last_contacted_on)
-									}}</span>
-								</div>
-							</template>
-							<p v-else class="text-ink-gray-5 italic py-2">
-								No contact remark recorded yet. Enter a remark below to record
-								contact and reset the compliance timer.
+							<p
+								class="text-ink-gray-9 font-medium leading-relaxed whitespace-pre-wrap text-sm italic"
+							>
+								"{{ leadData.latest_remark }}"
 							</p>
+							<div
+								class="mt-3 pt-3 border-t border-outline-gray-1 flex items-center justify-between gap-3 text-xs text-ink-gray-6 flex-wrap"
+							>
+								<span
+									>Contacted by:
+									<strong class="text-ink-gray-9">{{
+										leadData.last_contacted_by || "Team Member"
+									}}</strong></span
+								>
+								<span>{{ formatContactDate(leadData.last_contacted_on) }}</span>
+							</div>
 						</div>
 
 						<form class="space-y-3" @submit.prevent="handleSaveRemark">
