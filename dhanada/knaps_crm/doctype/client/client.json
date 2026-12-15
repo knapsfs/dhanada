@@ -482,7 +482,7 @@
    "fieldname": "investment_objectives",
    "fieldtype": "Select",
    "label": "Investment Objectives",
-   "options": "\nWealth Creation\nCapital Preservation\nRegular Income\nTax Planning\nRetirement Planning"
+   "options": "\nWealth Creation\nWealth Accumulation\nCapital Preservation\nRegular Income\nIncome Generation\nAggressive Growth\nTax Planning\nRetirement Planning"
   },
   {
    "fieldname": "column_break_inv",
@@ -492,7 +492,7 @@
    "fieldname": "investment_horizon",
    "fieldtype": "Select",
    "label": "Investment Horizon",
-   "options": "\nShort Term (< 1 Year)\nMedium Term (1-3 Years)\nLong Term (3-5 Years)\nVery Long Term (5+ Years)"
+   "options": "\nShort Term (< 1 Year)\nShort Term (< 1 year)\nMedium Term (1-3 Years)\nMedium Term (1-3 years)\nLong Term (3-5 Years)\nLong Term (3-5 years)\nVery Long Term (5+ Years)\nVery Long Term (5+ years)"
   },
   {
    "fieldname": "investment_experience",

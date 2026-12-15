@@ -336,14 +336,7 @@
 							<p class="font-bold text-ink-gray-9 py-1">{{ displayName }}</p>
 						</div>
 
-						<FormControl
-							v-if="isEditing"
-							v-model="editForm.pan"
-							label="PAN Number"
-							placeholder="ABCDE1234F"
-							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
-						/>
-						<div v-else>
+						<div>
 							<span class="text-[10px] font-bold text-ink-gray-6 uppercase block"
 								>PAN Number</span
 							>

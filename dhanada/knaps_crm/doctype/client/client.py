@@ -285,6 +285,14 @@ class Client(Document):
 				)
 
 	def validate_pan(self):
+		if not self.is_new():
+			db_pan = frappe.db.get_value("Client", self.name, "pan")
+			if db_pan and (self.pan or "").strip().upper() != db_pan.strip().upper():
+				frappe.throw(
+					_("PAN Number cannot be changed after Client creation."),
+					frappe.ValidationError,
+				)
+
 		if not self.pan:
 			return
 
