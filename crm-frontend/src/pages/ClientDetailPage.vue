@@ -1435,6 +1435,38 @@
 								(portfolio.insurance_policies || []).length
 							}}</span>
 						</div>
+						<div class="bg-surface-gray-1 p-3 rounded-6 border border-outline-gray-1">
+							<span class="text-[10px] font-bold uppercase text-ink-gray-5 block"
+								>SIF</span
+							>
+							<span class="text-base font-extrabold text-ink-gray-9">{{
+								(portfolio.sif_investments || []).length
+							}}</span>
+						</div>
+						<div class="bg-surface-gray-1 p-3 rounded-6 border border-outline-gray-1">
+							<span class="text-[10px] font-bold uppercase text-ink-gray-5 block"
+								>PMS</span
+							>
+							<span class="text-base font-extrabold text-ink-gray-9">{{
+								(portfolio.pms_investments || []).length
+							}}</span>
+						</div>
+						<div class="bg-surface-gray-1 p-3 rounded-6 border border-outline-gray-1">
+							<span class="text-[10px] font-bold uppercase text-ink-gray-5 block"
+								>NPS</span
+							>
+							<span class="text-base font-extrabold text-ink-gray-9">{{
+								(portfolio.nps_accounts || []).length
+							}}</span>
+						</div>
+						<div class="bg-surface-gray-1 p-3 rounded-6 border border-outline-gray-1">
+							<span class="text-[10px] font-bold uppercase text-ink-gray-5 block"
+								>AIF</span
+							>
+							<span class="text-base font-extrabold text-ink-gray-9">{{
+								(portfolio.aif_investments || []).length
+							}}</span>
+						</div>
 					</div>
 
 					<div
@@ -1446,6 +1478,90 @@
 					</div>
 
 					<div v-else class="space-y-2.5">
+						<div
+							v-for="sif in portfolio.sif_investments || []"
+							:key="`sif-${sif.name}`"
+							class="p-3.5 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap text-xs"
+						>
+							<div class="flex items-center gap-2 flex-wrap">
+								<Badge label="SIF Investment" theme="blue" variant="subtle" size="sm" />
+								<span class="font-bold text-ink-gray-9">{{
+									sif.amc || sif.scheme_plan || sif.name
+								}}</span>
+								<span v-if="sif.folio_number" class="text-ink-gray-5 font-mono"
+									>Folio: {{ sif.folio_number }}</span
+								>
+							</div>
+							<div class="flex items-center gap-2">
+								<span v-if="sif.investment_amount" class="font-bold text-ink-gray-9"
+									>₹{{ Number(sif.investment_amount).toLocaleString("en-IN") }}</span
+								>
+								<Badge :label="sif.status || 'Active'" theme="green" variant="subtle" size="sm" />
+							</div>
+						</div>
+						<div
+							v-for="pms in portfolio.pms_investments || []"
+							:key="`pms-${pms.name}`"
+							class="p-3.5 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap text-xs"
+						>
+							<div class="flex items-center gap-2 flex-wrap">
+								<Badge label="PMS Investment" theme="purple" variant="subtle" size="sm" />
+								<span class="font-bold text-ink-gray-9">{{
+									pms.strategy_name || pms.provider || pms.name
+								}}</span>
+								<span v-if="pms.account_number" class="text-ink-gray-5 font-mono"
+									>A/c: {{ pms.account_number }}</span
+								>
+							</div>
+							<div class="flex items-center gap-2">
+								<span v-if="pms.investment_amount" class="font-bold text-ink-gray-9"
+									>₹{{ Number(pms.investment_amount).toLocaleString("en-IN") }}</span
+								>
+								<Badge :label="pms.status || 'Active'" theme="green" variant="subtle" size="sm" />
+							</div>
+						</div>
+						<div
+							v-for="nps in portfolio.nps_accounts || []"
+							:key="`nps-${nps.name}`"
+							class="p-3.5 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap text-xs"
+						>
+							<div class="flex items-center gap-2 flex-wrap">
+								<Badge label="NPS Account" theme="orange" variant="subtle" size="sm" />
+								<span class="font-bold text-ink-gray-9">{{
+									nps.pfm || nps.tier || nps.name
+								}}</span>
+								<span v-if="nps.pran" class="text-ink-gray-5 font-mono"
+									>PRAN: {{ nps.pran }}</span
+								>
+							</div>
+							<div class="flex items-center gap-2">
+								<span v-if="nps.contribution_amount" class="font-bold text-ink-gray-9"
+									>₹{{ Number(nps.contribution_amount).toLocaleString("en-IN") }}</span
+								>
+								<Badge :label="nps.status || 'Active'" theme="green" variant="subtle" size="sm" />
+							</div>
+						</div>
+						<div
+							v-for="aif in portfolio.aif_investments || []"
+							:key="`aif-${aif.name}`"
+							class="p-3.5 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap text-xs"
+						>
+							<div class="flex items-center gap-2 flex-wrap">
+								<Badge label="AIF Investment" theme="gray" variant="subtle" size="sm" />
+								<span class="font-bold text-ink-gray-9">{{
+									aif.fund_name || aif.provider || aif.name
+								}}</span>
+								<span v-if="aif.aif_category" class="text-ink-gray-5"
+									>{{ aif.aif_category }}</span
+								>
+							</div>
+							<div class="flex items-center gap-2">
+								<span v-if="aif.commitment_amount" class="font-bold text-ink-gray-9"
+									>₹{{ Number(aif.commitment_amount).toLocaleString("en-IN") }}</span
+								>
+								<Badge :label="aif.status || 'Active'" theme="green" variant="subtle" size="sm" />
+							</div>
+						</div>
 						<div
 							v-for="mf in portfolio.mf_folios || []"
 							:key="`mf-${mf.name}`"

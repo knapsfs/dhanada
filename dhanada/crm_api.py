@@ -2353,8 +2353,38 @@ def _get_client_portfolio(client_name: str) -> dict:
 		order_by="creation desc",
 	)
 
-	total_invested = sum(float(x.get("amount") or 0) for x in fixed_investments) + sum(
-		float(x.get("amount") or 0) for x in po_investments
+	sif_investments = frappe.get_all(
+		"SIF Investment",
+		filters={"client": client_name},
+		fields=["name", "amc", "scheme_plan", "folio_number", "investment_amount", "status", "creation"],
+		order_by="creation desc",
+	)
+	pms_investments = frappe.get_all(
+		"PMS Investment",
+		filters={"client": client_name},
+		fields=["name", "provider", "strategy_name", "account_number", "investment_amount", "status", "creation"],
+		order_by="creation desc",
+	)
+	nps_accounts = frappe.get_all(
+		"NPS Account",
+		filters={"client": client_name},
+		fields=["name", "pran", "tier", "pfm", "contribution_amount", "status", "creation"],
+		order_by="creation desc",
+	)
+	aif_investments = frappe.get_all(
+		"AIF Investment",
+		filters={"client": client_name},
+		fields=["name", "provider", "fund_name", "aif_category", "commitment_amount", "status", "creation"],
+		order_by="creation desc",
+	)
+
+	total_invested = (
+		sum(float(x.get("amount") or 0) for x in fixed_investments)
+		+ sum(float(x.get("amount") or 0) for x in po_investments)
+		+ sum(float(x.get("investment_amount") or 0) for x in sif_investments)
+		+ sum(float(x.get("investment_amount") or 0) for x in pms_investments)
+		+ sum(float(x.get("contribution_amount") or 0) for x in nps_accounts)
+		+ sum(float(x.get("commitment_amount") or 0) for x in aif_investments)
 	)
 	return {
 		"mf_folios": mf_folios,
@@ -2362,6 +2392,10 @@ def _get_client_portfolio(client_name: str) -> dict:
 		"po_investments": po_investments,
 		"demat_accounts": demat_accounts,
 		"insurance_policies": insurance_policies,
+		"sif_investments": sif_investments,
+		"pms_investments": pms_investments,
+		"nps_accounts": nps_accounts,
+		"aif_investments": aif_investments,
 		"service_requests": service_requests,
 		"total_count": (
 			len(mf_folios)
@@ -2369,6 +2403,10 @@ def _get_client_portfolio(client_name: str) -> dict:
 			+ len(po_investments)
 			+ len(demat_accounts)
 			+ len(insurance_policies)
+			+ len(sif_investments)
+			+ len(pms_investments)
+			+ len(nps_accounts)
+			+ len(aif_investments)
 		),
 		"total_tracked_amount": total_invested,
 	}
