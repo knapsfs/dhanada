@@ -67,7 +67,7 @@
 						theme="gray"
 						size="sm"
 						icon-left="lucide-message-square"
-						label="Log Touchpoint"
+						label="Log Interaction"
 						@click="
 							openNewInteractionModal({
 								client: { ...clientData, client_name: displayName },
@@ -888,56 +888,9 @@
 						</div>
 					</div>
 				</div>
-
-				<!-- Section 7: Audit Metadata -->
-				<div
-					v-if="submissionData"
-					class="bg-surface-gray-1 rounded-7 border border-outline-gray-1 p-5 sm:p-6 text-xs text-ink-gray-6"
-				>
-					<h4
-						class="font-bold text-ink-gray-9 uppercase text-xs mb-3 flex items-center gap-1.5"
-					>
-						<span class="lucide-file-text size-3.5" aria-hidden="true" />
-						<span>Onboarding Submission System Audit</span>
-					</h4>
-					<div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-						<div>
-							<span class="text-[10px] font-semibold uppercase block"
-								>Submission Record</span
-							>
-							<span class="font-mono font-bold text-ink-gray-9">{{
-								submissionData.name
-							}}</span>
-						</div>
-						<div>
-							<span class="text-[10px] font-semibold uppercase block"
-								>Submitted On</span
-							>
-							<span class="font-medium text-ink-gray-9">{{
-								formatContactDate(submissionData.submitted_on)
-							}}</span>
-						</div>
-						<div>
-							<span class="text-[10px] font-semibold uppercase block"
-								>Client Link</span
-							>
-							<span class="font-mono font-medium text-ink-gray-9">{{
-								clientName
-							}}</span>
-						</div>
-						<div>
-							<span class="text-[10px] font-semibold uppercase block"
-								>Submission IP</span
-							>
-							<span class="font-mono">{{
-								submissionData.ip_address || "127.0.0.1"
-							}}</span>
-						</div>
-					</div>
-				</div>
 			</form>
 
-			<!-- TAB 2: TOUCHPOINTS & REMARKS -->
+			<!-- TAB 2: INTERACTIONS & REMARKS -->
 			<div v-else-if="activeTab === 'remarks'" class="space-y-6">
 				<div
 					class="bg-surface-base rounded-7 border border-outline-gray-1 p-5 sm:p-6 shadow-sm space-y-4"
@@ -947,9 +900,6 @@
 							<h3 class="text-sm font-bold text-ink-gray-9">
 								Contact Health & Latest Remark
 							</h3>
-							<p class="text-xs text-ink-gray-5">
-								Track client touchpoints and maintain team compliance
-							</p>
 						</div>
 						<Badge
 							:label="contactInfo.label"
@@ -963,35 +913,6 @@
 							variant="subtle"
 							size="md"
 						/>
-					</div>
-
-					<div
-						class="bg-surface-gray-1 rounded-6 p-4 border border-outline-gray-1 text-xs"
-					>
-						<span class="text-[10px] font-bold text-ink-gray-6 uppercase block mb-1.5"
-							>Current Latest Remark</span
-						>
-						<template v-if="clientData?.latest_remark">
-							<p
-								class="text-ink-gray-9 font-medium leading-relaxed whitespace-pre-wrap"
-							>
-								"{{ clientData.latest_remark }}"
-							</p>
-							<div
-								class="mt-3 pt-2.5 border-t border-outline-gray-1 flex items-center justify-between gap-3 text-xs text-ink-gray-6 flex-wrap"
-							>
-								<span
-									>Contacted by:
-									<strong class="text-ink-gray-9">{{
-										clientData.last_contacted_by || "Unknown"
-									}}</strong></span
-								>
-								<span>{{ formatContactDate(clientData.last_contacted_on) }}</span>
-							</div>
-						</template>
-						<p v-else class="text-ink-gray-5 italic">
-							No contact remark recorded yet for this client.
-						</p>
 					</div>
 
 					<form class="space-y-3" @submit.prevent="handleSaveRemark">
@@ -1053,7 +974,7 @@
 							>
 								<div class="flex items-center justify-between gap-2 flex-wrap">
 									<span class="font-bold text-ink-gray-9">{{
-										int.summary || "Client Touchpoint"
+										int.summary || "Client Interaction"
 									}}</span>
 									<div class="flex items-center gap-2">
 										<Badge
@@ -1158,10 +1079,6 @@
 							<h3 class="text-sm font-bold text-ink-gray-9">
 								Family Memberships &amp; Relationships
 							</h3>
-							<p class="text-xs text-ink-gray-6 mt-0.5">
-								Client status stays synchronized across linked Family Members and
-								Families
-							</p>
 						</div>
 						<div class="flex items-center gap-2 flex-wrap">
 							<Button
@@ -1240,7 +1157,7 @@
 								/>
 							</div>
 
-							<div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+							<div class="space-y-2.5">
 								<div
 									v-for="m in fam.members"
 									:key="`${m.member_type}-${m.member_contact}`"
@@ -1317,10 +1234,6 @@
 							<h3 class="text-sm font-bold text-ink-gray-9">
 								Client Investments, Insurance &amp; Servicing
 							</h3>
-							<p class="text-xs text-ink-gray-6 mt-0.5">
-								Holdings linked to {{ displayName }} with resolved Family nominee
-								relationships
-							</p>
 						</div>
 						<Button
 							variant="solid"
@@ -1332,7 +1245,7 @@
 						/>
 					</div>
 
-					<div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+					<div class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2.5">
 						<div class="bg-surface-gray-1 p-3 rounded-6 border border-outline-gray-1">
 							<span class="text-[10px] font-bold uppercase text-ink-gray-5 block"
 								>MF Folios</span

@@ -65,7 +65,7 @@
 			</div>
 
 			<div v-else class="overflow-x-auto">
-				<table class="w-full text-left border-collapse min-w-[920px]">
+				<table class="w-full text-left border-collapse min-w-[740px]">
 					<thead>
 						<tr
 							class="border-b border-outline-gray-1 bg-surface-gray-1/60 text-[11px] font-bold uppercase text-ink-gray-6"
@@ -73,10 +73,8 @@
 							<th class="px-5 py-3">Investor (Client)</th>
 							<th class="px-4 py-3">Category / Sub-Type</th>
 							<th class="px-4 py-3">Provider / Scheme</th>
-							<th class="px-4 py-3">Reference</th>
-							<th class="px-4 py-3">Amount / Cover</th>
-							<th class="px-4 py-3">Nominee &amp; Share</th>
-							<th class="px-4 py-3 text-right">Status</th>
+							<th class="px-4 py-3">Nominee</th>
+							<th class="px-5 py-3 text-right">Status</th>
 						</tr>
 					</thead>
 					<tbody class="divide-y divide-outline-gray-1 text-xs">
@@ -87,18 +85,12 @@
 						>
 							<td class="px-5 py-3.5">
 								<button
-									v-if="inv.client"
 									type="button"
 									class="font-bold text-[#032e92] hover:underline cursor-pointer text-left"
-									@click="
-										router.push(`/clients/${encodeURIComponent(inv.client)}`)
-									"
+									@click="openInvestmentDetail(inv)"
 								>
 									{{ inv.client_name }}
 								</button>
-								<span v-else class="font-bold text-ink-gray-9">{{
-									inv.client_name
-								}}</span>
 							</td>
 							<td class="px-4 py-3.5">
 								<div class="flex items-center gap-1.5 flex-wrap">
@@ -113,12 +105,6 @@
 							</td>
 							<td class="px-4 py-3.5 font-semibold text-ink-gray-9">
 								{{ inv.provider || "—" }}
-							</td>
-							<td class="px-4 py-3.5 font-mono text-ink-gray-7">
-								{{ inv.reference_no || inv.name }}
-							</td>
-							<td class="px-4 py-3.5 font-bold text-ink-gray-9">
-								{{ formatAmount(inv.amount) }}
 							</td>
 							<td class="px-4 py-3.5">
 								<div v-if="inv.nominees?.length" class="space-y-1">
@@ -136,17 +122,11 @@
 											variant="subtle"
 											size="sm"
 										/>
-										<Badge
-											:label="`${nom.share_percent}%`"
-											theme="green"
-											variant="subtle"
-											size="sm"
-										/>
 									</div>
 								</div>
 								<span v-else class="text-ink-gray-4 italic">No nominee</span>
 							</td>
-							<td class="px-4 py-3.5 text-right">
+							<td class="px-5 py-3.5 text-right">
 								<Badge
 									:label="inv.status || 'Active'"
 									:theme="
@@ -214,13 +194,6 @@ const filteredInvestments = computed(() => {
 	});
 });
 
-function formatAmount(val) {
-	if (val === null || val === undefined || val === "") return "—";
-	const num = Number(val);
-	if (Number.isNaN(num) || num === 0) return "—";
-	return `₹${num.toLocaleString("en-IN")}`;
-}
-
 async function loadInvestments() {
 	loading.value = true;
 	try {
@@ -231,6 +204,11 @@ async function loadInvestments() {
 	} finally {
 		loading.value = false;
 	}
+}
+
+function openInvestmentDetail(inv) {
+	if (!inv?.doctype || !inv?.name) return;
+	router.push(`/investments/${encodeURIComponent(inv.doctype)}/${encodeURIComponent(inv.name)}`);
 }
 
 onMounted(loadInvestments);

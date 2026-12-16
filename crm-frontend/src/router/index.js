@@ -82,6 +82,13 @@ const routes = [
 		meta: { title: "Investments & Portfolio", navId: "investments" },
 	},
 	{
+		path: "/investments/:investmentDoctype/:investmentName",
+		name: "InvestmentDetail",
+		component: () => import("../pages/InvestmentDetailPage.vue"),
+		meta: { title: "Investment Details", navId: "investments" },
+		props: true,
+	},
+	{
 		path: "/tasks",
 		name: "Tasks",
 		component: () => import("../pages/TasksPage.vue"),

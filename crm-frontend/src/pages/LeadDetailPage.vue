@@ -236,7 +236,7 @@
 							class="bg-surface-gray-1 p-3.5 rounded-6 border border-outline-gray-1"
 						>
 							<span class="text-[10px] uppercase font-bold text-ink-gray-5 block"
-								>Touchpoints</span
+								>Interactions</span
 							>
 							<p class="text-xs font-bold text-ink-gray-9 mt-1">
 								{{ interactions.length }}
@@ -269,7 +269,6 @@
 									<h3 class="text-sm font-bold text-ink-gray-9">
 										Latest Remark
 									</h3>
-									
 								</div>
 							</div>
 
@@ -429,7 +428,7 @@
 										</div>
 									</div>
 
-									<!-- Recent Touchpoints -->
+									<!-- Recent Interactions -->
 									<div
 										class="bg-surface-gray-1 rounded-6 p-4 border border-outline-gray-1 space-y-3"
 									>
@@ -441,14 +440,14 @@
 													class="lucide-message-square size-3.5 text-[#032e92]"
 													aria-hidden="true"
 												/>
-												<span>Recent Touchpoints</span>
+												<span>Recent Interactions</span>
 											</span>
 											<Button
 												variant="ghost"
 												theme="blue"
 												size="xs"
 												icon-left="lucide-plus"
-												label="Log Touchpoint"
+												label="Log Interaction"
 												@click="
 													openNewInteractionModal({ lead: leadData })
 												"
@@ -458,7 +457,7 @@
 											v-if="interactions.length === 0"
 											class="text-xs text-ink-gray-5 italic py-4 text-center"
 										>
-											No touchpoints recorded yet.
+											No interactions recorded yet.
 										</p>
 										<div v-else class="space-y-2">
 											<div
@@ -569,7 +568,7 @@
 								>
 									<div>
 										<h4 class="text-xs font-bold text-ink-gray-9">
-											Complete Touchpoint History
+											Complete Interaction History
 										</h4>
 										<p class="text-xs text-ink-gray-5">
 											Chronological history of calls, meetings, emails, and
@@ -581,7 +580,7 @@
 										theme="blue"
 										size="sm"
 										icon-left="lucide-message-square"
-										label="Log New Touchpoint"
+										label="Log New Interaction"
 										@click="openNewInteractionModal({ lead: leadData })"
 									/>
 								</div>
@@ -1161,7 +1160,7 @@ function confirmConvertClient() {
 function confirmDeleteLead() {
 	dialog.danger({
 		title: "Delete Lead?",
-		message: `Are you sure you want to delete ${leadData.value?.lead_name} (${leadData.value?.name})? All touchpoint logs will be permanently deleted.`,
+		message: `Are you sure you want to delete ${leadData.value?.lead_name} (${leadData.value?.name})? All interaction logs will be permanently deleted.`,
 		confirmLabel: "Delete Lead",
 		onConfirm: async () => {
 			await crmService.deleteLead(leadData.value.name);

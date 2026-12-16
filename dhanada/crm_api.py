@@ -2362,7 +2362,15 @@ def _get_client_portfolio(client_name: str) -> dict:
 	pms_investments = frappe.get_all(
 		"PMS Investment",
 		filters={"client": client_name},
-		fields=["name", "provider", "strategy_name", "account_number", "investment_amount", "status", "creation"],
+		fields=[
+			"name",
+			"provider",
+			"strategy_name",
+			"account_number",
+			"investment_amount",
+			"status",
+			"creation",
+		],
 		order_by="creation desc",
 	)
 	nps_accounts = frappe.get_all(
@@ -2881,6 +2889,248 @@ def get_crm_investments(
 
 	items.sort(key=lambda x: x["creation"], reverse=True)
 	return items
+
+
+def _resolve_nominee_contact_info(n_type: str, n_id: str | None) -> dict:
+	"""Resolve display metadata and live Client status for a Nominee Entry target."""
+	info = {
+		"display_name": n_id or "Unknown",
+		"client_status": "Not a Client",
+		"linked_client": None,
+		"pan": "",
+		"mobile_no": "",
+		"email": "",
+	}
+	if not n_id:
+		return info
+
+	if n_type == "Client":
+		c = frappe.db.get_value(
+			"Client",
+			n_id,
+			["name", "client_name", "status", "pan", "primary_mobile", "primary_email"],
+			as_dict=True,
+		)
+		if c:
+			info.update(
+				{
+					"display_name": c.client_name or c.name,
+					"client_status": c.status or "Active",
+					"linked_client": c.name,
+					"pan": c.pan or "",
+					"mobile_no": c.primary_mobile or "",
+					"email": c.primary_email or "",
+				}
+			)
+	elif n_type == "Nominee":
+		nom = frappe.db.get_value(
+			"Nominee",
+			n_id,
+			["name", "nominee_name", "client", "pan", "mobile_no", "email"],
+			as_dict=True,
+		)
+		if nom:
+			linked_client = nom.client if nom.client and frappe.db.exists("Client", nom.client) else None
+			_linked_name, live_status = _resolve_live_client_status(linked_client)
+			info.update(
+				{
+					"display_name": nom.nominee_name or nom.name,
+					"client_status": live_status,
+					"linked_client": linked_client,
+					"pan": nom.pan or "",
+					"mobile_no": nom.mobile_no or "",
+					"email": nom.email or "",
+				}
+			)
+	return info
+
+
+def _serialize_scalar_field(doc, df) -> dict:
+	"""Serialize a single visible DocType field with resolved Link label."""
+	raw = doc.get(df.fieldname)
+	display_value = raw
+	link_doctype = None
+	link_name = None
+
+	if df.fieldtype == "Link" and raw:
+		if df.options == "Client":
+			resolved_name, _live_status = _resolve_live_client_status(raw)
+			display_value = resolved_name or raw
+			link_doctype = "Client"
+			link_name = raw
+		elif df.options:
+			try:
+				link_meta = frappe.get_meta(df.options)
+				title_field = link_meta.title_field
+				if title_field and title_field != "name":
+					display_value = frappe.db.get_value(df.options, raw, title_field) or raw
+			except Exception:
+				pass
+	elif df.fieldtype in ("Date", "Datetime") and raw:
+		display_value = str(raw)
+		raw = str(raw)
+	elif df.fieldtype == "Check":
+		raw = 1 if raw else 0
+		display_value = "Yes" if raw else "No"
+	elif df.fieldtype in ("Currency", "Float", "Percent", "Int") and raw is not None and raw != "":
+		try:
+			num_val = int(raw) if df.fieldtype == "Int" else float(raw)
+			raw = num_val
+			display_value = num_val
+		except (ValueError, TypeError):
+			pass
+
+	return {
+		"fieldname": df.fieldname,
+		"label": _(df.label or df.fieldname.replace("_", " ").title()),
+		"fieldtype": df.fieldtype,
+		"value": raw,
+		"display_value": display_value,
+		"link_doctype": link_doctype,
+		"link_name": link_name,
+	}
+
+
+@frappe.whitelist()
+def get_crm_investment_details(investment_doctype: str, investment_name: str):
+	"""Returns full DocType fields, holders, nominees, and child tables for an investment/policy record."""
+	_check_crm_permission()
+	if investment_doctype not in INVESTMENT_PARENT_TYPES:
+		frappe.throw(_("Unsupported investment type: {0}").format(investment_doctype))
+	if not frappe.db.exists(investment_doctype, investment_name):
+		frappe.throw(
+			_("{0} '{1}' not found.").format(investment_doctype, investment_name),
+			frappe.DoesNotExistError,
+		)
+
+	doc = frappe.get_doc(investment_doctype, investment_name)
+	if not frappe.has_permission(investment_doctype, "read", doc):
+		frappe.throw(
+			_("You do not have permission to view {0} '{1}'.").format(investment_doctype, investment_name),
+			frappe.PermissionError,
+		)
+
+	type_meta = INVESTMENT_PARENT_TYPES[investment_doctype]
+	dt_meta = frappe.get_meta(investment_doctype)
+
+	layout_types = {"Section Break", "Column Break", "Tab Break", "HTML", "Button", "Heading"}
+	table_types = {"Table", "Table MultiSelect"}
+	skip_fields = {"amended_from", "naming_series", "client_name"}
+
+	sections = []
+	current_section = {"title": "Investment Overview", "fields": []}
+	extra_tables = []
+
+	for df in dt_meta.fields:
+		if df.hidden:
+			continue
+		if df.fieldtype in ("Section Break", "Tab Break"):
+			if current_section["fields"]:
+				sections.append(current_section)
+			current_section = {
+				"title": _(df.label) if df.label else "Additional Details",
+				"fields": [],
+			}
+			continue
+		if df.fieldtype in layout_types or df.fieldname in skip_fields:
+			continue
+		if df.fieldtype in table_types:
+			if df.fieldname in ("holders", "nominees"):
+				continue
+			rows = doc.get(df.fieldname) or []
+			if rows and df.options:
+				child_meta = frappe.get_meta(df.options)
+				cols = [
+					cf
+					for cf in child_meta.fields
+					if not cf.hidden and cf.fieldtype not in layout_types and cf.fieldtype not in table_types
+				]
+				extra_tables.append(
+					{
+						"fieldname": df.fieldname,
+						"label": _(df.label or df.fieldname.replace("_", " ").title()),
+						"columns": [
+							{
+								"fieldname": cf.fieldname,
+								"label": _(cf.label or cf.fieldname),
+								"fieldtype": cf.fieldtype,
+							}
+							for cf in cols
+						],
+						"rows": [
+							{cf.fieldname: _serialize_scalar_field(r, cf)["display_value"] for cf in cols}
+							for r in rows
+						],
+					}
+				)
+			continue
+
+		serialized = _serialize_scalar_field(doc, df)
+		current_section["fields"].append(serialized)
+
+	if current_section["fields"]:
+		sections.append(current_section)
+
+	holder_id = doc.get("client") or doc.get("proposer")
+	client_display, client_status = _resolve_live_client_status(holder_id)
+
+	holders_out = []
+	for h in doc.get("holders") or []:
+		h_id = h.get("holder") if isinstance(h, dict) else getattr(h, "holder", None)
+		if not h_id:
+			continue
+		h_name, h_status = _resolve_live_client_status(h_id)
+		holders_out.append({"client": h_id, "client_name": h_name or h_id, "status": h_status})
+
+	guardian_id = doc.get("guardian")
+	guardian_out = None
+	if guardian_id:
+		g_name, g_status = _resolve_live_client_status(guardian_id)
+		guardian_out = {"client": guardian_id, "client_name": g_name or guardian_id, "status": g_status}
+
+	nominees_out = []
+	for ne in doc.get("nominees") or []:
+		n_type = ne.get("nominee_type") or "Client"
+		n_id = ne.get("nominee_name")
+		contact = _resolve_nominee_contact_info(n_type, n_id)
+		nominees_out.append(
+			{
+				"nominee_type": n_type,
+				"nominee_name": n_id,
+				"relation": ne.get("relation") or "",
+				"share_percent": float(ne.get("share_percent")) if ne.get("share_percent") is not None else 0,
+				"is_minor": bool(ne.get("is_minor")),
+				"guardian_name": ne.get("guardian_name") or "",
+				"guardian_relation": ne.get("guardian_relation") or "",
+				**contact,
+			}
+		)
+
+	ref_no = (doc.get(type_meta["ref_field"]) if type_meta["ref_field"] else None) or doc.name
+	amount_val = doc.get(type_meta["amount_field"]) if type_meta["amount_field"] else None
+
+	return {
+		"doctype": investment_doctype,
+		"doctype_label": type_meta["label"],
+		"category": type_meta["category"],
+		"name": doc.name,
+		"reference_no": ref_no,
+		"provider": doc.get(type_meta["provider_field"]) or "",
+		"holding_type": doc.get("holding_type") or "Single",
+		"amount": float(amount_val) if amount_val not in (None, "") else None,
+		"premium": float(doc.get("premium")) if doc.get("premium") not in (None, "") else None,
+		"status": (doc.get(type_meta["status_field"]) if type_meta["status_field"] else None) or "Active",
+		"client": holder_id,
+		"client_name": doc.get("client_name") or client_display or holder_id or "—",
+		"client_status": client_status,
+		"guardian": guardian_out,
+		"holders": holders_out,
+		"nominees": nominees_out,
+		"sections": sections,
+		"extra_tables": extra_tables,
+		"creation": str(doc.creation),
+		"modified": str(doc.modified),
+	}
 
 
 def _resolve_family_member_nominee(fm_name: str, resolved_relation: str = "") -> tuple[str, str]:

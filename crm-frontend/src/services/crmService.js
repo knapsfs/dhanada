@@ -424,6 +424,13 @@ export const crmService = {
 		);
 	},
 
+	getInvestmentDetails: (investmentDoctype, investmentName) =>
+		fetchCrmApi(
+			`/api/method/dhanada.crm_api.get_crm_investment_details?investment_doctype=${encodeURIComponent(
+				investmentDoctype || ""
+			)}&investment_name=${encodeURIComponent(investmentName || "")}`
+		),
+
 	createInvestment: (investmentDoctype, payload) =>
 		fetchCrmApi("/api/method/dhanada.crm_api.create_crm_investment", "POST", {
 			investment_doctype: investmentDoctype,

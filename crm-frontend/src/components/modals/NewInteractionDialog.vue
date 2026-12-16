@@ -16,7 +16,7 @@
 					v-model="form.interaction_type"
 					type="combobox"
 					trigger="button"
-					label="Touchpoint Type"
+					label="Interaction Type"
 					:options="interactionTypes"
 				/>
 				<FormControl
@@ -123,7 +123,7 @@ const subtitle = computed(() => {
 		return `For Lead: ${props.relatedLead.lead_name || props.relatedLead.name}`;
 	if (props.relatedClient)
 		return `For Client: ${props.relatedClient.client_name || props.relatedClient.name}`;
-	return "Record a touchpoint";
+	return "Record an interaction";
 });
 
 watch(

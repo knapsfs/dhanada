@@ -676,7 +676,7 @@ function statusTheme(status) {
 function confirmDeleteLead(lead) {
 	dialog.danger({
 		title: "Delete Lead?",
-		message: `Are you sure you want to delete ${lead.lead_name} (${lead.name})? This will permanently remove the lead and all its touchpoint history.`,
+		message: `Are you sure you want to delete ${lead.lead_name} (${lead.name})? This will permanently remove the lead and all its interaction history.`,
 		confirmLabel: "Delete Lead",
 		onConfirm: async () => {
 			await crmService.deleteLead(lead.name);

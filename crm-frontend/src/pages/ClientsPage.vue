@@ -195,14 +195,6 @@
 												</template>
 											</Badge>
 										</div>
-										<p
-											v-if="client.latest_remark"
-											class="text-xs text-ink-gray-6 italic mt-1 line-clamp-1 max-w-xs"
-										>
-											<span class="font-semibold not-italic text-ink-gray-9"
-												>Remark: </span
-											>{{ client.latest_remark }}
-										</p>
 									</div>
 								</ListCell>
 

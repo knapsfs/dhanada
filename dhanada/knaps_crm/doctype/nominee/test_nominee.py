@@ -757,3 +757,90 @@ class TestNominee(IntegrationTestCase):
 					],
 				},
 			)
+
+	def test_crm_api_get_investment_details(self):
+		from dhanada.crm_api import create_crm_investment, get_crm_investment_details
+
+		amc, fi_provider = self._ensure_investment_masters()
+		investor = frappe.get_doc(
+			{
+				"doctype": "Client",
+				"client_name": "Inv Detail Client",
+				"classification": "Resident",
+				"dob": "1985-05-05",
+				"primary_mobile": "+91-9811151001",
+				"pan": "ABCPV5101A",
+			}
+		).insert()
+		joint_client = frappe.get_doc(
+			{
+				"doctype": "Client",
+				"client_name": "Inv Detail Joint",
+				"classification": "Resident",
+				"dob": "1987-07-07",
+				"primary_mobile": "+91-9811151002",
+				"pan": "ABCPV5102B",
+			}
+		).insert()
+		nom = frappe.get_doc(
+			{"doctype": "Nominee", "nominee_name": "Inv Detail Nominee", "pan": "ABCPV5103C"}
+		).insert()
+
+		created_mf = create_crm_investment(
+			"MF Folio",
+			{
+				"client": investor.name,
+				"amc": amc,
+				"holding_type": "Joint",
+				"folio_number": "99004401",
+				"holders": [{"holder": joint_client.name}],
+				"nominees": [
+					{
+						"nominee_type": "Nominee",
+						"nominee_name": nom.name,
+						"relation": "Brother",
+						"share_percent": 100,
+					}
+				],
+			},
+		)
+		detail_mf = get_crm_investment_details("MF Folio", created_mf["name"])
+		self.assertEqual(detail_mf["doctype"], "MF Folio")
+		self.assertEqual(detail_mf["client"], investor.name)
+		self.assertEqual(detail_mf["client_name"], "Inv Detail Client")
+		self.assertEqual(detail_mf["holding_type"], "Joint")
+		self.assertEqual(len(detail_mf["holders"]), 1)
+		self.assertEqual(detail_mf["holders"][0]["client_name"], "Inv Detail Joint")
+		self.assertEqual(len(detail_mf["nominees"]), 1)
+		self.assertEqual(detail_mf["nominees"][0]["display_name"], "Inv Detail Nominee")
+		self.assertEqual(detail_mf["nominees"][0]["share_percent"], 100)
+		self.assertTrue(len(detail_mf["sections"]) >= 1)
+		flat_fields = {f["fieldname"]: f for s in detail_mf["sections"] for f in s["fields"]}
+		self.assertEqual(flat_fields["amc"]["display_value"], amc)
+		self.assertEqual(flat_fields["folio_number"]["display_value"], "99004401")
+
+		created_fi = create_crm_investment(
+			"Fixed Investment",
+			{
+				"client": investor.name,
+				"provider": fi_provider,
+				"investment_type": "FD",
+				"investment_mode": "Cumulative",
+				"amount": 150000,
+				"period": 36,
+				"roi": 7.75,
+				"nominees": [
+					{
+						"nominee_type": "Nominee",
+						"nominee_name": nom.name,
+						"relation": "Brother",
+						"share_percent": 100,
+					}
+				],
+			},
+		)
+		detail_fi = get_crm_investment_details("Fixed Investment", created_fi["name"])
+		self.assertEqual(detail_fi["category"], "Fixed Investment")
+		self.assertEqual(detail_fi["amount"], 150000.0)
+		fi_fields = {f["fieldname"]: f for s in detail_fi["sections"] for f in s["fields"]}
+		self.assertEqual(fi_fields["roi"]["display_value"], 7.75)

@@ -42,7 +42,6 @@
 					<h3 class="text-xs font-bold uppercase tracking-wider text-ink-gray-7">
 						Nominee Directory
 					</h3>
-					<span class="text-xs text-ink-gray-6">Central Identity Synced</span>
 				</div>
 
 				<div
