@@ -69,10 +69,10 @@ export default function WhatAreSmallSavingsSchemes() {
         {/* Informative Guidance Banner */}
         <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-blue-50 to-indigo-50/70 border border-blue-200/80 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xs">
           <div className="space-y-1 text-center sm:text-left">
-            <h4 className="text-base sm:text-lg font-bold text-[#032e92]">
+            <h4 className="text-sm font-bold text-gray-900">
               Need Assistance Opening a Post Office Scheme?
             </h4>
-            <p className="text-md text-gray-600">
+            <p className="text-sm text-gray-600">
               Our experts provide end-to-end guidance for KYC, post office processing, and certificate management.
             </p>
           </div>

@@ -159,7 +159,7 @@ export default function GeneralInsuranceCategories() {
                 </p> */}
 
                 {/* Description */}
-                <p className="text-gray-600 text-sm leading-relaxed font-normal mb-5">
+                <p className="text-gray-600 text-xs sm:text-md leading-relaxed font-normal mb-5">
                   {item.desc}
                 </p>
 
@@ -168,7 +168,7 @@ export default function GeneralInsuranceCategories() {
                 {/* Key Benefits Checklist */}
                 <div className="space-y-2.5 mb-7">
                   {item.benefits.map((b, bIdx) => (
-                    <div key={bIdx} className="flex items-center gap-2.5 text-xs text-gray-600 font-medium">
+                    <div key={bIdx} className="flex items-center gap-2.5 text-sm text-gray-600 font-medium">
                       <span className="w-4 h-4 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-[9px] flex-shrink-0">
                         <FontAwesomeIcon icon={faCheck} />
                       </span>

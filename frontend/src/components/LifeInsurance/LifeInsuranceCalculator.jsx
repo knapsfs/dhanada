@@ -278,7 +278,7 @@ export default function LifeInsuranceCalculator() {
                   </p>
                 </div>
                 <div className="text-right">
-                  <span className="text-xs font-bold text-[#032e92] bg-blue-50 px-2.5 py-1 rounded-full border border-blue-200/60">
+                  <span className="text-xs font-bold text-[#032e92] bg-blue-50 px-0.5 py-1 rounded-full border border-blue-200/60">
                     Sec 80C Tax Saver
                   </span>
                 </div>

@@ -105,7 +105,7 @@ export default function HealthInsuranceBenefits() {
                     {benefit.title}
                   </h3>
 
-                  <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                  <p className="text-xs sm:text-md text-gray-600 leading-relaxed">
                     {benefit.description}
                   </p>
                 </div>

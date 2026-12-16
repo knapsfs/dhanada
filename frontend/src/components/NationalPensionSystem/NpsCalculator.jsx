@@ -95,11 +95,11 @@ export default function NpsCalculator() {
                 {/* Current Age */}
                 <div className="bg-[#f7f9fc] p-5 rounded-2xl border border-slate-200/80 space-y-3">
                   <div className="flex justify-between items-center">
-                    <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                    <label className="text-sm font-bold text-slate-700 flex items-center gap-1.5">
                       <FontAwesomeIcon icon={faUserClock} className="text-[#032e92]" />
                       <span>Current Age</span>
                     </label>
-                    <span className="text-base font-extrabold text-[#032e92] bg-white px-2.5 py-0.5 rounded-lg border border-slate-200">
+                    <span className="text-sm font-bold text-[#032e92] bg-white px-2.5 py-0.5 rounded-lg border border-slate-200">
                       {currentAge} Years
                     </span>
                   </div>
@@ -125,11 +125,11 @@ export default function NpsCalculator() {
                 {/* Retirement Age */}
                 <div className="bg-[#f7f9fc] p-5 rounded-2xl border border-slate-200/80 space-y-3">
                   <div className="flex justify-between items-center">
-                    <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                    <label className="text-sm font-bold text-slate-700 flex items-center gap-1.5">
                       <FontAwesomeIcon icon={faCalendarDays} className="text-[#032e92]" />
                       <span>Retirement Age</span>
                     </label>
-                    <span className="text-base font-extrabold text-[#032e92] bg-white px-2.5 py-0.5 rounded-lg border border-slate-200">
+                    <span className="text-sm font-bold text-[#032e92] bg-white px-2.5 py-0.5 rounded-lg border border-slate-200">
                       {retirementAge} Years
                     </span>
                   </div>
@@ -230,7 +230,7 @@ export default function NpsCalculator() {
                 {/* Annuity Allocation */}
                 <div className="bg-[#f7f9fc] p-4 rounded-2xl border border-slate-200/80 space-y-2">
                   <div className="flex justify-between items-center">
-                    <span className="text-xs font-bold text-slate-700">Annuity Allocation</span>
+                    <span className="text-sm font-bold text-slate-700">Annuity Allocation</span>
                     <span className="text-xs font-bold text-[#032e92] bg-white px-2 py-0.5 rounded border">
                       {annuityPercentage}% (Min 40%)
                     </span>
@@ -254,7 +254,7 @@ export default function NpsCalculator() {
                 {/* Annuity Yield */}
                 <div className="bg-[#f7f9fc] p-4 rounded-2xl border border-slate-200/80 space-y-2">
                   <div className="flex justify-between items-center">
-                    <span className="text-xs font-bold text-slate-700">Expected Annuity Rate</span>
+                    <span className="text-sm font-bold text-slate-700">Expected Annuity Rate</span>
                     <span className="text-xs font-bold text-[#032e92] bg-white px-2 py-0.5 rounded border">
                       {expectedAnnuityRate}% p.a.
                     </span>

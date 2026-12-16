@@ -80,7 +80,7 @@ export default function WhyGeneralInsurance() {
                   {pillar.title}
                 </h3>
 
-                <p className="text-gray-600 text-xs sm:text-sm leading-relaxed font-normal">
+                <p className="text-gray-600 text-xs sm:text-md leading-relaxed font-normal">
                   {pillar.desc}
                 </p>
               </div>
@@ -111,7 +111,7 @@ export default function WhyGeneralInsurance() {
                 <FontAwesomeIcon icon={faCircleXmark} className="text-xl" />
                 <span>Without General Insurance</span>
               </div>
-              <ul className="space-y-3 text-xs sm:text-sm text-gray-300 font-normal">
+              <ul className="space-y-3 text-xs sm:text-md text-gray-300 font-normal">
                 <li className="flex items-start gap-2.5">
                   <span className="text-rose-400 font-bold">✕</span>
                   <span>Huge out-of-pocket bills for accidental vehicular damage and third-party claims.</span>
@@ -133,7 +133,7 @@ export default function WhyGeneralInsurance() {
                 <FontAwesomeIcon icon={faCircleCheck} className="text-xl" />
                 <span>With General Cover</span>
               </div>
-              <ul className="space-y-3 text-xs sm:text-sm text-blue-50 font-normal">
+              <ul className="space-y-3 text-xs sm:text-md text-blue-50 font-normal">
                 <li className="flex items-start gap-2.5">
                   <span className="text-emerald-300 font-bold">✓</span>
                   <span>Seamless cashless repair at 14,000+ certified partner garages across India.</span>
