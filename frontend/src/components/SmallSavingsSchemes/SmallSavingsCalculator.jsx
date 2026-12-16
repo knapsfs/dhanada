@@ -277,7 +277,7 @@ export default function SmallSavingsCalculator() {
                   </div>
                 </div>
                 {/* Statutory Note */}
-                <p className="text-xs text-gray-600 text-center leading-relaxed">
+                <p className="text-xs sm:text-sm text-gray-600 text-center leading-relaxed">
                   Calculations are based on currently notified Ministry of Finance interest rates. Post office rules, compounding conventions, and tax laws apply as notified by the Government of India.
                 </p>
 
