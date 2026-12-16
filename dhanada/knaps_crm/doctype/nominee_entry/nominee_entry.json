@@ -19,12 +19,12 @@
  ],
  "fields": [
   {
-   "default": "Client",
+   "default": "Nominee",
    "fieldname": "nominee_type",
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Nominee Type",
-   "options": "Client\nNominee",
+   "options": "Family Member\nNominee",
    "reqd": 1
   },
   {

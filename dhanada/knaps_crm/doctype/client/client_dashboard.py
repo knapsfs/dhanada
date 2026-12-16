@@ -18,9 +18,9 @@ def get_data():
 				"label": _("Investments"),
 				"items": [
 					"MF Folio",
+					"SIF Folio",
 					"Fixed Investment",
 					"Post Office Investment",
-					"SIF Investment",
 					"PMS Investment",
 					"NPS Account",
 					"AIF Investment",

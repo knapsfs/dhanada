@@ -1895,6 +1895,14 @@ INVESTMENT_PARENT_TYPES = {
 		"amount_field": "sum_assured",
 		"status_field": "status",
 	},
+	"SIF Folio": {
+		"label": "SIF Folio",
+		"category": "SIF",
+		"provider_field": "amc",
+		"ref_field": "folio_number",
+		"amount_field": None,
+		"status_field": "status",
+	},
 	"SIF Investment": {
 		"label": "SIF Investment",
 		"category": "SIF",
@@ -2354,9 +2362,9 @@ def _get_client_portfolio(client_name: str) -> dict:
 	)
 
 	sif_investments = frappe.get_all(
-		"SIF Investment",
+		"SIF Folio",
 		filters={"client": client_name},
-		fields=["name", "amc", "scheme_plan", "folio_number", "investment_amount", "status", "creation"],
+		fields=["name", "amc", "folio_number", "holding_type", "status", "creation"],
 		order_by="creation desc",
 	)
 	pms_investments = frappe.get_all(
@@ -3325,6 +3333,11 @@ def create_crm_investment(investment_doctype: str, payload: dict | str | None = 
 		doc_dict["premium"] = float(data.get("premium") or 0)
 		doc_dict["period"] = int(data.get("period") or 1)
 		doc_dict["period_type"] = data.get("period_type") or "Years"
+	elif investment_doctype == "SIF Folio":
+		doc_dict["amc"] = data.get("amc") or data.get("provider")
+		if data.get("folio_number"):
+			doc_dict["folio_number"] = str(data["folio_number"]).strip()
+		doc_dict["status"] = data.get("status") or "Active"
 	elif investment_doctype == "SIF Investment":
 		doc_dict["amc"] = data.get("amc") or data.get("provider")
 		doc_dict["scheme_plan"] = data.get("scheme_plan")

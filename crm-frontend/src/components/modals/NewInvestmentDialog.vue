@@ -80,7 +80,7 @@
 			</div>
 
 			<div
-				v-else-if="form.investment_doctype === 'SIF Investment'"
+				v-else-if="form.investment_doctype === 'SIF Folio'"
 				class="grid grid-cols-1 sm:grid-cols-3 gap-4"
 			>
 				<FormControl
@@ -91,26 +91,6 @@
 					:options="providerOptions"
 				/>
 				<FormControl v-model="form.folio_number" label="Folio Number" placeholder="e.g. 91028374" />
-				<FormControl
-					v-model="form.investment_amount"
-					type="number"
-					label="Investment Amount"
-					placeholder="1000000"
-				/>
-				<FormControl
-					v-model="form.plan_type"
-					type="combobox"
-					trigger="button"
-					label="Plan"
-					:options="['Regular', 'Direct']"
-				/>
-				<FormControl
-					v-model="form.option_type"
-					type="combobox"
-					trigger="button"
-					label="Option"
-					:options="['Growth', 'IDCW']"
-				/>
 				<FormControl
 					v-model="form.holding_type"
 					type="combobox"
@@ -736,7 +716,7 @@ const INVESTMENT_TYPES = [
 	"Post Office Investment",
 	"Demat Account",
 	"Insurance Policy",
-	"SIF Investment",
+	"SIF Folio",
 	"PMS Investment",
 	"NPS Account",
 	"AIF Investment",
@@ -748,7 +728,7 @@ const HOLDER_ELIGIBLE_DOCTYPES = [
 	"Fixed Investment",
 	"Post Office Investment",
 	"Demat Account",
-	"SIF Investment",
+	"SIF Folio",
 	"PMS Investment",
 	"AIF Investment",
 ];
