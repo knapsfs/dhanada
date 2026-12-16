@@ -158,28 +158,6 @@
 									}"
 									:disabled="updatingStatus"
 								/>
-								<Badge
-									:label="`KYC: ${kycStatus}`"
-									:theme="
-										kycStatus === 'Verified'
-											? 'green'
-											: kycStatus === 'Rejected'
-											? 'red'
-											: 'amber'
-									"
-									variant="subtle"
-									size="md"
-								/>
-								<Badge
-									v-if="submissionData?.workflow_type"
-									:label="`Workflow: ${submissionData.workflow_type.replace(
-										/_/g,
-										' '
-									)}`"
-									theme="gray"
-									variant="subtle"
-									size="md"
-								/>
 							</div>
 
 							<div class="flex items-center gap-3 flex-wrap">
@@ -188,13 +166,6 @@
 								>
 									{{ displayName }}
 								</h1>
-								<Badge
-									v-if="submissionData?.name"
-									:label="submissionData.name"
-									theme="violet"
-									variant="subtle"
-									size="md"
-								/>
 							</div>
 
 							<p
@@ -203,13 +174,9 @@
 								<span>
 									Client since
 									{{
-										clientData?.onboarding_date
-											? formatContactDate(clientData.onboarding_date)
-											: clientData?.creation
-											? new Date(clientData.creation).toLocaleDateString(
-													"en-IN"
-											  )
-											: "—"
+										formatIndianDate(
+											clientData?.onboarding_date || clientData?.creation
+										)
 									}}
 								</span>
 								<span>•</span>
@@ -224,35 +191,6 @@
 										{{ submissionData?.state || clientData?.state || "India" }}
 									</strong>
 								</span>
-							</p>
-						</div>
-					</div>
-
-					<!-- Vital Stats Bar -->
-					<div class="grid grid-cols-2 gap-3 shrink-0">
-						<div
-							class="bg-surface-gray-1 p-3.5 rounded-6 border border-outline-gray-1"
-						>
-							<span class="text-[10px] uppercase font-bold text-ink-gray-5 block"
-								>Risk Profile</span
-							>
-							<p class="text-xs font-bold text-ink-gray-9 mt-1 truncate">
-								{{ clientData?.risk_profile || "Moderate" }}
-							</p>
-						</div>
-
-						<div
-							class="bg-surface-gray-1 p-3.5 rounded-6 border border-outline-gray-1"
-						>
-							<span class="text-[10px] uppercase font-bold text-ink-gray-5 block"
-								>Onboarding Form</span
-							>
-							<p class="text-xs font-bold text-[#032e92] mt-1 truncate">
-								{{
-									submissionData
-										? submissionData.status || "Submitted"
-										: "No Submission"
-								}}
 							</p>
 						</div>
 					</div>
@@ -1484,7 +1422,12 @@
 							class="p-3.5 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap text-xs"
 						>
 							<div class="flex items-center gap-2 flex-wrap">
-								<Badge label="SIF Investment" theme="blue" variant="subtle" size="sm" />
+								<Badge
+									label="SIF Investment"
+									theme="blue"
+									variant="subtle"
+									size="sm"
+								/>
 								<span class="font-bold text-ink-gray-9">{{
 									sif.amc || sif.scheme_plan || sif.name
 								}}</span>
@@ -1493,10 +1436,19 @@
 								>
 							</div>
 							<div class="flex items-center gap-2">
-								<span v-if="sif.investment_amount" class="font-bold text-ink-gray-9"
-									>₹{{ Number(sif.investment_amount).toLocaleString("en-IN") }}</span
+								<span
+									v-if="sif.investment_amount"
+									class="font-bold text-ink-gray-9"
+									>₹{{
+										Number(sif.investment_amount).toLocaleString("en-IN")
+									}}</span
 								>
-								<Badge :label="sif.status || 'Active'" theme="green" variant="subtle" size="sm" />
+								<Badge
+									:label="sif.status || 'Active'"
+									theme="green"
+									variant="subtle"
+									size="sm"
+								/>
 							</div>
 						</div>
 						<div
@@ -1505,7 +1457,12 @@
 							class="p-3.5 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap text-xs"
 						>
 							<div class="flex items-center gap-2 flex-wrap">
-								<Badge label="PMS Investment" theme="purple" variant="subtle" size="sm" />
+								<Badge
+									label="PMS Investment"
+									theme="purple"
+									variant="subtle"
+									size="sm"
+								/>
 								<span class="font-bold text-ink-gray-9">{{
 									pms.strategy_name || pms.provider || pms.name
 								}}</span>
@@ -1514,10 +1471,19 @@
 								>
 							</div>
 							<div class="flex items-center gap-2">
-								<span v-if="pms.investment_amount" class="font-bold text-ink-gray-9"
-									>₹{{ Number(pms.investment_amount).toLocaleString("en-IN") }}</span
+								<span
+									v-if="pms.investment_amount"
+									class="font-bold text-ink-gray-9"
+									>₹{{
+										Number(pms.investment_amount).toLocaleString("en-IN")
+									}}</span
 								>
-								<Badge :label="pms.status || 'Active'" theme="green" variant="subtle" size="sm" />
+								<Badge
+									:label="pms.status || 'Active'"
+									theme="green"
+									variant="subtle"
+									size="sm"
+								/>
 							</div>
 						</div>
 						<div
@@ -1526,7 +1492,12 @@
 							class="p-3.5 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap text-xs"
 						>
 							<div class="flex items-center gap-2 flex-wrap">
-								<Badge label="NPS Account" theme="orange" variant="subtle" size="sm" />
+								<Badge
+									label="NPS Account"
+									theme="orange"
+									variant="subtle"
+									size="sm"
+								/>
 								<span class="font-bold text-ink-gray-9">{{
 									nps.pfm || nps.tier || nps.name
 								}}</span>
@@ -1535,10 +1506,19 @@
 								>
 							</div>
 							<div class="flex items-center gap-2">
-								<span v-if="nps.contribution_amount" class="font-bold text-ink-gray-9"
-									>₹{{ Number(nps.contribution_amount).toLocaleString("en-IN") }}</span
+								<span
+									v-if="nps.contribution_amount"
+									class="font-bold text-ink-gray-9"
+									>₹{{
+										Number(nps.contribution_amount).toLocaleString("en-IN")
+									}}</span
 								>
-								<Badge :label="nps.status || 'Active'" theme="green" variant="subtle" size="sm" />
+								<Badge
+									:label="nps.status || 'Active'"
+									theme="green"
+									variant="subtle"
+									size="sm"
+								/>
 							</div>
 						</div>
 						<div
@@ -1547,19 +1527,33 @@
 							class="p-3.5 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap text-xs"
 						>
 							<div class="flex items-center gap-2 flex-wrap">
-								<Badge label="AIF Investment" theme="gray" variant="subtle" size="sm" />
+								<Badge
+									label="AIF Investment"
+									theme="gray"
+									variant="subtle"
+									size="sm"
+								/>
 								<span class="font-bold text-ink-gray-9">{{
 									aif.fund_name || aif.provider || aif.name
 								}}</span>
-								<span v-if="aif.aif_category" class="text-ink-gray-5"
-									>{{ aif.aif_category }}</span
-								>
+								<span v-if="aif.aif_category" class="text-ink-gray-5">{{
+									aif.aif_category
+								}}</span>
 							</div>
 							<div class="flex items-center gap-2">
-								<span v-if="aif.commitment_amount" class="font-bold text-ink-gray-9"
-									>₹{{ Number(aif.commitment_amount).toLocaleString("en-IN") }}</span
+								<span
+									v-if="aif.commitment_amount"
+									class="font-bold text-ink-gray-9"
+									>₹{{
+										Number(aif.commitment_amount).toLocaleString("en-IN")
+									}}</span
 								>
-								<Badge :label="aif.status || 'Active'" theme="green" variant="subtle" size="sm" />
+								<Badge
+									:label="aif.status || 'Active'"
+									theme="green"
+									variant="subtle"
+									size="sm"
+								/>
 							</div>
 						</div>
 						<div
