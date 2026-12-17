@@ -44,15 +44,8 @@
   "email_addresses",
   "address_and_contact_tab",
   "address_section",
-  "address_line1",
-  "address_line2",
-  "city",
   "column_break_address",
-  "state",
-  "pincode",
-  "country",
   "address_and_contact_section",
-  "address_html",
   "relationship_tab",
   "client_owner",
   "acquisition_source",
@@ -91,7 +84,8 @@
   "net_worth_as_on",
   "entity_forex_service",
   "entity_money_lending",
-  "entity_gaming_service"
+  "entity_gaming_service",
+  "addresses"
  ],
  "fields": [
   {
@@ -346,53 +340,14 @@
    "label": "Address Details"
   },
   {
-   "fieldname": "address_line1",
-   "fieldtype": "Data",
-   "label": "Address Line 1"
-  },
-  {
-   "fieldname": "address_line2",
-   "fieldtype": "Data",
-   "label": "Address Line 2"
-  },
-  {
-   "fieldname": "city",
-   "fieldtype": "Data",
-   "label": "City"
-  },
-  {
    "fieldname": "column_break_address",
    "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "state",
-   "fieldtype": "Data",
-   "label": "State"
-  },
-  {
-   "fieldname": "pincode",
-   "fieldtype": "Data",
-   "label": "Pincode"
-  },
-  {
-   "default": "India",
-   "fieldname": "country",
-   "fieldtype": "Link",
-   "label": "Country",
-   "options": "Country"
   },
   {
    "depends_on": "eval: !doc.__islocal",
    "fieldname": "address_and_contact_section",
    "fieldtype": "Section Break",
    "label": "Linked Addresses"
-  },
-  {
-   "depends_on": "eval: !doc.__islocal",
-   "fieldname": "address_html",
-   "fieldtype": "HTML",
-   "label": "Address HTML",
-   "read_only": 1
   },
   {
    "fieldname": "relationship_tab",
@@ -620,6 +575,12 @@
    "fieldtype": "Check",
    "label": "Involved in Gaming / Gambling / Lottery",
    "depends_on": "eval:doc.type==\"Organization\""
+  },
+  {
+   "fieldname": "addresses",
+   "fieldtype": "Table",
+   "label": "Addresses",
+   "options": "Dynamic Link"
   }
  ],
  "grid_page_length": 50,

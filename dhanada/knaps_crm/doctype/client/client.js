@@ -103,6 +103,12 @@ frappe.ui.form.on("Client", {
 				__("When UBO Type is Client, select an existing Client. You can create a Beneficiary instead by switching UBO Type to Beneficiary.")
 			);
 		}
+		if (!frm.is_new()) {
+			frappe.dynamic_link = { doc: frm.doc, fieldname: "name", doctype: "Client" };
+			frappe.contacts.render_address_and_contact(frm);
+		} else {
+			frappe.contacts.clear_address_and_contact(frm);
+		}
 		frm.trigger("toggle_fields_by_type");
 
 		if (frm.is_new()) {
@@ -237,6 +243,12 @@ frappe.ui.form.on("Client", {
 				"description",
 				__("When UBO Type is Client, select an existing Client. You can create a Beneficiary instead by switching UBO Type to Beneficiary.")
 			);
+		}
+		if (!frm.is_new()) {
+			frappe.dynamic_link = { doc: frm.doc, fieldname: "name", doctype: "Client" };
+			frappe.contacts.render_address_and_contact(frm);
+		} else {
+			frappe.contacts.clear_address_and_contact(frm);
 		}
 		frm.trigger("toggle_fields_by_type");
 	},

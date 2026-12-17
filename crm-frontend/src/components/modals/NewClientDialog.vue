@@ -242,10 +242,44 @@
 				/>
 			</div>
 
-			<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-				<FormControl v-model="form.city" label="City" placeholder="e.g. Mumbai" />
-				<FormControl v-model="form.state" label="State" placeholder="e.g. Maharashtra" />
-				<FormControl v-model="form.pincode" label="Pincode" placeholder="6-digit PIN" />
+			<div class="space-y-3">
+				<div class="flex items-center justify-between">
+					<span class="text-xs font-semibold text-ink-gray-7 uppercase tracking-wide"
+						>Primary Address</span
+					>
+					<button
+						type="button"
+						class="text-xs font-medium text-blue-600 hover:underline"
+						@click="showSecondaryAddress = !showSecondaryAddress"
+					>
+						{{ showSecondaryAddress ? "Remove Secondary Address" : "+ Add Secondary Address" }}
+					</button>
+				</div>
+				<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+					<FormControl v-model="form.address_line1" label="Address Line 1" placeholder="Flat / Building / Street" />
+					<FormControl v-model="form.address_line2" label="Address Line 2" placeholder="Area / Landmark" />
+				</div>
+				<div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+					<FormControl v-model="form.city" label="City" placeholder="e.g. Mumbai" />
+					<FormControl v-model="form.state" label="State" placeholder="e.g. Maharashtra" />
+					<FormControl v-model="form.pincode" label="Pincode" placeholder="6-digit PIN" maxlength="6" />
+					<FormControl v-model="form.country" label="Country" placeholder="India" />
+				</div>
+				<div v-if="showSecondaryAddress" class="pt-2 border-t border-outline-gray-1 space-y-3">
+					<span class="text-xs font-semibold text-ink-gray-7 uppercase tracking-wide block"
+						>Secondary Address</span
+					>
+					<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+						<FormControl v-model="form.sec_address_line1" label="Address Line 1" placeholder="Flat / Building / Street" />
+						<FormControl v-model="form.sec_address_line2" label="Address Line 2" placeholder="Area / Landmark" />
+					</div>
+					<div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+						<FormControl v-model="form.sec_city" label="City" placeholder="e.g. Mumbai" />
+						<FormControl v-model="form.sec_state" label="State" placeholder="e.g. Maharashtra" />
+						<FormControl v-model="form.sec_pincode" label="Pincode" placeholder="6-digit PIN" maxlength="6" />
+						<FormControl v-model="form.sec_country" label="Country" placeholder="India" />
+					</div>
+				</div>
 			</div>
 		</template>
 		</form>
@@ -292,6 +326,7 @@ const emit = defineEmits(["update:open", "created"]);
 const { state } = useCrmStore();
 
 const form = ref(createInitialForm());
+const showSecondaryAddress = ref(false);
 const submitting = ref(false);
 const error = ref("");
 
@@ -306,6 +341,15 @@ function createInitialForm() {
 		occupation: "",
 		pep_status: "No",
 		address_type: "Residential",
+		address_line1: "",
+		address_line2: "",
+		country: "India",
+		sec_address_line1: "",
+		sec_address_line2: "",
+		sec_city: "",
+		sec_state: "",
+		sec_pincode: "",
+		sec_country: "India",
 		is_npo: false,
 		npo_darpan_reg_no: "",
 		net_worth: "",

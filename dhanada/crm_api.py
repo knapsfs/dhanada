@@ -2508,6 +2508,44 @@ def create_crm_client(payload: dict | str | None = None):
 	client_doc = frappe.get_doc(client_fields)
 	client_doc.insert()
 
+	def _create_client_address(line1, line2, city, state, pincode, country, is_primary):
+		if not (line1 or city):
+			return
+		frappe.get_doc(
+			{
+				"doctype": "Address",
+				"address_title": client_doc.client_name,
+				"address_type": "Personal" if is_primary else "Other",
+				"address_line1": (line1 or city or "").strip(),
+				"address_line2": (line2 or "").strip() or None,
+				"city": (city or "").strip() or "-",
+				"state": (state or "").strip() or None,
+				"pincode": (pincode or "").strip() or None,
+				"country": (country or "India").strip(),
+				"is_primary_address": 1 if is_primary else 0,
+				"links": [{"link_doctype": "Client", "link_name": client_doc.name}],
+			}
+		).insert(ignore_permissions=True)
+
+	_create_client_address(
+		data.get("address_line1"),
+		data.get("address_line2"),
+		data.get("city"),
+		data.get("state"),
+		data.get("pincode"),
+		data.get("country"),
+		is_primary=True,
+	)
+	_create_client_address(
+		data.get("sec_address_line1"),
+		data.get("sec_address_line2"),
+		data.get("sec_city"),
+		data.get("sec_state"),
+		data.get("sec_pincode"),
+		data.get("sec_country"),
+		is_primary=False,
+	)
+
 	# If converted directly from a specific Family Member / Nominee whose sparse prefill fields didn't match before save,
 	# link that originating record explicitly to the newly created Client.
 	if (
