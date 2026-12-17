@@ -6,16 +6,26 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
+  "ubo_type",
   "ubo"
  ],
  "fields": [
   {
+   "default": "Client",
+   "fieldname": "ubo_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "UBO Type",
+   "options": "Client\nBeneficiary",
+   "reqd": 1
+  },
+  {
    "fieldname": "ubo",
-   "fieldtype": "Link",
+   "fieldtype": "Dynamic Link",
    "in_list_view": 1,
    "label": "Ultimate Beneficiary Owner",
-   "link_filters": "[[\"Client\",\"type\",\"=\",\"Individual\"],[\"Client\",\"classification\",\"!=\",\"Sole Proprietor\"]]",
-   "options": "Client",
+   "only_select": 1,
+   "options": "ubo_type",
    "reqd": 1
   }
  ],

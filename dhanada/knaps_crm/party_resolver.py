@@ -32,6 +32,15 @@ def _extract_identity(doc):
 		pan = getattr(doc, "pan", None)
 		mob = getattr(doc, "mobile_no", None)
 		email = getattr(doc, "email", None)
+	elif dt == "Beneficiary":
+		name = getattr(doc, "beneficiary_name", None)
+		ptype = "Individual"
+		dob = getattr(doc, "dob", None)
+		doi = None
+		gender = None
+		pan = getattr(doc, "pan", None)
+		mob = getattr(doc, "mobile_no", None)
+		email = getattr(doc, "email", None)
 	else:  # Lead
 		name = getattr(doc, "lead_name", None) or getattr(doc, "first_name", None)
 		ptype = "Individual"
@@ -78,7 +87,9 @@ def _backfill_party_fields(party_name, name, ptype, dob, doi, gender, pan, mob, 
 
 
 def resolve_or_create_party(doc, method=None):
-	"""Before-insert hook for Client, Nominee, Family Member, and Lead to attach a canonical Party."""
+	"""Before-insert hook for Client, Nominee, Family Member, and Beneficiary to attach a canonical Party."""
+	if doc.doctype == "Lead":
+		return
 	name, ptype, dob, doi, gender, pan, mob, email = _extract_identity(doc)
 	if getattr(doc, "party", None) and frappe.db.exists("Party", doc.party):
 		_backfill_party_fields(doc.party, name, ptype, dob, doi, gender, pan, mob, email)

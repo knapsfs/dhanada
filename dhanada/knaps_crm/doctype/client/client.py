@@ -19,10 +19,18 @@ PAN_REGEX = re.compile(r"^[A-Z]{5}[0-9]{4}[A-Z]{1}$")
 PHONE_REGEX = re.compile(r"^\+?[0-9]{10,15}$")
 
 INDIVIDUAL_CLASSIFICATIONS = (
+	"Resident Individual",
+	"Resident Minor",
+	"NRI (Repatriable)",
+	"NRI (Non Repatriable)",
+	"NRI - Minor (Repatriable)",
+	"NRI - Minor (Non Repatriable)",
+	"PIO",
+	"Sole Proprietor",
 	"Resident",
 	"Non Resident Indian (NRI)",
 	"Minor",
-	"Sole Proprietor",
+	"NRI",
 )
 
 ORGANIZATION_CLASSIFICATIONS = (
@@ -106,6 +114,7 @@ class Client(Document):
 		self.validate_sole_proprietor()
 		self.validate_ubos()
 		self.validate_pan()
+		self.validate_investor_type_fields()
 		self.validate_primary_email()
 		self.validate_phone_numbers()
 		self.validate_relationships()
@@ -272,6 +281,15 @@ class Client(Document):
 				)
 			seen_ubos.add(row.ubo)
 
+			ubo_type = getattr(row, "ubo_type", None) or "Client"
+			if ubo_type == "Beneficiary":
+				if not frappe.db.exists("Beneficiary", row.ubo):
+					frappe.throw(
+						_("UBO Beneficiary '{0}' does not exist.").format(row.ubo),
+						frappe.DoesNotExistError,
+					)
+				continue
+
 			ubo_data = frappe.db.get_value("Client", row.ubo, ["type", "classification"], as_dict=True)
 			if not ubo_data:
 				frappe.throw(
@@ -283,6 +301,70 @@ class Client(Document):
 					_("UBO '{0}' must be an Individual client who is not a Sole Proprietor.").format(row.ubo),
 					frappe.ValidationError,
 				)
+
+	def validate_investor_type_fields(self):
+		if self.type not in ("Individual", "Organization"):
+			frappe.throw(_("Investor Type must be Individual or Organization."), frappe.ValidationError)
+		if not self.classification:
+			frappe.throw(_("Tax Status / Classification is required."), frappe.ValidationError)
+
+		ind_allowed = {
+			"Resident Individual",
+			"Resident Minor",
+			"NRI (Repatriable)",
+			"NRI (Non Repatriable)",
+			"NRI - Minor (Repatriable)",
+			"NRI - Minor (Non Repatriable)",
+			"PIO",
+			"Sole Proprietor",
+			"Resident",
+			"Minor",
+			"Non Resident Indian (NRI)",
+			"NRI",
+		}
+		org_allowed = {
+			"Partnership Firm",
+			"Private Limited Company",
+			"AOP",
+			"NPO",
+			"Bank & Institutions",
+			"HUF",
+			"Public Limited Company",
+			"BOI",
+			"NGO",
+			"Gratuity Fund",
+			"LLP",
+			"Government Body",
+			"FOF",
+			"Trust",
+			"Body Corporate",
+			"FII/FPI",
+			"Pension & Retirement Fund",
+			"Society",
+			"NPS Trust",
+			"Others",
+			"Hindu Undivided Family (HUF)",
+		}
+		if self.type == "Individual" and self.classification not in ind_allowed:
+			frappe.throw(
+				_("Invalid Individual Tax Status '{0}'.").format(self.classification),
+				frappe.ValidationError,
+			)
+		if self.type == "Organization" and self.classification not in org_allowed:
+			frappe.throw(
+				_("Invalid Organisation Tax Status '{0}'.").format(self.classification),
+				frappe.ValidationError,
+			)
+		if self.type == "Individual":
+			if not self.dob:
+				frappe.throw(_("Date of Birth is required for Individual clients."), frappe.MandatoryError)
+			self.is_npo = 0
+			self.npo_darpan_reg_no = None
+			self.entity_forex_service = 0
+			self.entity_money_lending = 0
+			self.entity_gaming_service = 0
+		elif self.type == "Organization":
+			self.occupation = None
 
 	def validate_pan(self):
 		if not self.is_new():

@@ -227,7 +227,7 @@ doc_events = {
 	"Family Member": {
 		"before_insert": "dhanada.knaps_crm.party_resolver.resolve_or_create_party",
 	},
-	"Lead": {
+	"Beneficiary": {
 		"before_insert": "dhanada.knaps_crm.party_resolver.resolve_or_create_party",
 	},
 }

@@ -2468,11 +2468,31 @@ def create_crm_client(payload: dict | str | None = None):
 
 	client_fields = {
 		"doctype": "Client",
+		"type": data.get("type") or "Individual",
 		"client_name": (data.get("client_name") or "").strip(),
-		"classification": data.get("classification") or "Resident",
+		"classification": data.get("classification") or "Resident Individual",
 		"status": data.get("status") or "Active",
 		"dob": data.get("dob") or None,
+		"incorporation_date": data.get("incorporation_date") or None,
 		"gender": data.get("gender") or None,
+		"occupation": data.get("occupation") or None,
+		"pep_status": data.get("pep_status") or None,
+		"address_type": data.get("address_type") or None,
+		"is_npo": 1 if data.get("is_npo") else 0,
+		"npo_darpan_reg_no": (data.get("npo_darpan_reg_no") or "").strip() or None,
+		"net_worth": float(data.get("net_worth") or 0) if data.get("net_worth") else 0,
+		"net_worth_as_on": data.get("net_worth_as_on") or None,
+		"entity_forex_service": 1 if data.get("entity_forex_service") else 0,
+		"entity_money_lending": 1 if data.get("entity_money_lending") else 0,
+		"entity_gaming_service": 1 if data.get("entity_gaming_service") else 0,
+		"ubos": [
+			{
+				"ubo_type": (u.get("ubo_type") if isinstance(u, dict) else None) or "Client",
+				"ubo": u.get("ubo") if isinstance(u, dict) else u,
+			}
+			for u in (data.get("ubos") or [])
+			if (u.get("ubo") if isinstance(u, dict) else u)
+		],
 		"pan": (data.get("pan") or "").strip().upper(),
 		"primary_mobile": (data.get("primary_mobile") or "").strip(),
 		"primary_email": (data.get("primary_email") or "").strip(),
@@ -2491,13 +2511,15 @@ def create_crm_client(payload: dict | str | None = None):
 	# If converted directly from a specific Family Member / Nominee whose sparse prefill fields didn't match before save,
 	# link that originating record explicitly to the newly created Client.
 	if (
-		source_doctype in ("Family Member", "Nominee")
+		source_doctype in ("Family Member", "Nominee", "Beneficiary")
 		and source_name
 		and frappe.db.exists(source_doctype, source_name)
 	):
 		src_doc = frappe.get_doc(source_doctype, source_name)
 		if not src_doc.client:
 			src_doc.client = client_doc.name
+			src_doc.client_status = "Active"
+			src_doc.save(ignore_permissions=True)
 			src_doc.status = client_doc.status or "Active"
 			src_doc.save(ignore_permissions=True)
 			if source_doctype == "Family Member":
@@ -2508,6 +2530,18 @@ def create_crm_client(payload: dict | str | None = None):
 					client_doc.status or "Active",
 					update_modified=False,
 				)
+	elif source_doctype == "Lead" and source_name and frappe.db.exists("Lead", source_name):
+		frappe.db.set_value(
+			"Lead",
+			source_name,
+			{
+				"converted_client": client_doc.name,
+				"client": client_doc.name,
+				"status": "Converted",
+				"converted_on": frappe.utils.nowdate(),
+			},
+			update_modified=False,
+		)
 
 	return client_doc.as_dict()
 
@@ -3442,3 +3476,33 @@ def assign_investment_nominee(
 		"share_percent": first["share_percent"],
 		"nominees": nominee_entries,
 	}
+
+
+@frappe.whitelist()
+def get_crm_beneficiaries():
+	"""List all Beneficiary records for UBO selection and Beneficiary management."""
+	_check_crm_permission()
+	return frappe.get_all(
+		"Beneficiary",
+		fields=["name", "beneficiary_name", "pan", "dob", "mobile_no", "email", "party", "client", "client_status"],
+		order_by="creation desc",
+	)
+
+
+@frappe.whitelist()
+def create_crm_beneficiary(payload: dict | str | None = None):
+	"""Create a standalone Beneficiary record (resolving/creating Party first via before_insert)."""
+	_check_crm_permission()
+	data = json.loads(payload) if isinstance(payload, str) else (payload or {})
+	doc = frappe.get_doc(
+		{
+			"doctype": "Beneficiary",
+			"beneficiary_name": (data.get("beneficiary_name") or "").strip(),
+			"pan": (data.get("pan") or "").strip().upper() or None,
+			"dob": data.get("dob") or None,
+			"mobile_no": (data.get("mobile_no") or "").strip() or None,
+			"email": (data.get("email") or "").strip() or None,
+		}
+	)
+	doc.insert()
+	return doc.as_dict()

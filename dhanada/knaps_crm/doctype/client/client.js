@@ -29,6 +29,80 @@ const ORGANIZATION_CLASSIFICATIONS = [
 
 frappe.ui.form.on("Client", {
 	refresh(frm) {
+		if (frm.is_new() && !frm.__investor_type_selected && !frm.__prompting_type) {
+			frm.__prompting_type = true;
+			frappe.prompt(
+				[
+					{
+						fieldname: "type",
+						fieldtype: "Select",
+						label: __("Investor Type"),
+						options: "Individual\nOrganization",
+						reqd: 1,
+						default: "Individual",
+					},
+				],
+				(values) => {
+					frm.__prompting_type = false;
+					frm.__investor_type_selected = true;
+					frm.set_value("type", values.type);
+					frm.set_value(
+						"classification",
+						values.type === "Organization" ? "Private Limited Company" : "Resident Individual"
+					);
+				},
+				__("Select Investor Type"),
+				__("Continue")
+			);
+		}
+		frm.set_query("classification", () => {
+			if (frm.doc.type === "Organization") {
+				return {
+					filters: {
+						name: ["in", [
+							"Partnership Firm", "Private Limited Company", "AOP", "NPO",
+							"Bank & Institutions", "HUF", "Public Limited Company", "BOI",
+							"NGO", "Gratuity Fund", "LLP", "Government Body", "FOF", "Trust",
+							"Body Corporate", "FII/FPI", "Pension & Retirement Fund", "Society",
+							"NPS Trust", "Others",
+						]],
+					},
+				};
+			}
+			return {
+				filters: {
+					name: ["in", [
+						"Resident Individual", "Resident Minor", "NRI (Repatriable)",
+						"NRI (Non Repatriable)", "NRI - Minor (Repatriable)",
+						"NRI - Minor (Non Repatriable)", "PIO", "Sole Proprietor",
+					]],
+				},
+			};
+		});
+		frm.set_query("ubo", "ubos", (doc, cdt, cdn) => {
+			const row = locals[cdt][cdn];
+			if (row && row.ubo_type === "Beneficiary") {
+				return {};
+			}
+			return {
+				filters: {
+					type: "Individual",
+					classification: ["!=", "Sole Proprietor"],
+				},
+			};
+		});
+		if (frm.fields_dict.ubos && frm.fields_dict.ubos.grid) {
+			const grid = frm.fields_dict.ubos.grid;
+			const ubo_field = grid.get_field("ubo");
+			if (ubo_field) {
+				ubo_field.only_select = 1;
+			}
+			frm.set_df_property(
+				"ubos",
+				"description",
+				__("When UBO Type is Client, select an existing Client. You can create a Beneficiary instead by switching UBO Type to Beneficiary.")
+			);
+		}
 		frm.trigger("toggle_fields_by_type");
 
 		if (frm.is_new()) {
@@ -138,6 +212,32 @@ frappe.ui.form.on("Client", {
 	},
 
 	type(frm) {
+		frm.__investor_type_selected = Boolean(frm.doc.type);
+		frm.trigger("refresh");
+		frm.set_query("ubo", "ubos", (doc, cdt, cdn) => {
+			const row = locals[cdt][cdn];
+			if (row && row.ubo_type === "Beneficiary") {
+				return {};
+			}
+			return {
+				filters: {
+					type: "Individual",
+					classification: ["!=", "Sole Proprietor"],
+				},
+			};
+		});
+		if (frm.fields_dict.ubos && frm.fields_dict.ubos.grid) {
+			const grid = frm.fields_dict.ubos.grid;
+			const ubo_field = grid.get_field("ubo");
+			if (ubo_field) {
+				ubo_field.only_select = 1;
+			}
+			frm.set_df_property(
+				"ubos",
+				"description",
+				__("When UBO Type is Client, select an existing Client. You can create a Beneficiary instead by switching UBO Type to Beneficiary.")
+			);
+		}
 		frm.trigger("toggle_fields_by_type");
 	},
 

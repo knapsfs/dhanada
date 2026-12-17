@@ -19,24 +19,37 @@
 
 			<ErrorMessage v-if="error" :message="error" />
 
-			<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+			<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
 				<FormControl
-					v-model="form.client_name"
-					label="Full Name"
-					placeholder="e.g. Anshika Bajpai"
+					v-model="form.type"
+					type="combobox"
+					trigger="button"
+					label="Investor Type"
+					:options="['Individual', 'Organization']"
+					placeholder="Select Investor Type..."
 					required
 				/>
 				<FormControl
+					v-if="form.type"
+					v-model="form.client_name"
+					:label="form.type === 'Organization' ? 'Organisation Name' : 'Full Name'"
+					:placeholder="form.type === 'Organization' ? 'e.g. Acme Capital Pvt Ltd' : 'e.g. Anshika Bajpai'"
+					required
+				/>
+				<FormControl
+					v-if="form.type"
 					v-model="form.classification"
 					type="combobox"
 					trigger="button"
-					label="Client Classification"
+					:label="form.type === 'Organization' ? 'Tax Status of Entity' : 'Tax Status'"
 					:options="classificationOptions"
 					required
 				/>
 			</div>
 
-			<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+			<template v-if="form.type">
+
+			<div v-if="form.type === 'Individual'" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
 				<FormControl
 					v-model="form.pan"
 					label="PAN"
@@ -53,6 +66,157 @@
 					:options="genderOptions"
 					placeholder="Select gender..."
 				/>
+				<FormControl
+					v-model="form.occupation"
+					type="combobox"
+					trigger="button"
+					label="Occupation"
+					:options="[
+						'Private Sector',
+						'Public Sector',
+						'Government Service',
+						'Business',
+						'Professional',
+						'Agriculturist',
+						'Retired',
+						'House Wife',
+						'Student',
+						'Doctor',
+						'Others',
+					]"
+				/>
+				<FormControl
+					v-model="form.pep_status"
+					type="combobox"
+					trigger="button"
+					label="PEP Status"
+					:options="['No', 'Yes', 'Related to PEP']"
+				/>
+				<FormControl
+					v-model="form.address_type"
+					type="combobox"
+					trigger="button"
+					label="Address Type"
+					:options="['Residential', 'Business', 'Registered Office']"
+				/>
+			</div>
+
+			<div v-else class="space-y-3">
+				<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+					<FormControl
+						v-model="form.pan"
+						label="PAN"
+						placeholder="AAACA1234B"
+						maxlength="10"
+						required
+					/>
+					<FormControl
+						v-model="form.incorporation_date"
+						type="date"
+						label="Date of Incorporation"
+					/>
+					<FormControl
+						v-model="form.address_type"
+						type="combobox"
+						trigger="button"
+						label="Address Type"
+						:options="['Registered Office', 'Business', 'Residential']"
+					/>
+					<FormControl
+						v-model="form.net_worth"
+						type="number"
+						label="Net Worth (Rs.)"
+						placeholder="0"
+					/>
+					<FormControl
+						v-model="form.net_worth_as_on"
+						type="date"
+						label="Net Worth As On"
+					/>
+					<FormControl
+						v-model="form.pep_status"
+						type="combobox"
+						trigger="button"
+						label="PEP Status"
+						:options="['No', 'Yes', 'Related to PEP']"
+					/>
+					<FormControl
+						v-model="form.ubo_type"
+						type="combobox"
+						trigger="button"
+						label="UBO Type"
+						:options="['Client', 'Beneficiary']"
+						required
+					/>
+					<FormControl
+						v-if="form.ubo_type === 'Client'"
+						v-model="form.ubo"
+						type="combobox"
+						trigger="button"
+						label="Beneficial Owner (Client)"
+						:options="individualClientOptions"
+						placeholder="Select Individual Client..."
+						required
+					/>
+					<div v-else class="space-y-1.5">
+						<FormControl
+							v-model="form.ubo"
+							type="combobox"
+							trigger="button"
+							label="Beneficial Owner (Beneficiary)"
+							:options="beneficiaryOptions"
+							placeholder="Select Beneficiary..."
+							required
+						/>
+						<button
+							type="button"
+							class="text-xs font-medium text-blue-600 hover:underline"
+							@click="showNewBeneficiary = !showNewBeneficiary"
+						>
+							{{ showNewBeneficiary ? "Cancel New Beneficiary" : "+ Create New Beneficiary" }}
+						</button>
+					</div>
+				</div>
+				<div
+					v-if="form.ubo_type === 'Beneficiary' && showNewBeneficiary"
+					class="p-3 rounded-6 border border-outline-gray-2 bg-surface-gray-1 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end"
+				>
+					<FormControl v-model="newBeneficiary.beneficiary_name" label="Beneficiary Name" required />
+					<FormControl v-model="newBeneficiary.pan" label="PAN" maxlength="10" />
+					<FormControl v-model="newBeneficiary.mobile_no" label="Mobile" />
+					<Button
+						type="button"
+						variant="solid"
+						theme="blue"
+						:loading="creatingBeneficiary"
+						@click="handleCreateBeneficiary"
+					>
+						Save Beneficiary
+					</Button>
+				</div>
+				<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+					<label class="flex items-center gap-2 text-xs text-ink-gray-8">
+						<input v-model="form.is_npo" type="checkbox" class="rounded" />
+						<span>Non-Profit Organisation (NPO)</span>
+					</label>
+					<FormControl
+						v-if="form.is_npo"
+						v-model="form.npo_darpan_reg_no"
+						label="Darpan Portal Registration No."
+					/>
+					<label class="flex items-center gap-2 text-xs text-ink-gray-8">
+						<input v-model="form.entity_forex_service" type="checkbox" class="rounded" />
+						<span>Foreign Exchange / Money Changer Services</span>
+					</label>
+					<label class="flex items-center gap-2 text-xs text-ink-gray-8">
+						<input v-model="form.entity_money_lending" type="checkbox" class="rounded" />
+						<span>Money Lending / Pawning Services</span>
+					</label>
+					<label class="flex items-center gap-2 text-xs text-ink-gray-8">
+						<input v-model="form.entity_gaming_service" type="checkbox" class="rounded" />
+						<span>Gaming / Gambling / Lottery Services</span>
+					</label>
+				</div>
 			</div>
 
 			<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -83,6 +247,7 @@
 				<FormControl v-model="form.state" label="State" placeholder="e.g. Maharashtra" />
 				<FormControl v-model="form.pincode" label="Pincode" placeholder="6-digit PIN" />
 			</div>
+		</template>
 		</form>
 
 		<template #actions="{ close }">
@@ -132,10 +297,24 @@ const error = ref("");
 
 function createInitialForm() {
 	return {
+		type: "",
 		client_name: "",
-		classification: "Resident",
+		classification: "",
 		dob: "",
+		incorporation_date: "",
 		gender: "",
+		occupation: "",
+		pep_status: "No",
+		address_type: "Residential",
+		is_npo: false,
+		npo_darpan_reg_no: "",
+		net_worth: "",
+		net_worth_as_on: "",
+		entity_forex_service: false,
+		entity_money_lending: false,
+		entity_gaming_service: false,
+		ubo_type: "Client",
+		ubo: "",
 		pan: "",
 		primary_mobile: "",
 		primary_email: "",
@@ -156,20 +335,135 @@ const dialogSubtitle = computed(() =>
 		: "Register a central Client profile in KNAPS CRM"
 );
 
+const INDIVIDUAL_TAX_STATUS_OPTIONS = [
+	"Resident Individual",
+	"Resident Minor",
+	"NRI (Repatriable)",
+	"NRI (Non Repatriable)",
+	"NRI - Minor (Repatriable)",
+	"NRI - Minor (Non Repatriable)",
+	"PIO",
+	"Sole Proprietor",
+];
+
+const ORGANIZATION_TAX_STATUS_OPTIONS = [
+	"Partnership Firm",
+	"Private Limited Company",
+	"AOP",
+	"NPO",
+	"Bank & Institutions",
+	"HUF",
+	"Public Limited Company",
+	"BOI",
+	"NGO",
+	"Gratuity Fund",
+	"LLP",
+	"Government Body",
+	"FOF",
+	"Trust",
+	"Body Corporate",
+	"FII/FPI",
+	"Pension & Retirement Fund",
+	"Society",
+	"NPS Trust",
+	"Others",
+];
+
 const classificationOptions = computed(() => {
-	const items = state.identityMasters?.classifications;
-	if (Array.isArray(items) && items.length > 0) {
-		return items.map((c) => c.name);
+	if (form.value.type === "Organization") {
+		return ORGANIZATION_TAX_STATUS_OPTIONS;
 	}
-	return [
-		"Resident",
-		"Non Resident Indian (NRI)",
-		"Minor",
-		"Sole Proprietor",
-		"Hindu Undivided Family (HUF)",
-		"Private Limited Company",
-	];
+	if (form.value.type === "Individual") {
+		return INDIVIDUAL_TAX_STATUS_OPTIONS;
+	}
+	return [];
 });
+
+watch(
+	() => form.value.type,
+	(newType, oldType) => {
+		if (newType === "Individual") {
+			if (!INDIVIDUAL_TAX_STATUS_OPTIONS.includes(form.value.classification)) {
+				form.value.classification = "Resident Individual";
+			}
+			form.value.incorporation_date = "";
+		} else if (newType === "Organization") {
+			if (!ORGANIZATION_TAX_STATUS_OPTIONS.includes(form.value.classification)) {
+				form.value.classification = "Private Limited Company";
+			}
+			form.value.dob = "";
+		} else if (oldType && !newType) {
+			form.value.classification = "";
+		}
+	}
+);
+
+const individualClientOptions = computed(() =>
+	(state.clients || [])
+		.filter(
+			(c) =>
+				(c.type || "Individual") === "Individual" &&
+				c.classification !== "Sole Proprietor"
+		)
+		.map((c) => ({ label: `${c.client_name} (${c.name})`, value: c.name }))
+);
+
+const beneficiariesList = ref([]);
+const showNewBeneficiary = ref(false);
+const creatingBeneficiary = ref(false);
+const newBeneficiary = ref({ beneficiary_name: "", pan: "", mobile_no: "" });
+
+const beneficiaryOptions = computed(() =>
+	beneficiariesList.value.map((b) => ({
+		label: `${b.beneficiary_name} (${b.name})`,
+		value: b.name,
+	}))
+);
+
+async function loadBeneficiaries() {
+	try {
+		const res = await fetch("/api/method/dhanada.crm_api.get_crm_beneficiaries");
+		const data = await res.json();
+		if (Array.isArray(data.message)) {
+			beneficiariesList.value = data.message;
+		}
+	} catch {}
+}
+
+async function handleCreateBeneficiary() {
+	if (!newBeneficiary.value.beneficiary_name.trim()) return;
+	creatingBeneficiary.value = true;
+	try {
+		const res = await fetch("/api/method/dhanada.crm_api.create_crm_beneficiary", {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+				"X-Frappe-CSRF-Token": window.csrf_token || "",
+			},
+			body: JSON.stringify({ payload: newBeneficiary.value }),
+		});
+		const data = await res.json();
+		if (data.message && data.message.name) {
+			beneficiariesList.value.unshift(data.message);
+			form.value.ubo = data.message.name;
+			newBeneficiary.value = { beneficiary_name: "", pan: "", mobile_no: "" };
+			showNewBeneficiary.value = false;
+			toast.success(`Beneficiary "${data.message.beneficiary_name}" created.`);
+		}
+	} finally {
+		creatingBeneficiary.value = false;
+	}
+}
+
+watch(
+	() => form.value.ubo_type,
+	(val) => {
+		form.value.ubo = "";
+		if (val === "Beneficiary" && beneficiariesList.value.length === 0) {
+			loadBeneficiaries();
+		}
+	}
+);
 
 const genderOptions = computed(() => {
 	const items = state.identityMasters?.genders;
@@ -221,7 +515,7 @@ async function handleSubmit() {
 		error.value = "PAN is required.";
 		return;
 	}
-	if (!form.value.dob) {
+	if (form.value.type === "Individual" && !form.value.dob) {
 		error.value = "Date of Birth is required.";
 		return;
 	}
@@ -236,6 +530,11 @@ async function handleSubmit() {
 			...form.value,
 			pan: form.value.pan.trim().toUpperCase(),
 		};
+		if (form.value.type === "Organization" && form.value.ubo) {
+			payload.ubos = [{ ubo_type: form.value.ubo_type || "Client", ubo: form.value.ubo }];
+		}
+		delete payload.ubo;
+		delete payload.ubo_type;
 		if (props.sourceDoctype && props.sourceName) {
 			payload.source_doctype = props.sourceDoctype;
 			payload.source_name = props.sourceName;

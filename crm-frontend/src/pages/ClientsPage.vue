@@ -100,6 +100,13 @@
 							placeholder="PAN / KYC..."
 						/>
 						<Combobox
+							v-model="filters.investorType"
+							trigger="button"
+							:options="['All', 'Individual', 'Organization']"
+							variant="outline"
+							size="sm"
+						/>
+						<Combobox
 							v-model="filters.category"
 							trigger="button"
 							:options="categoryFilterOptions"
@@ -533,6 +540,7 @@ const filters = reactive({
 	client: "",
 	contact: "",
 	panKyc: "",
+	investorType: "All",
 	category: "All",
 	status: "All",
 });
@@ -594,6 +602,10 @@ function resetAllFilters() {
 
 const filteredClients = computed(() => {
 	return (state.clients || []).filter((c) => {
+		if (filters.investorType && filters.investorType !== "All") {
+			const cType = c.type || "Individual";
+			if (cType !== filters.investorType) return false;
+		}
 		if (filters.client.trim()) {
 			const q = filters.client.trim().toLowerCase();
 			const nameMatch = c.client_name && c.client_name.toLowerCase().includes(q);
