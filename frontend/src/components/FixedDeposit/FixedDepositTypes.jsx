@@ -210,7 +210,7 @@ export default function FixedDepositTypes() {
                 <h3 className="text-lg font-bold text-[#0a192f] mb-2 group-hover:text-[#032e92] transition-colors leading-snug">
                   {prod.title}
                 </h3>
-                <p className="text-sm text-gray-600 leading-relaxed mb-4">
+                <p className="text-sm sm:text-md text-gray-600 leading-relaxed mb-4">
                   {prod.tagline}
                 </p>
 
@@ -229,7 +229,7 @@ export default function FixedDepositTypes() {
                 {/* Feature Highlights */}
                 <div className="space-y-2 mb-6">
                   {prod.highlights.map((h, i) => (
-                    <div key={i} className="flex items-start gap-2 text-sm text-gray-600">
+                    <div key={i} className="flex items-start gap-2 text-sm sm:text-md text-gray-600">
                       <FontAwesomeIcon icon={faCheckCircle} className="text-emerald-600 text-xs mt-0.5 flex-shrink-0" />
                       <span>{h}</span>
                     </div>

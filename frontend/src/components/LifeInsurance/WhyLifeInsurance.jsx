@@ -33,7 +33,7 @@ const PILLARS = [
   },
   {
     icon: faHeartCircleExclamation,
-    title: "Living Critical Illness Aid",
+    title: "Critical Illness Aid",
     desc: "Optional riders deliver instant lump sum payouts upon diagnosis of 30+ critical illnesses, funding treatment without liquidating your investments.",
     highlight: "Living Health Benefits",
     color: "from-rose-500 to-red-600"
@@ -80,7 +80,7 @@ export default function WhyLifeInsurance() {
                   {pillar.title}
                 </h3>
 
-                <p className="text-gray-600 text-xs sm:text-sm leading-relaxed font-normal">
+                <p className="text-gray-600 text-xs sm:text-md leading-relaxed font-normal">
                   {pillar.desc}
                 </p>
               </div>
@@ -111,7 +111,7 @@ export default function WhyLifeInsurance() {
                 <FontAwesomeIcon icon={faCircleXmark} className="text-xl" />
                 <span>Without Life Insurance</span>
               </div>
-              <ul className="space-y-3 text-xs sm:text-sm text-gray-300 font-normal">
+              <ul className="space-y-3 text-xs sm:text-md text-gray-300 font-normal">
                 <li className="flex items-start gap-2.5">
                   <span className="text-rose-400 font-bold">✕</span>
                   <span>Sudden cessation of household income and rapid depletion of life savings.</span>
@@ -133,7 +133,7 @@ export default function WhyLifeInsurance() {
                 <FontAwesomeIcon icon={faCircleCheck} className="text-xl" />
                 <span>With Life Insurance</span>
               </div>
-              <ul className="space-y-3 text-xs sm:text-sm text-blue-50 font-normal">
+              <ul className="space-y-3 text-xs sm:text-md text-blue-50 font-normal">
                 <li className="flex items-start gap-2.5">
                   <span className="text-emerald-300 font-bold">✓</span>
                   <span>Guaranteed tax-free lump sum corpus + monthly replacement income.</span>

@@ -46,7 +46,7 @@ export default function SmallSavingsHero() {
             </h1>
 
             {/* Hero Copy */}
-            <p className="text-sm sm:text-base text-gray-600 font-normal leading-relaxed mt-3.5">
+            <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
               Explore sovereign-backed Post Office savings schemes designed to encourage disciplined saving, capital safety, and assured long-term wealth growth.
             </p>
 

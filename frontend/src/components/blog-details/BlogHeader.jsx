@@ -38,7 +38,7 @@ export default function BlogHeader({ blog }) {
 
   return (
     <section className="bg-gradient-to-b from-[#f4f8ff] via-[#fafcff] to-white pt-32 pb-10">
-      <div className="max-w-5xl mx-auto px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-6 lg:px-8">
 
         {/* Breadcrumb Navigation */}
         <motion.nav
@@ -85,7 +85,7 @@ export default function BlogHeader({ blog }) {
           </div>
 
           {/* Main Title */}
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#0a192f] tracking-tight leading-[1.25] mb-6 max-w-5xl mx-auto">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#0a192f] tracking-tight leading-[1.25] mb-6 max-w-7xl mx-auto">
             {blog?.title}
           </h1>
 
@@ -103,7 +103,7 @@ export default function BlogHeader({ blog }) {
           </div>
 
           {/* Author & Share Card */}
-          <div className="bg-white/90 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-sm max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 mb-10">
+          <div className="bg-white/90 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-sm max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 mb-10">
             {/* Author */}
             <Link
               to={`/author/${encodeURIComponent(authorSlug)}`}

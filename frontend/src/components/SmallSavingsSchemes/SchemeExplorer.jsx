@@ -90,7 +90,7 @@ export default function SchemeExplorer() {
                   </div>
                 </div>
 
-                <p className="text-sm text-gray-600 leading-relaxed">
+                <p className="text-sm sm:text-md text-gray-600 leading-relaxed">
                   {scheme.description}
                 </p>
               </div>

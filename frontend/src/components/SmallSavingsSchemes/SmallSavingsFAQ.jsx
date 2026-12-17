@@ -139,7 +139,7 @@ export default function SmallSavingsFAQ() {
               <FontAwesomeIcon icon={faHeadset} />
             </div>
             <div>
-              <div className="text-sm font-bold text-gray-900">Still have questions about Post Office Schemes?</div>
+              <div className="text-sm sm:text-md font-bold text-gray-900">Still have questions about Post Office Schemes?</div>
             </div>
           </div>
           <a
