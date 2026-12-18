@@ -213,16 +213,25 @@
 								v-for="apt in aptsForDate(cell.date).slice(0, 3)"
 								:key="apt.name"
 								:class="[
-									'px-1.5 py-0.5 rounded-3 text-[10px] font-semibold border truncate cursor-pointer',
-									statusChipClass(apt.status),
+									'px-1.5 py-0.5 rounded-3 text-[10px] font-semibold border truncate cursor-pointer flex items-center',
+									statusChipClass(apt),
 								]"
-								:title="`${apt.start_time} - ${apt.customer_name} (${apt.status})`"
+								:title="`${apt.start_time} - ${apt.customer_name} (${apt.status}${
+									isAppointmentDelayed(apt)
+										? ` · Delayed ${getAppointmentDelayDays(apt)}d`
+										: ''
+								})`"
 								@click="openDetail(apt)"
 							>
-								<span class="font-bold mr-1">{{
+								<span
+									v-if="isAppointmentDelayed(apt)"
+									class="inline-block w-1.5 h-1.5 rounded-full bg-red-600 mr-1 shrink-0"
+									aria-hidden="true"
+								/>
+								<span class="font-bold mr-1 shrink-0">{{
 									apt.display_start || apt.start_time
 								}}</span>
-								<span>{{ apt.customer_name }}</span>
+								<span class="truncate">{{ apt.customer_name }}</span>
 							</div>
 							<div
 								v-if="aptsForDate(cell.date).length > 3"
@@ -277,12 +286,19 @@
 							:key="apt.name"
 							:class="[
 								'p-1.5 rounded-4 text-[11px] font-semibold border cursor-pointer',
-								statusChipClass(apt.status),
+								statusChipClass(apt),
 							]"
 							@click="openDetail(apt)"
 						>
-							<div class="font-bold truncate">
-								{{ apt.display_start || apt.start_time }}
+							<div class="font-bold truncate flex items-center gap-1">
+								<span
+									v-if="isAppointmentDelayed(apt)"
+									class="inline-block w-1.5 h-1.5 rounded-full bg-red-600 shrink-0"
+									aria-hidden="true"
+								/>
+								<span class="truncate">{{
+									apt.display_start || apt.start_time
+								}}</span>
 							</div>
 							<div class="truncate">{{ apt.customer_name }}</div>
 						</div>
@@ -324,8 +340,15 @@
 					<div class="flex items-center gap-2 shrink-0">
 						<Badge :label="apt.meeting_type" theme="blue" variant="subtle" size="sm" />
 						<Badge
+							v-if="isAppointmentDelayed(apt)"
+							:label="`Delayed (${getAppointmentDelayDays(apt)}d)`"
+							theme="red"
+							variant="subtle"
+							size="sm"
+						/>
+						<Badge
 							:label="apt.status"
-							:theme="statusTheme(apt.status)"
+							:theme="statusTheme(apt)"
 							variant="subtle"
 							size="sm"
 						/>
@@ -443,12 +466,11 @@
 			</div>
 
 			<div class="overflow-x-auto">
-				<div class="min-w-[1180px]">
+				<div class="min-w-[1080px]">
 					<List :columns="appointmentColumns" divider="full" class="list-row-px-4">
 						<ListHeader
 							class="bg-surface-gray-1 text-[11px] font-bold text-ink-gray-6 uppercase py-2.5"
 						>
-							<ListHeaderCell>Appointment ID</ListHeaderCell>
 							<ListHeaderCell>Customer</ListHeaderCell>
 							<ListHeaderCell>Contact</ListHeaderCell>
 							<ListHeaderCell>Linked Lead</ListHeaderCell>
@@ -486,12 +508,6 @@
 									class="py-3 text-xs text-ink-gray-7 hover:bg-surface-blue-1/30 transition-colors"
 								>
 									<ListCell
-										class="cursor-pointer font-mono font-bold text-[#032e92] whitespace-nowrap"
-										@click="openDetail(apt)"
-									>
-										{{ apt.name }}
-									</ListCell>
-									<ListCell
 										class="cursor-pointer font-bold text-ink-gray-9 whitespace-nowrap"
 										@click="openDetail(apt)"
 									>
@@ -503,13 +519,13 @@
 												v-if="apt.mobile_number"
 												class="font-medium text-ink-gray-9 truncate"
 											>
-												{{ apt.mobile_number }}
+												{{ maskMobile(apt.mobile_number, 4) }}
 											</p>
 											<p
 												v-if="apt.email"
 												class="text-[11px] text-ink-gray-5 truncate"
 											>
-												{{ apt.email }}
+												{{ maskEmail(apt.email, 4) }}
 											</p>
 										</div>
 									</ListCell>
@@ -520,7 +536,7 @@
 											theme="blue"
 											size="xs"
 											icon-right="lucide-external-link"
-											:label="apt.lead"
+											label="View Lead"
 											@click="
 												router.push(
 													`/leads/${encodeURIComponent(apt.lead)}`
@@ -531,7 +547,14 @@
 									</ListCell>
 									<ListCell class="cursor-pointer" @click="openDetail(apt)">
 										<div class="min-w-0">
-											<p class="font-bold text-ink-gray-9">
+											<p
+												:class="[
+													'font-bold',
+													isAppointmentDelayed(apt)
+														? 'text-ink-red-7'
+														: 'text-ink-gray-9',
+												]"
+											>
 												{{ apt.appointment_date }}
 											</p>
 											<p
@@ -553,12 +576,21 @@
 										/>
 									</ListCell>
 									<ListCell class="cursor-pointer" @click="openDetail(apt)">
-										<Badge
-											:label="apt.status"
-											:theme="statusTheme(apt.status)"
-											variant="subtle"
-											size="sm"
-										/>
+										<div class="flex items-center gap-1.5 flex-wrap">
+											<Badge
+												:label="apt.status"
+												:theme="statusTheme(apt)"
+												variant="subtle"
+												size="sm"
+											/>
+											<Badge
+												v-if="isAppointmentDelayed(apt)"
+												:label="`Delayed ${getAppointmentDelayDays(apt)}d`"
+												theme="red"
+												variant="subtle"
+												size="sm"
+											/>
+										</div>
 									</ListCell>
 									<ListCell
 										class="cursor-pointer text-ink-gray-6"
@@ -671,7 +703,7 @@
 			:message="selectedAppointment?.name || ''"
 			icon="lucide-calendar-days"
 			theme="blue"
-			size="lg"
+			size="2xl"
 		>
 			<div v-if="selectedAppointment" class="space-y-4 text-xs pt-1">
 				<div
@@ -852,7 +884,7 @@
 			"
 			icon="lucide-calendar-clock"
 			theme="amber"
-			size="md"
+			size="xl"
 		>
 			<div class="space-y-4 pt-1">
 				<DatePicker
@@ -1012,19 +1044,19 @@ import {
 import { List, ListCell, ListHeader, ListHeaderCell, ListRow, ListRows } from "frappe-ui/list";
 import { useCrmStore } from "../composables/useCrmStore";
 import { crmService } from "../services/crmService";
+import { maskEmail, maskMobile } from "../utils/crmContactUtils";
 import { formatLocalDate, getIstTodayStr, parseLocalDateStr } from "../utils/dateUtils";
 
 const router = useRouter();
 const { state, openNewAppointmentModal } = useCrmStore();
 
 const appointmentColumns = [
-	"125px",
-	"minmax(150px, 1.3fr)",
-	"minmax(150px, 1.3fr)",
+	"minmax(150px, 1.2fr)",
+	"minmax(175px, 1.3fr)",
 	"120px",
-	"155px",
+	"165px",
 	"105px",
-	"110px",
+	"125px",
 	"130px",
 	"135px",
 ];
@@ -1115,7 +1147,30 @@ const statCards = computed(() => [
 	},
 ]);
 
-function statusTheme(status) {
+function getAppointmentDelayDays(apt) {
+	if (!apt?.appointment_date) return 0;
+	if (apt.status === "Completed" || apt.status === "Cancelled" || apt.status === "No Show") {
+		return 0;
+	}
+	const datePart = String(apt.appointment_date).trim().split(" ")[0].split("T")[0];
+	if (!datePart) return 0;
+	const todayStr = stats.value?.today_date || getIstTodayStr();
+	const aptDate = parseLocalDateStr(datePart);
+	const todayDate = parseLocalDateStr(todayStr);
+	if (isNaN(aptDate.getTime()) || isNaN(todayDate.getTime())) return 0;
+	const diffDays = Math.floor((todayDate.getTime() - aptDate.getTime()) / (1000 * 60 * 60 * 24));
+	return diffDays > 1 ? diffDays : 0;
+}
+
+function isAppointmentDelayed(apt) {
+	return getAppointmentDelayDays(apt) > 1;
+}
+
+function statusTheme(aptOrStatus) {
+	if (typeof aptOrStatus === "object" && aptOrStatus !== null) {
+		if (isAppointmentDelayed(aptOrStatus)) return "red";
+		return statusTheme(aptOrStatus.status);
+	}
 	return (
 		{
 			Confirmed: "blue",
@@ -1123,11 +1178,17 @@ function statusTheme(status) {
 			Completed: "green",
 			Cancelled: "red",
 			"No Show": "gray",
-		}[status] || "blue"
+		}[aptOrStatus] || "blue"
 	);
 }
 
-function statusChipClass(status) {
+function statusChipClass(aptOrStatus) {
+	if (typeof aptOrStatus === "object" && aptOrStatus !== null) {
+		if (isAppointmentDelayed(aptOrStatus)) {
+			return "bg-surface-red-1 text-ink-red-7 border-outline-red-2";
+		}
+		return statusChipClass(aptOrStatus.status);
+	}
 	return (
 		{
 			Confirmed: "bg-surface-blue-1 text-[#032e92] border-outline-blue-2",
@@ -1135,7 +1196,7 @@ function statusChipClass(status) {
 			Completed: "bg-surface-green-1 text-ink-green-7 border-outline-green-2",
 			Cancelled: "bg-surface-red-1 text-ink-red-7 border-outline-red-2",
 			"No Show": "bg-surface-gray-2 text-ink-gray-7 border-outline-gray-2",
-		}[status] || "bg-surface-blue-1 text-[#032e92] border-outline-blue-2"
+		}[aptOrStatus] || "bg-surface-blue-1 text-[#032e92] border-outline-blue-2"
 	);
 }
 

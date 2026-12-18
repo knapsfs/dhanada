@@ -398,13 +398,20 @@
 							trigger="button"
 							label="Occupation"
 							:options="[
+								'Private Sector',
+								'Public Sector',
+								'Government Service',
 								'Salaried',
 								'Self-Employed',
 								'Business',
 								'Professional',
+								'Agriculturist',
 								'Retired',
-								'Student',
+								'House Wife',
 								'Homemaker',
+								'Student',
+								'Doctor',
+								'Others',
 								'Other',
 							]"
 						/>
@@ -413,7 +420,7 @@
 								>Occupation</span
 							>
 							<p class="font-medium text-ink-gray-9 py-1">
-								{{ submissionData?.occupation || "—" }}
+								{{ submissionData?.occupation || clientData?.occupation || "—" }}
 							</p>
 						</div>
 
@@ -611,6 +618,85 @@
 							<p class="font-medium text-ink-gray-9 py-1">
 								{{ submissionData?.country || clientData?.country || "India" }}
 							</p>
+						</div>
+					</div>
+
+					<div
+						v-if="!isEditing && secondaryAddresses.length > 0"
+						class="pt-4 border-t border-outline-gray-1 space-y-4"
+					>
+						<div
+							v-for="(addr, idx) in secondaryAddresses"
+							:key="addr.name || idx"
+							class="space-y-3"
+						>
+							<span
+								class="text-[10px] font-bold text-ink-gray-6 uppercase tracking-wide block"
+							>
+								{{
+									secondaryAddresses.length > 1
+										? `Secondary Address ${idx + 1}`
+										: "Secondary Address"
+								}}
+							</span>
+							<div
+								class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-xs"
+							>
+								<div class="sm:col-span-2">
+									<span
+										class="text-[10px] font-bold text-ink-gray-6 uppercase block"
+										>Address Line 1</span
+									>
+									<p class="font-medium text-ink-gray-9 py-1">
+										{{ addr.address_line1 || "—" }}
+									</p>
+								</div>
+								<div>
+									<span
+										class="text-[10px] font-bold text-ink-gray-6 uppercase block"
+										>Address Line 2</span
+									>
+									<p class="font-medium text-ink-gray-9 py-1">
+										{{ addr.address_line2 || "—" }}
+									</p>
+								</div>
+								<div>
+									<span
+										class="text-[10px] font-bold text-ink-gray-6 uppercase block"
+										>City</span
+									>
+									<p class="font-bold text-ink-gray-9 py-1">
+										{{ addr.city || "—" }}
+									</p>
+								</div>
+								<div>
+									<span
+										class="text-[10px] font-bold text-ink-gray-6 uppercase block"
+										>State</span
+									>
+									<p class="font-medium text-ink-gray-9 py-1">
+										{{ addr.state || "—" }}
+									</p>
+								</div>
+								<div>
+									<span
+										class="text-[10px] font-bold text-ink-gray-6 uppercase block"
+										>Pincode</span
+									>
+									<p class="font-mono font-medium text-ink-gray-9 py-1">
+										{{ addr.pincode || "—" }}
+									</p>
+								</div>
+								<div>
+									<span
+										class="text-[10px] font-bold text-ink-gray-6 uppercase block"
+										>Country</span
+									>
+									<p class="font-medium text-ink-gray-9 py-1">
+										{{ addr.country || "India" }}
+									</p>
+								</div>
+							</div>
 						</div>
 					</div>
 				</div>
@@ -1733,6 +1819,10 @@ const clientStatusTheme = computed(() => {
 	return "amber";
 });
 
+const secondaryAddresses = computed(() =>
+	(clientData.value?.addresses || []).filter((addr, idx) => idx > 0 && !addr.is_primary_address)
+);
+
 const clientStatusOptions = computed(() =>
 	CLIENT_STATUSES.map((st) => ({
 		label: st,
@@ -1762,7 +1852,7 @@ function initFormData(client = {}, sub = {}) {
 		gender: sub.gender || client.gender || "Male",
 		income_slab: sub.income_slab || "Below 5 Lakhs",
 		place_of_birth: sub.place_of_birth || "",
-		occupation: sub.occupation || "Salaried",
+		occupation: sub.occupation || client.occupation || "Salaried",
 		email: sub.email || client.email || "",
 		mobile_no: sub.mobile_no || client.mobile_no || "",
 		alternate_mobile_no: sub.alternate_mobile_no || client.alternate_mobile_no || "",

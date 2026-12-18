@@ -5,7 +5,7 @@
 		message="Create holding with automatic Family relationship resolution, self-nomination guard, and 100% single-nominee share"
 		icon="lucide-briefcase"
 		theme="blue"
-		size="2xl"
+		size="4xl"
 		:dismissible="false"
 		@update:open="emit('update:open', $event)"
 	>
@@ -90,7 +90,11 @@
 					label="AMC / Fund House"
 					:options="providerOptions"
 				/>
-				<FormControl v-model="form.folio_number" label="Folio Number" placeholder="e.g. 91028374" />
+				<FormControl
+					v-model="form.folio_number"
+					label="Folio Number"
+					placeholder="e.g. 91028374"
+				/>
 				<FormControl
 					v-model="form.holding_type"
 					type="combobox"
@@ -626,7 +630,7 @@
 		message="Creates a standalone Nominee (auto-links if PAN/contact matches an existing Client) and selects them in the investment form"
 		icon="lucide-user-plus"
 		theme="blue"
-		size="lg"
+		size="2xl"
 		:dismissible="false"
 		@update:open="handleNewNomineeDialogOpenChange"
 	>

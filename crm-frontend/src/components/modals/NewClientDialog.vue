@@ -5,7 +5,7 @@
 		:message="dialogSubtitle"
 		icon="lucide-user-plus"
 		theme="blue"
-		size="2xl"
+		size="4xl"
 		:dismissible="dismissible"
 		@update:open="emit('update:open', $event)"
 	>
@@ -33,7 +33,11 @@
 					v-if="form.type"
 					v-model="form.client_name"
 					:label="form.type === 'Organization' ? 'Organisation Name' : 'Full Name'"
-					:placeholder="form.type === 'Organization' ? 'e.g. Acme Capital Pvt Ltd' : 'e.g. Anshika Bajpai'"
+					:placeholder="
+						form.type === 'Organization'
+							? 'e.g. Acme Capital Pvt Ltd'
+							: 'e.g. Anshika Bajpai'
+					"
 					required
 				/>
 				<FormControl
@@ -48,90 +52,44 @@
 			</div>
 
 			<template v-if="form.type">
-
-			<div v-if="form.type === 'Individual'" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-				<FormControl
-					v-model="form.pan"
-					label="PAN"
-					placeholder="ABCDE1234F"
-					maxlength="10"
-					required
-				/>
-				<FormControl v-model="form.dob" type="date" label="Date of Birth" required />
-				<FormControl
-					v-model="form.gender"
-					type="combobox"
-					trigger="button"
-					label="Gender"
-					:options="genderOptions"
-					placeholder="Select gender..."
-				/>
-				<FormControl
-					v-model="form.occupation"
-					type="combobox"
-					trigger="button"
-					label="Occupation"
-					:options="[
-						'Private Sector',
-						'Public Sector',
-						'Government Service',
-						'Business',
-						'Professional',
-						'Agriculturist',
-						'Retired',
-						'House Wife',
-						'Student',
-						'Doctor',
-						'Others',
-					]"
-				/>
-				<FormControl
-					v-model="form.pep_status"
-					type="combobox"
-					trigger="button"
-					label="PEP Status"
-					:options="['No', 'Yes', 'Related to PEP']"
-				/>
-				<FormControl
-					v-model="form.address_type"
-					type="combobox"
-					trigger="button"
-					label="Address Type"
-					:options="['Residential', 'Business', 'Registered Office']"
-				/>
-			</div>
-
-			<div v-else class="space-y-3">
-				<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+				<div
+					v-if="form.type === 'Individual'"
+					class="grid grid-cols-1 sm:grid-cols-3 gap-4"
+				>
 					<FormControl
 						v-model="form.pan"
 						label="PAN"
-						placeholder="AAACA1234B"
+						placeholder="ABCDE1234F"
 						maxlength="10"
 						required
 					/>
+					<FormControl v-model="form.dob" type="date" label="Date of Birth" required />
 					<FormControl
-						v-model="form.incorporation_date"
-						type="date"
-						label="Date of Incorporation"
-					/>
-					<FormControl
-						v-model="form.address_type"
+						v-model="form.gender"
 						type="combobox"
 						trigger="button"
-						label="Address Type"
-						:options="['Registered Office', 'Business', 'Residential']"
+						label="Gender"
+						:options="genderOptions"
+						placeholder="Select gender..."
 					/>
 					<FormControl
-						v-model="form.net_worth"
-						type="number"
-						label="Net Worth (Rs.)"
-						placeholder="0"
-					/>
-					<FormControl
-						v-model="form.net_worth_as_on"
-						type="date"
-						label="Net Worth As On"
+						v-model="form.occupation"
+						type="combobox"
+						trigger="button"
+						label="Occupation"
+						:options="[
+							'Private Sector',
+							'Public Sector',
+							'Government Service',
+							'Business',
+							'Professional',
+							'Agriculturist',
+							'Retired',
+							'House Wife',
+							'Student',
+							'Doctor',
+							'Others',
+						]"
 					/>
 					<FormControl
 						v-model="form.pep_status"
@@ -141,147 +99,294 @@
 						:options="['No', 'Yes', 'Related to PEP']"
 					/>
 					<FormControl
-						v-model="form.ubo_type"
+						v-model="form.address_type"
 						type="combobox"
 						trigger="button"
-						label="UBO Type"
-						:options="['Client', 'Beneficiary']"
-						required
+						label="Address Type"
+						:options="['Residential', 'Business', 'Registered Office']"
 					/>
-					<FormControl
-						v-if="form.ubo_type === 'Client'"
-						v-model="form.ubo"
-						type="combobox"
-						trigger="button"
-						label="Beneficial Owner (Client)"
-						:options="individualClientOptions"
-						placeholder="Select Individual Client..."
-						required
-					/>
-					<div v-else class="space-y-1.5">
+				</div>
+
+				<div v-else class="space-y-3">
+					<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
 						<FormControl
+							v-model="form.pan"
+							label="PAN"
+							placeholder="AAACA1234B"
+							maxlength="10"
+							required
+						/>
+						<FormControl
+							v-model="form.incorporation_date"
+							type="date"
+							label="Date of Incorporation"
+						/>
+						<FormControl
+							v-model="form.address_type"
+							type="combobox"
+							trigger="button"
+							label="Address Type"
+							:options="['Registered Office', 'Business', 'Residential']"
+						/>
+						<FormControl
+							v-model="form.net_worth"
+							type="number"
+							label="Net Worth (Rs.)"
+							placeholder="0"
+						/>
+						<FormControl
+							v-model="form.net_worth_as_on"
+							type="date"
+							label="Net Worth As On"
+						/>
+						<FormControl
+							v-model="form.pep_status"
+							type="combobox"
+							trigger="button"
+							label="PEP Status"
+							:options="['No', 'Yes', 'Related to PEP']"
+						/>
+						<FormControl
+							v-model="form.ubo_type"
+							type="combobox"
+							trigger="button"
+							label="UBO Type"
+							:options="['Client', 'Beneficiary']"
+							required
+						/>
+						<FormControl
+							v-if="form.ubo_type === 'Client'"
 							v-model="form.ubo"
 							type="combobox"
 							trigger="button"
-							label="Beneficial Owner (Beneficiary)"
-							:options="beneficiaryOptions"
-							placeholder="Select Beneficiary..."
+							label="Beneficial Owner (Client)"
+							:options="individualClientOptions"
+							placeholder="Select Individual Client..."
+							required
+						/>
+						<div v-else class="space-y-1.5">
+							<FormControl
+								v-model="form.ubo"
+								type="combobox"
+								trigger="button"
+								label="Beneficial Owner (Beneficiary)"
+								:options="beneficiaryOptions"
+								placeholder="Select Beneficiary..."
+								required
+							/>
+							<button
+								type="button"
+								class="text-xs font-medium text-blue-600 hover:underline"
+								@click="showNewBeneficiary = !showNewBeneficiary"
+							>
+								{{
+									showNewBeneficiary
+										? "Cancel New Beneficiary"
+										: "+ Create New Beneficiary"
+								}}
+							</button>
+						</div>
+					</div>
+					<div
+						v-if="form.ubo_type === 'Beneficiary' && showNewBeneficiary"
+						class="p-3 rounded-6 border border-outline-gray-2 bg-surface-gray-1 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end"
+					>
+						<FormControl
+							v-model="newBeneficiary.beneficiary_name"
+							label="Beneficiary Name"
+							required
+						/>
+						<FormControl v-model="newBeneficiary.pan" label="PAN" maxlength="10" />
+						<FormControl v-model="newBeneficiary.mobile_no" label="Mobile" />
+						<Button
+							type="button"
+							variant="solid"
+							theme="blue"
+							:loading="creatingBeneficiary"
+							@click="handleCreateBeneficiary"
+						>
+							Save Beneficiary
+						</Button>
+					</div>
+					<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+						<label class="flex items-center gap-2 text-xs text-ink-gray-8">
+							<input v-model="form.is_npo" type="checkbox" class="rounded" />
+							<span>Non-Profit Organisation (NPO)</span>
+						</label>
+						<FormControl
+							v-if="form.is_npo"
+							v-model="form.npo_darpan_reg_no"
+							label="Darpan Portal Registration No."
+						/>
+						<label class="flex items-center gap-2 text-xs text-ink-gray-8">
+							<input
+								v-model="form.entity_forex_service"
+								type="checkbox"
+								class="rounded"
+							/>
+							<span>Foreign Exchange / Money Changer Services</span>
+						</label>
+						<label class="flex items-center gap-2 text-xs text-ink-gray-8">
+							<input
+								v-model="form.entity_money_lending"
+								type="checkbox"
+								class="rounded"
+							/>
+							<span>Money Lending / Pawning Services</span>
+						</label>
+						<label class="flex items-center gap-2 text-xs text-ink-gray-8">
+							<input
+								v-model="form.entity_gaming_service"
+								type="checkbox"
+								class="rounded"
+							/>
+							<span>Gaming / Gambling / Lottery Services</span>
+						</label>
+					</div>
+				</div>
+
+				<div
+					:class="
+						showAlternateMobile
+							? 'grid grid-cols-1 sm:grid-cols-4 gap-4'
+							: 'grid grid-cols-1 sm:grid-cols-3 gap-4'
+					"
+				>
+					<div class="space-y-1">
+						<FormControl
+							v-model="form.primary_mobile"
+							type="tel"
+							label="Primary Mobile"
+							placeholder="10-digit mobile number"
 							required
 						/>
 						<button
 							type="button"
 							class="text-xs font-medium text-blue-600 hover:underline"
-							@click="showNewBeneficiary = !showNewBeneficiary"
+							@click="
+								showAlternateMobile = !showAlternateMobile;
+								if (!showAlternateMobile) form.alternate_mobile_no = '';
+							"
 						>
-							{{ showNewBeneficiary ? "Cancel New Beneficiary" : "+ Create New Beneficiary" }}
+							{{
+								showAlternateMobile
+									? "Remove Alternate Mobile"
+									: "+ Add Alternate Mobile"
+							}}
 						</button>
 					</div>
-				</div>
-				<div
-					v-if="form.ubo_type === 'Beneficiary' && showNewBeneficiary"
-					class="p-3 rounded-6 border border-outline-gray-2 bg-surface-gray-1 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end"
-				>
-					<FormControl v-model="newBeneficiary.beneficiary_name" label="Beneficiary Name" required />
-					<FormControl v-model="newBeneficiary.pan" label="PAN" maxlength="10" />
-					<FormControl v-model="newBeneficiary.mobile_no" label="Mobile" />
-					<Button
-						type="button"
-						variant="solid"
-						theme="blue"
-						:loading="creatingBeneficiary"
-						@click="handleCreateBeneficiary"
-					>
-						Save Beneficiary
-					</Button>
-				</div>
-				<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-					<label class="flex items-center gap-2 text-xs text-ink-gray-8">
-						<input v-model="form.is_npo" type="checkbox" class="rounded" />
-						<span>Non-Profit Organisation (NPO)</span>
-					</label>
 					<FormControl
-						v-if="form.is_npo"
-						v-model="form.npo_darpan_reg_no"
-						label="Darpan Portal Registration No."
+						v-if="showAlternateMobile"
+						v-model="form.alternate_mobile_no"
+						type="tel"
+						label="Alternate Mobile"
+						placeholder="10-digit alternate number"
 					/>
-					<label class="flex items-center gap-2 text-xs text-ink-gray-8">
-						<input v-model="form.entity_forex_service" type="checkbox" class="rounded" />
-						<span>Foreign Exchange / Money Changer Services</span>
-					</label>
-					<label class="flex items-center gap-2 text-xs text-ink-gray-8">
-						<input v-model="form.entity_money_lending" type="checkbox" class="rounded" />
-						<span>Money Lending / Pawning Services</span>
-					</label>
-					<label class="flex items-center gap-2 text-xs text-ink-gray-8">
-						<input v-model="form.entity_gaming_service" type="checkbox" class="rounded" />
-						<span>Gaming / Gambling / Lottery Services</span>
-					</label>
+					<FormControl
+						v-model="form.primary_email"
+						type="email"
+						label="Primary Email"
+						placeholder="name@example.com"
+					/>
+					<FormControl
+						v-model="form.status"
+						type="combobox"
+						trigger="button"
+						label="Client Status"
+						:options="['Active', 'Inactive', 'Deceased']"
+					/>
 				</div>
-			</div>
 
-			<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-				<FormControl
-					v-model="form.primary_mobile"
-					type="tel"
-					label="Primary Mobile"
-					placeholder="10-digit mobile number"
-					required
-				/>
-				<FormControl
-					v-model="form.primary_email"
-					type="email"
-					label="Primary Email"
-					placeholder="name@example.com"
-				/>
-				<FormControl
-					v-model="form.status"
-					type="combobox"
-					trigger="button"
-					label="Client Status"
-					:options="['Active', 'Inactive', 'Deceased']"
-				/>
-			</div>
-
-			<div class="space-y-3">
-				<div class="flex items-center justify-between">
-					<span class="text-xs font-semibold text-ink-gray-7 uppercase tracking-wide"
-						>Primary Address</span
-					>
-					<button
-						type="button"
-						class="text-xs font-medium text-blue-600 hover:underline"
-						@click="showSecondaryAddress = !showSecondaryAddress"
-					>
-						{{ showSecondaryAddress ? "Remove Secondary Address" : "+ Add Secondary Address" }}
-					</button>
-				</div>
-				<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-					<FormControl v-model="form.address_line1" label="Address Line 1" placeholder="Flat / Building / Street" />
-					<FormControl v-model="form.address_line2" label="Address Line 2" placeholder="Area / Landmark" />
-				</div>
-				<div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
-					<FormControl v-model="form.city" label="City" placeholder="e.g. Mumbai" />
-					<FormControl v-model="form.state" label="State" placeholder="e.g. Maharashtra" />
-					<FormControl v-model="form.pincode" label="Pincode" placeholder="6-digit PIN" maxlength="6" />
-					<FormControl v-model="form.country" label="Country" placeholder="India" />
-				</div>
-				<div v-if="showSecondaryAddress" class="pt-2 border-t border-outline-gray-1 space-y-3">
-					<span class="text-xs font-semibold text-ink-gray-7 uppercase tracking-wide block"
-						>Secondary Address</span
-					>
+				<div class="space-y-3">
+					<div class="flex items-center justify-between">
+						<span class="text-xs font-semibold text-ink-gray-7 uppercase tracking-wide"
+							>Primary Address</span
+						>
+						<button
+							type="button"
+							class="text-xs font-medium text-blue-600 hover:underline"
+							@click="showSecondaryAddress = !showSecondaryAddress"
+						>
+							{{
+								showSecondaryAddress
+									? "Remove Secondary Address"
+									: "+ Add Secondary Address"
+							}}
+						</button>
+					</div>
 					<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-						<FormControl v-model="form.sec_address_line1" label="Address Line 1" placeholder="Flat / Building / Street" />
-						<FormControl v-model="form.sec_address_line2" label="Address Line 2" placeholder="Area / Landmark" />
+						<FormControl
+							v-model="form.address_line1"
+							label="Address Line 1"
+							placeholder="Flat / Building / Street"
+						/>
+						<FormControl
+							v-model="form.address_line2"
+							label="Address Line 2"
+							placeholder="Area / Landmark"
+						/>
 					</div>
 					<div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
-						<FormControl v-model="form.sec_city" label="City" placeholder="e.g. Mumbai" />
-						<FormControl v-model="form.sec_state" label="State" placeholder="e.g. Maharashtra" />
-						<FormControl v-model="form.sec_pincode" label="Pincode" placeholder="6-digit PIN" maxlength="6" />
-						<FormControl v-model="form.sec_country" label="Country" placeholder="India" />
+						<FormControl v-model="form.city" label="City" placeholder="e.g. Mumbai" />
+						<FormControl
+							v-model="form.state"
+							label="State"
+							placeholder="e.g. Maharashtra"
+						/>
+						<FormControl
+							v-model="form.pincode"
+							label="Pincode"
+							placeholder="6-digit PIN"
+							maxlength="6"
+						/>
+						<FormControl v-model="form.country" label="Country" placeholder="India" />
+					</div>
+					<div
+						v-if="showSecondaryAddress"
+						class="pt-2 border-t border-outline-gray-1 space-y-3"
+					>
+						<span
+							class="text-xs font-semibold text-ink-gray-7 uppercase tracking-wide block"
+							>Secondary Address</span
+						>
+						<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+							<FormControl
+								v-model="form.sec_address_line1"
+								label="Address Line 1"
+								placeholder="Flat / Building / Street"
+							/>
+							<FormControl
+								v-model="form.sec_address_line2"
+								label="Address Line 2"
+								placeholder="Area / Landmark"
+							/>
+						</div>
+						<div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+							<FormControl
+								v-model="form.sec_city"
+								label="City"
+								placeholder="e.g. Mumbai"
+							/>
+							<FormControl
+								v-model="form.sec_state"
+								label="State"
+								placeholder="e.g. Maharashtra"
+							/>
+							<FormControl
+								v-model="form.sec_pincode"
+								label="Pincode"
+								placeholder="6-digit PIN"
+								maxlength="6"
+							/>
+							<FormControl
+								v-model="form.sec_country"
+								label="Country"
+								placeholder="India"
+							/>
+						</div>
 					</div>
 				</div>
-			</div>
-		</template>
+			</template>
 		</form>
 
 		<template #actions="{ close }">
@@ -326,6 +431,7 @@ const emit = defineEmits(["update:open", "created"]);
 const { state } = useCrmStore();
 
 const form = ref(createInitialForm());
+const showAlternateMobile = ref(false);
 const showSecondaryAddress = ref(false);
 const submitting = ref(false);
 const error = ref("");
@@ -361,6 +467,7 @@ function createInitialForm() {
 		ubo: "",
 		pan: "",
 		primary_mobile: "",
+		alternate_mobile_no: "",
 		primary_email: "",
 		status: "Active",
 		city: "",
@@ -446,8 +553,7 @@ const individualClientOptions = computed(() =>
 	(state.clients || [])
 		.filter(
 			(c) =>
-				(c.type || "Individual") === "Individual" &&
-				c.classification !== "Sole Proprietor"
+				(c.type || "Individual") === "Individual" && c.classification !== "Sole Proprietor"
 		)
 		.map((c) => ({ label: `${c.client_name} (${c.name})`, value: c.name }))
 );
@@ -509,19 +615,16 @@ watch(
 	}
 );
 
+const ALLOWED_GENDERS = ["Male", "Female", "Other"];
+
 const genderOptions = computed(() => {
-	const items = state.identityMasters?.genders;
-	if (Array.isArray(items) && items.length > 0) {
-		return [
-			{ label: "— Select Gender —", value: "" },
-			...items.map((g) => ({ label: g, value: g })),
-		];
-	}
+	const items = (state.identityMasters?.genders || []).filter((g) =>
+		ALLOWED_GENDERS.includes(g)
+	);
+	const list = items.length > 0 ? items : ALLOWED_GENDERS;
 	return [
 		{ label: "— Select Gender —", value: "" },
-		{ label: "Male", value: "Male" },
-		{ label: "Female", value: "Female" },
-		{ label: "Other", value: "Other" },
+		...list.map((g) => ({ label: g, value: g })),
 	];
 });
 
@@ -530,15 +633,44 @@ watch(
 	(isOpen) => {
 		if (isOpen) {
 			error.value = "";
+			showAlternateMobile.value = Boolean(props.prefill?.alternate_mobile_no);
+			showSecondaryAddress.value = false;
+			showNewBeneficiary.value = false;
 			const p = props.prefill || {};
+			const resolvedType =
+				p.type === "Organization"
+					? "Organization"
+					: p.type === "Individual"
+					? "Individual"
+					: "Individual";
+			let resolvedClassification = p.classification || "";
+			if (resolvedClassification === "Resident") {
+				resolvedClassification = "Resident Individual";
+			} else if (resolvedClassification === "Minor") {
+				resolvedClassification = "Resident Minor";
+			}
+			if (
+				resolvedType === "Individual" &&
+				!INDIVIDUAL_TAX_STATUS_OPTIONS.includes(resolvedClassification)
+			) {
+				resolvedClassification = "Resident Individual";
+			} else if (
+				resolvedType === "Organization" &&
+				!ORGANIZATION_TAX_STATUS_OPTIONS.includes(resolvedClassification)
+			) {
+				resolvedClassification = "Private Limited Company";
+			}
 			form.value = {
+				...createInitialForm(),
+				type: resolvedType,
 				client_name:
 					p.client_name || p.member_name || p.nominee_name || p.display_name || "",
-				classification: p.classification || "Resident",
+				classification: resolvedClassification,
 				dob: p.dob || "",
 				gender: p.gender || "",
 				pan: (p.pan || "").toUpperCase(),
 				primary_mobile: p.primary_mobile || p.mobile_no || "",
+				alternate_mobile_no: p.alternate_mobile_no || "",
 				primary_email: p.primary_email || p.email || "",
 				status: "Active",
 				city: p.city || "",

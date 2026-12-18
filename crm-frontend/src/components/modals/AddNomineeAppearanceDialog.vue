@@ -5,7 +5,7 @@
 		:message="`Assign nominees (combined share 100%) to one of ${clientDisplayName}'s investments or policies`"
 		icon="lucide-shield-check"
 		theme="blue"
-		size="xl"
+		size="4xl"
 		:dismissible="false"
 		@update:open="emit('update:open', $event)"
 	>
@@ -233,7 +233,7 @@
 		message="Creates a standalone Nominee (auto-links if PAN/contact matches an existing Client) and selects them"
 		icon="lucide-user-plus"
 		theme="blue"
-		size="lg"
+		size="2xl"
 		:dismissible="false"
 		@update:open="handleQuickNomineeOpenChange"
 	>

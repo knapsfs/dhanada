@@ -368,7 +368,7 @@
 						<div class="p-5 sm:p-6">
 							<!-- TAB: OVERVIEW -->
 							<div v-if="activeTab === 'overview'" class="space-y-6">
-								<div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+								<div class="grid grid-cols-1 gap-5">
 									<!-- Pending Tasks -->
 									<div
 										class="bg-surface-gray-1 rounded-6 p-4 border border-outline-gray-1 space-y-3"
@@ -424,64 +424,6 @@
 													<span>Due: {{ t.due_date }}</span>
 													<span>{{ t.status }}</span>
 												</div>
-											</div>
-										</div>
-									</div>
-
-									<!-- Recent Interactions -->
-									<div
-										class="bg-surface-gray-1 rounded-6 p-4 border border-outline-gray-1 space-y-3"
-									>
-										<div class="flex items-center justify-between">
-											<span
-												class="text-xs font-bold text-ink-gray-9 flex items-center gap-1.5"
-											>
-												<span
-													class="lucide-message-square size-3.5 text-[#032e92]"
-													aria-hidden="true"
-												/>
-												<span>Recent Interactions</span>
-											</span>
-											<Button
-												variant="ghost"
-												theme="blue"
-												size="xs"
-												icon-left="lucide-plus"
-												label="Log Interaction"
-												@click="
-													openNewInteractionModal({ lead: leadData })
-												"
-											/>
-										</div>
-										<p
-											v-if="interactions.length === 0"
-											class="text-xs text-ink-gray-5 italic py-4 text-center"
-										>
-											No interactions recorded yet.
-										</p>
-										<div v-else class="space-y-2">
-											<div
-												v-for="int in interactions.slice(0, 3)"
-												:key="int.name"
-												class="p-2.5 bg-surface-base rounded-5 border border-outline-gray-1 text-xs space-y-1"
-											>
-												<div
-													class="flex items-center justify-between gap-2"
-												>
-													<span
-														class="font-semibold text-ink-gray-9 truncate"
-														>{{ int.summary }}</span
-													>
-													<Badge
-														:label="int.interaction_type"
-														theme="blue"
-														variant="subtle"
-														size="sm"
-													/>
-												</div>
-												<p class="text-[11px] text-ink-gray-5">
-													{{ formatContactDate(int.interaction_date) }}
-												</p>
 											</div>
 										</div>
 									</div>

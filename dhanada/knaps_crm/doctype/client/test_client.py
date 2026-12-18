@@ -2,6 +2,7 @@
 # See license.txt
 
 import frappe
+from frappe.tests import IntegrationTestCase
 from frappe.tests.utils import FrappeTestCase
 
 from dhanada.knaps_crm.doctype.client.client import Client
@@ -361,3 +362,176 @@ class TestClient(FrappeTestCase):
 					"ubos": [{"ubo": ubo1.name}, {"ubo": ubo1.name}],
 				}
 			).insert()
+
+
+class TestCreateCRMClient(IntegrationTestCase):
+	def setUp(self):
+		frappe.set_user("Administrator")
+
+	def test_create_crm_client_with_resident_individual(self):
+		from dhanada.crm_api import create_crm_client
+
+		res = create_crm_client(
+			{
+				"type": "Individual",
+				"client_name": "Neelkanth Test",
+				"classification": "Resident Individual",
+				"pan": "INVPK6156B",
+				"dob": "2000-02-02",
+				"gender": "Male",
+				"primary_mobile": "9876543219",
+				"primary_email": "neelkanth.test@example.com",
+			}
+		)
+		self.assertEqual(res["classification"], "Resident Individual")
+		self.assertEqual(res["type"], "Individual")
+		self.assertTrue(frappe.db.exists("Client Classification", "Resident Individual"))
+
+	def test_convert_lead_to_client_with_resident_individual(self):
+		from dhanada.crm_api import create_crm_client
+
+		lead = frappe.get_doc(
+			{
+				"doctype": "Lead",
+				"lead_name": "Neelkanth Lead",
+				"mobile_no": "9876543220",
+				"email": "neelkanth.lead@example.com",
+				"product_interest": "Mutual Funds",
+				"source": "Manual",
+				"status": "New",
+			}
+		).insert(ignore_permissions=True)
+
+		res = create_crm_client(
+			{
+				"source_doctype": "Lead",
+				"source_name": lead.name,
+				"type": "Individual",
+				"client_name": "Neelkanth Lead",
+				"classification": "Resident Individual",
+				"pan": "INVPK6157C",
+				"dob": "2000-02-02",
+				"gender": "Male",
+				"primary_mobile": "9876543220",
+				"primary_email": "neelkanth.lead@example.com",
+			}
+		)
+		self.assertEqual(res["classification"], "Resident Individual")
+		lead.reload()
+		self.assertEqual(lead.status, "Converted")
+		self.assertEqual(lead.converted_client, res["name"])
+
+	def test_all_tax_status_classifications_exist_for_client_creation(self):
+		from dhanada.crm_api import create_crm_client
+
+		ind = create_crm_client(
+			{
+				"type": "Individual",
+				"client_name": "NRI Client Test",
+				"classification": "NRI (Repatriable)",
+				"pan": "INVPK6158D",
+				"dob": "1995-05-15",
+				"primary_mobile": "9876543221",
+				"primary_email": "nri.test@example.com",
+			}
+		)
+		self.assertEqual(ind["classification"], "NRI (Repatriable)")
+
+		huf = create_crm_client(
+			{
+				"type": "Organization",
+				"client_name": "Sharma HUF Test",
+				"classification": "HUF",
+				"pan": "AAAHC1234E",
+				"primary_mobile": "9876543222",
+				"ubos": [{"ubo_type": "Client", "ubo": ind["name"]}],
+			}
+		)
+		self.assertEqual(huf["classification"], "HUF")
+		self.assertEqual(huf["type"], "Organization")
+
+	def test_get_client_details_resolves_linked_addresses_and_occupation(self):
+		from dhanada.crm_api import (
+			create_crm_client,
+			get_client_details,
+			update_client_onboarding_details,
+		)
+
+		created = create_crm_client(
+			{
+				"type": "Individual",
+				"client_name": "Neelam Address Test",
+				"classification": "Resident Individual",
+				"pan": "INHPY8899H",
+				"dob": "1999-01-01",
+				"gender": "Female",
+				"occupation": "Private Sector",
+				"primary_mobile": "8799783799",
+				"alternate_mobile_no": "9876543288",
+				"primary_email": "neelam.addr@example.com",
+				"address_line1": "Dwarka Sector 3",
+				"address_line2": "Phase-2 Dwarka",
+				"city": "South West Delhi",
+				"state": "Delhi",
+				"pincode": "110078",
+				"country": "India",
+				"sec_address_line1": "Dwarka Sector 13",
+				"sec_address_line2": "Isckon",
+				"sec_city": "South West Delhi",
+				"sec_state": "Delhi",
+				"sec_pincode": "110076",
+				"sec_country": "India",
+			}
+		)
+
+		details = get_client_details(created["name"])
+		client_info = details["client"]
+		self.assertEqual(client_info["alternate_mobile_no"], "9876543288")
+		self.assertEqual(client_info["address_line1"], "Dwarka Sector 3")
+		self.assertEqual(client_info["address_line2"], "Phase-2 Dwarka")
+		self.assertEqual(client_info["city"], "South West Delhi")
+		self.assertEqual(client_info["state"], "Delhi")
+		self.assertEqual(client_info["pincode"], "110078")
+		self.assertEqual(client_info["occupation"], "Private Sector")
+		self.assertEqual(len(client_info["addresses"]), 2)
+
+		updated = update_client_onboarding_details(
+			created["name"],
+			{
+				"address_line1": "Sector 10 Dwarka",
+				"city": "New Delhi",
+				"state": "Delhi",
+				"pincode": "110075",
+				"occupation": "Business",
+			},
+		)
+		self.assertEqual(updated["client"]["address_line1"], "Sector 10 Dwarka")
+		self.assertEqual(updated["client"]["city"], "New Delhi")
+		self.assertEqual(updated["client"]["occupation"], "Business")
+
+	def test_create_crm_family_member_and_nominee_plain_mobile(self):
+		from dhanada.crm_api import create_crm_family_member, create_crm_nominee
+
+		fm = create_crm_family_member(
+			{
+				"member_name": "Rahul Plain Mobile",
+				"relation": "Brother",
+				"dob": "2002-02-02",
+				"pan": "INVPK3232H",
+				"mobile_no": "8799785656",
+				"email": "rahul.plain@example.com",
+			}
+		)
+		self.assertEqual(fm["mobile_no"], "8799785656")
+		self.assertEqual(fm["relation"], "Brother")
+
+		nom = create_crm_nominee(
+			{
+				"nominee_name": "Priya Plain Mobile",
+				"relation": "Sister",
+				"mobile_no": "8799785657",
+				"email": "priya.plain@example.com",
+			}
+		)
+		self.assertEqual(nom["mobile_no"], "8799785657")
+		self.assertEqual(nom["relation"], "Sister")

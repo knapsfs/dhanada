@@ -71,7 +71,7 @@
 							class="border-b border-outline-gray-1 bg-surface-gray-1/60 text-[11px] font-bold uppercase text-ink-gray-6"
 						>
 							<th class="px-5 py-3">Investor (Client)</th>
-							<th class="px-4 py-3">Category / Sub-Type</th>
+							<th class="px-4 py-3">Product / Holding Nature</th>
 							<th class="px-4 py-3">Provider / Scheme</th>
 							<th class="px-4 py-3">Nominee</th>
 							<th class="px-5 py-3 text-right">Status</th>

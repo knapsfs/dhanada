@@ -778,6 +778,34 @@ def _get_client_submission_doc(client_name, client_doc=None):
 	return None
 
 
+def _get_client_linked_addresses(client_name: str) -> list[dict]:
+	"""Returns Address records linked to the given Client, ordered primary-first."""
+	address_names = frappe.get_all(
+		"Dynamic Link",
+		filters={"link_doctype": "Client", "link_name": client_name, "parenttype": "Address"},
+		pluck="parent",
+	)
+	if not address_names:
+		return []
+	return frappe.get_all(
+		"Address",
+		filters={"name": ["in", address_names]},
+		fields=[
+			"name",
+			"address_title",
+			"address_type",
+			"address_line1",
+			"address_line2",
+			"city",
+			"state",
+			"pincode",
+			"country",
+			"is_primary_address",
+		],
+		order_by="is_primary_address desc, creation asc",
+	)
+
+
 @frappe.whitelist()
 def get_client_details(client_name: str):
 	"""Returns full client details including submission, interactions, tasks, and contact overdue info."""
@@ -791,6 +819,14 @@ def get_client_details(client_name: str):
 	client["client_status"] = client.get("status") or "Active"
 	client["email"] = client.get("primary_email") or ""
 	client["mobile_no"] = client.get("primary_mobile") or ""
+
+	linked_addresses = _get_client_linked_addresses(client_name)
+	client["addresses"] = linked_addresses
+	if linked_addresses:
+		primary_addr = linked_addresses[0]
+		for addr_field in ("address_line1", "address_line2", "city", "state", "pincode", "country"):
+			if not client.get(addr_field) and primary_addr.get(addr_field):
+				client[addr_field] = primary_addr.get(addr_field)
 
 	now = now_datetime()
 	if client.get("last_contacted_on"):
@@ -1031,6 +1067,8 @@ def update_client_onboarding_details(client_name: str, payload: dict | str | Non
 		sub_doc = frappe.new_doc("Client Onboarding Submission")
 		sub_doc.client = client_name
 		sub_doc.lead = client_doc.lead or None
+		sub_doc.full_name = client_doc.client_name
+		sub_doc.pan = client_doc.pan
 		sub_doc.status = "Submitted"
 		sub_doc.workflow_type = "client_onboarding"
 
@@ -1153,6 +1191,7 @@ def update_client_onboarding_details(client_name: str, payload: dict | str | Non
 		"pan": "pan",
 		"dob": "dob",
 		"gender": "gender",
+		"occupation": "occupation",
 		"address_line1": "address_line1",
 		"address_line2": "address_line2",
 		"city": "city",
@@ -1211,6 +1250,39 @@ def update_client_onboarding_details(client_name: str, payload: dict | str | Non
 		client_doc.risk_profile = payload.get("risk_profile")
 
 	client_doc.save(ignore_permissions=True)
+
+	# Sync primary linked Frappe Address record when address fields are updated
+	addr_fields = ("address_line1", "address_line2", "city", "state", "pincode", "country")
+	if any(f in payload for f in addr_fields):
+		linked_addresses = _get_client_linked_addresses(client_name)
+		addr_updates = {f: (payload.get(f) or "").strip() for f in addr_fields if f in payload}
+		if linked_addresses:
+			addr_doc = frappe.get_doc("Address", linked_addresses[0]["name"])
+			for f, val in addr_updates.items():
+				if f == "country" and not val:
+					val = "India"
+				addr_doc.set(f, val or None)
+			if not addr_doc.address_line1 and addr_doc.city:
+				addr_doc.address_line1 = addr_doc.city
+			if not addr_doc.city:
+				addr_doc.city = "-"
+			addr_doc.save(ignore_permissions=True)
+		elif addr_updates.get("address_line1") or addr_updates.get("city"):
+			frappe.get_doc(
+				{
+					"doctype": "Address",
+					"address_title": client_doc.client_name,
+					"address_type": "Personal",
+					"address_line1": addr_updates.get("address_line1") or addr_updates.get("city") or "",
+					"address_line2": addr_updates.get("address_line2") or None,
+					"city": addr_updates.get("city") or "-",
+					"state": addr_updates.get("state") or None,
+					"pincode": addr_updates.get("pincode") or None,
+					"country": addr_updates.get("country") or "India",
+					"is_primary_address": 1,
+					"links": [{"link_doctype": "Client", "link_name": client_doc.name}],
+				}
+			).insert(ignore_permissions=True)
 
 	try:
 		frappe.get_doc(
@@ -2440,7 +2512,7 @@ def get_crm_identity_masters():
 			order_by="name asc",
 		),
 		"holding_types": frappe.get_all("Holding Type", pluck="name", order_by="name asc"),
-		"genders": frappe.get_all("Gender", pluck="name", order_by="name asc"),
+		"genders": [g for g in ("Male", "Female", "Other") if frappe.db.exists("Gender", g)],
 		"providers": frappe.get_all(
 			"Product Provider",
 			fields=["name", "provider_name", "product"],
@@ -2495,6 +2567,7 @@ def create_crm_client(payload: dict | str | None = None):
 		],
 		"pan": (data.get("pan") or "").strip().upper(),
 		"primary_mobile": (data.get("primary_mobile") or "").strip(),
+		"alternate_mobile_no": (data.get("alternate_mobile_no") or "").strip() or None,
 		"primary_email": (data.get("primary_email") or "").strip(),
 		"address_line1": (data.get("address_line1") or "").strip(),
 		"city": (data.get("city") or "").strip(),
@@ -3522,7 +3595,17 @@ def get_crm_beneficiaries():
 	_check_crm_permission()
 	return frappe.get_all(
 		"Beneficiary",
-		fields=["name", "beneficiary_name", "pan", "dob", "mobile_no", "email", "party", "client", "client_status"],
+		fields=[
+			"name",
+			"beneficiary_name",
+			"pan",
+			"dob",
+			"mobile_no",
+			"email",
+			"party",
+			"client",
+			"client_status",
+		],
 		order_by="creation desc",
 	)
 

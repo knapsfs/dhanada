@@ -5,7 +5,7 @@
 		message="Add prospect directly to the KNAPS pipeline"
 		icon="lucide-user-plus"
 		theme="blue"
-		size="lg"
+		size="2xl"
 		@update:open="emit('update:open', $event)"
 	>
 		<form id="new-lead-form" class="space-y-4 pt-1" @submit.prevent="handleSubmit">

@@ -5,7 +5,7 @@
 		message="Link an existing Client, Family Member, or create a new independent Family Member"
 		icon="lucide-users"
 		theme="blue"
-		size="lg"
+		size="3xl"
 		:dismissible="false"
 		@update:open="emit('update:open', $event)"
 	>
@@ -119,7 +119,7 @@
 		message="Creates an independent Family Member (auto-links if PAN/contact matches an existing Client) and selects them"
 		icon="lucide-user-plus"
 		theme="blue"
-		size="lg"
+		size="2xl"
 		:dismissible="false"
 		@update:open="handleQuickMemberOpenChange"
 	>

@@ -91,7 +91,7 @@
    "label": "Booking Rules & Availability"
   },
   {
-   "default": "Monday\nTuesday\nWednesday\nThursday\nFriday",
+   "default": "Monday\nTuesday\nWednesday\nThursday\nFriday\nSaturday",
    "description": "List of working days (one per line, e.g. Monday, Tuesday...)",
    "fieldname": "working_days",
    "fieldtype": "Small Text",

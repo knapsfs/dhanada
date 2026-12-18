@@ -25,6 +25,7 @@ def before_tests():
 	from frappe.utils.fixtures import sync_fixtures
 
 	ensure_roles()
+	ensure_client_classifications()
 	ensure_email_accounts()
 	sync_fixtures("dhanada")
 	ensure_master_data()
@@ -37,6 +38,7 @@ def ensure_master_data():
 	"""
 	frappe.logger().info("Starting Dhanada bootstrap process...")
 	ensure_roles()
+	ensure_client_classifications()
 	ensure_email_accounts()
 	ensure_lead_sources()
 	ensure_crm_sources()
@@ -46,7 +48,72 @@ def ensure_master_data():
 	ensure_sif_desktop_icon()
 	ensure_knaps_crm_desktop_icon()
 	ensure_appointment_settings()
+	ensure_address_template()
 	frappe.logger().info("Finished Dhanada bootstrap process.")
+
+
+def ensure_client_classifications():
+	"""
+	Ensure all Individual and Organization Tax Status (Client Classification) masters exist.
+	"""
+	if not frappe.db.exists("DocType", "Client Classification"):
+		return
+
+	tax_statuses = [
+		("Resident Individual", "Individual"),
+		("Resident Minor", "Individual"),
+		("NRI (Repatriable)", "Individual"),
+		("NRI (Non Repatriable)", "Individual"),
+		("NRI - Minor (Repatriable)", "Individual"),
+		("NRI - Minor (Non Repatriable)", "Individual"),
+		("PIO", "Individual"),
+		("Sole Proprietor", "Individual"),
+		("Resident", "Individual"),
+		("Minor", "Individual"),
+		("Non Resident Indian (NRI)", "Individual"),
+		("Partnership Firm", "Partnership Firm"),
+		("Private Limited Company", "Company"),
+		("Public Limited Company", "Company"),
+		("AOP", "Association of Persons (AOP)"),
+		("NPO", "Artificial Judicial Person"),
+		("Bank & Institutions", "Company"),
+		("HUF", "Hindu Undivided Family (HUF)"),
+		("Hindu Undivided Family (HUF)", "Hindu Undivided Family (HUF)"),
+		("BOI", "Body of Individuals (BOI)"),
+		("NGO", "Artificial Judicial Person"),
+		("Gratuity Fund", "Trust"),
+		("LLP", "Limited Liability Partnership (LLP)"),
+		("Government Body", "Government Agency"),
+		("FOF", "Trust"),
+		("Trust", "Trust"),
+		("Body Corporate", "Company"),
+		("FII/FPI", "Company"),
+		("Pension & Retirement Fund", "Trust"),
+		("Society", "Artificial Judicial Person"),
+		("NPS Trust", "Trust"),
+		("Others", "Artificial Judicial Person"),
+	]
+
+	for classification, client_type in tax_statuses:
+		if not frappe.db.exists("Client Type", client_type):
+			try:
+				frappe.get_doc({"doctype": "Client Type", "type": client_type}).insert(
+					ignore_permissions=True
+				)
+			except Exception as e:
+				frappe.logger().error(f"Failed to create Client Type '{client_type}': {e!s}")
+
+		if not frappe.db.exists("Client Classification", classification):
+			try:
+				frappe.get_doc(
+					{
+						"doctype": "Client Classification",
+						"classification": classification,
+						"type": client_type,
+					}
+				).insert(ignore_permissions=True)
+			except Exception as e:
+				frappe.logger().error(f"Failed to create Client Classification '{classification}': {e!s}")
 
 
 def ensure_email_accounts():
@@ -503,7 +570,9 @@ def ensure_appointment_settings():
 	try:
 		doc = frappe.get_single("Appointment Settings")
 		if not doc.working_days:
-			doc.working_days = "Monday\nTuesday\nWednesday\nThursday\nFriday"
+			doc.working_days = "Monday\nTuesday\nWednesday\nThursday\nFriday\nSaturday"
+		elif doc.working_days.strip() == "Monday\nTuesday\nWednesday\nThursday\nFriday":
+			doc.working_days = "Monday\nTuesday\nWednesday\nThursday\nFriday\nSaturday"
 		if not doc.meeting_duration:
 			doc.meeting_duration = 30
 		if not doc.slot_interval:
@@ -527,3 +596,42 @@ def ensure_appointment_settings():
 		frappe.logger().info("Configured default Appointment Settings.")
 	except Exception as e:
 		frappe.logger().error(f"Failed to ensure Appointment Settings: {e!s}")
+
+
+def ensure_address_template():
+	"""
+	Ensures a default Address Template exists so Client and Contact addresses render without Desk errors.
+	"""
+	if not frappe.db.exists("DocType", "Address Template"):
+		return
+	if frappe.db.exists("Address Template", {"is_default": 1}):
+		return
+
+	default_country = (
+		"India" if frappe.db.exists("Country", "India") else frappe.db.get_value("Country", {}, "name")
+	)
+	if not default_country:
+		return
+
+	try:
+		if frappe.db.exists("Address Template", default_country):
+			frappe.db.set_value("Address Template", default_country, "is_default", 1)
+			return
+
+		from frappe.contacts.doctype.address_template.address_template import (
+			get_default_address_template,
+		)
+
+		doc = frappe.get_doc(
+			{
+				"doctype": "Address Template",
+				"country": default_country,
+				"is_default": 1,
+				"template": get_default_address_template(),
+			}
+		)
+		doc.flags.ignore_permissions = True
+		doc.insert()
+		frappe.logger().info(f"Created default Address Template for {default_country}.")
+	except Exception as e:
+		frappe.logger().error(f"Failed to ensure Address Template: {e!s}")

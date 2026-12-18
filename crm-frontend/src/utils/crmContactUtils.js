@@ -110,3 +110,12 @@ export function maskEmail(email, revealPrefix = 0) {
 	}
 	return "*****@*****";
 }
+
+export function maskPan(pan, revealPrefix = 4) {
+	const raw = String(pan || "")
+		.trim()
+		.toUpperCase();
+	if (!raw) return "";
+	if (raw.length <= revealPrefix) return "*".repeat(raw.length);
+	return raw.slice(0, revealPrefix) + "*".repeat(raw.length - revealPrefix);
+}

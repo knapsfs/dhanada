@@ -16,29 +16,6 @@
 						size="sm"
 					/>
 				</div>
-
-				<div v-if="activeFilterCount > 0" class="flex items-center gap-2">
-					<Badge
-						:label="`${activeFilterCount} ${
-							activeFilterCount === 1 ? 'filter' : 'filters'
-						} active`"
-						theme="amber"
-						variant="subtle"
-						size="sm"
-					>
-						<template #prefix>
-							<span class="lucide-filter size-3" aria-hidden="true" />
-						</template>
-					</Badge>
-					<Button
-						variant="ghost"
-						theme="red"
-						size="xs"
-						icon-left="lucide-rotate-ccw"
-						label="Reset All"
-						@click="resetAllFilters"
-					/>
-				</div>
 			</div>
 
 			<div class="flex items-center gap-2 w-full sm:w-auto justify-end flex-wrap">
@@ -68,23 +45,33 @@
 						<ListHeaderCell>Client</ListHeaderCell>
 						<ListHeaderCell>Contact</ListHeaderCell>
 						<ListHeaderCell>PAN &amp; KYC</ListHeaderCell>
-						<ListHeaderCell>Category</ListHeaderCell>
 						<ListHeaderCell>Status</ListHeaderCell>
 						<ListHeaderCell class="justify-end">Actions</ListHeaderCell>
 					</ListHeader>
 
 					<!-- Column-wise Filter Row aligned to List grid -->
 					<div
-						class="grid items-start gap-3 py-2 px-5 bg-surface-gray-1/60 border-b border-outline-gray-1 text-xs"
+						class="grid items-center gap-3 py-2 px-5 bg-surface-gray-1/60 border-b border-outline-gray-1 text-xs"
 						:style="{ gridTemplateColumns: clientColumns.join(' ') }"
 					>
-						<TextInput
-							v-model="filters.client"
-							type="search"
-							size="sm"
-							variant="outline"
-							placeholder="Search name/ID..."
-						/>
+						<div class="flex items-center gap-1.5 min-w-0">
+							<Combobox
+								v-model="filters.investorType"
+								trigger="button"
+								:options="investorTypeFilterOptions"
+								variant="outline"
+								size="sm"
+								class="w-[155px] shrink-0"
+							/>
+							<TextInput
+								v-model="filters.client"
+								type="search"
+								size="sm"
+								variant="outline"
+								placeholder="Search name..."
+								class="flex-1 min-w-0"
+							/>
+						</div>
 						<TextInput
 							v-model="filters.contact"
 							type="search"
@@ -98,20 +85,6 @@
 							size="sm"
 							variant="outline"
 							placeholder="PAN / KYC..."
-						/>
-						<Combobox
-							v-model="filters.investorType"
-							trigger="button"
-							:options="['All', 'Individual', 'Organization']"
-							variant="outline"
-							size="sm"
-						/>
-						<Combobox
-							v-model="filters.category"
-							trigger="button"
-							:options="categoryFilterOptions"
-							variant="outline"
-							size="sm"
 						/>
 						<Combobox
 							v-model="filters.status"
@@ -231,7 +204,9 @@
 										<div
 											class="font-mono text-xs font-bold text-ink-gray-9 mb-1"
 										>
-											{{ client.pan || "PAN Pending" }}
+											{{
+												client.pan ? maskPan(client.pan, 4) : "PAN Pending"
+											}}
 										</div>
 										<Badge
 											:label="`KYC: ${client.kyc_status || 'Pending'}`"
@@ -244,20 +219,6 @@
 											size="sm"
 										/>
 									</div>
-								</ListCell>
-
-								<ListCell
-									class="cursor-pointer"
-									@click="
-										router.push(`/clients/${encodeURIComponent(client.name)}`)
-									"
-								>
-									<Badge
-										:label="client.investor_category || 'Retail'"
-										theme="gray"
-										variant="subtle"
-										size="sm"
-									/>
 								</ListCell>
 
 								<ListCell
@@ -289,16 +250,6 @@
 													selectedClientForForm = client;
 													isFormModalOpen = true;
 												"
-											/>
-										</Tooltip>
-										<Tooltip text="Record / View Contact Remark">
-											<Button
-												variant="subtle"
-												theme="blue"
-												size="xs"
-												icon="lucide-message-square"
-												aria-label="Contact Remark"
-												@click="openRemarkDialog(client)"
 											/>
 										</Tooltip>
 										<Tooltip
@@ -351,90 +302,6 @@
 				</List>
 			</div>
 		</div>
-
-		<!-- Remark Dialog -->
-		<Dialog
-			v-model:open="isRemarkModalOpen"
-			:title="selectedClientForRemark?.client_name || 'Contact Remark'"
-			:message="selectedClientForRemark?.name || ''"
-			icon="lucide-message-square"
-			theme="blue"
-			size="lg"
-		>
-			<div v-if="selectedClientForRemark" class="space-y-4 pt-1">
-				<Badge
-					:label="contactInfo(selectedClientForRemark).label"
-					:theme="
-						contactInfo(selectedClientForRemark).isOverdue
-							? 'amber'
-							: contactInfo(selectedClientForRemark).status === 'never_contacted'
-							? 'gray'
-							: 'blue'
-					"
-					variant="subtle"
-					size="md"
-				/>
-
-				<div
-					class="bg-surface-gray-1 rounded-5 p-3.5 border border-outline-gray-1 text-xs"
-				>
-					<span class="text-[10px] font-bold text-ink-gray-6 uppercase block mb-1"
-						>Current Latest Remark</span
-					>
-					<template v-if="selectedClientForRemark.latest_remark">
-						<p class="text-ink-gray-9 font-medium leading-relaxed whitespace-pre-wrap">
-							"{{ selectedClientForRemark.latest_remark }}"
-						</p>
-						<div
-							class="mt-3 pt-2 border-t border-outline-gray-1 flex items-center justify-between gap-3 text-xs text-ink-gray-6 flex-wrap"
-						>
-							<span
-								>Contacted by:
-								<strong class="text-ink-gray-9">{{
-									selectedClientForRemark.last_contacted_by || "Unknown"
-								}}</strong></span
-							>
-							<span>{{
-								formatContactDate(selectedClientForRemark.last_contacted_on)
-							}}</span>
-						</div>
-					</template>
-					<p v-else class="text-ink-gray-5 italic">No contact remark recorded yet.</p>
-				</div>
-
-				<Alert
-					v-if="remarkFeedback.message"
-					:theme="remarkFeedback.type === 'success' ? 'green' : 'red'"
-					:title="remarkFeedback.message"
-				/>
-
-				<form id="client-remark-form" class="space-y-3" @submit.prevent="saveClientRemark">
-					<FormControl
-						v-model="remarkText"
-						type="textarea"
-						label="Record New Contact Remark"
-						placeholder="Enter client portfolio review notes, follow-up call, or discussion outcome..."
-						:rows="3"
-					/>
-				</form>
-			</div>
-
-			<template #actions="{ close }">
-				<div class="flex items-center justify-end gap-2 w-full">
-					<Button variant="outline" theme="gray" label="Close" @click="close" />
-					<Button
-						variant="solid"
-						theme="blue"
-						type="submit"
-						form="client-remark-form"
-						icon-left="lucide-save"
-						label="Save Remark"
-						:loading="savingRemark"
-						:disabled="!remarkText.trim()"
-					/>
-				</div>
-			</template>
-		</Dialog>
 
 		<!-- Send Form Dialog -->
 		<SendFormDialog
@@ -500,39 +367,22 @@
 <script setup>
 import { reactive, ref, computed } from "vue";
 import { useRouter } from "vue-router";
-import {
-	Alert,
-	Badge,
-	Button,
-	Combobox,
-	Dialog,
-	FormControl,
-	TextInput,
-	Tooltip,
-	toast,
-} from "frappe-ui";
+import { Badge, Button, Combobox, Dialog, TextInput, Tooltip } from "frappe-ui";
 import { List, ListCell, ListHeader, ListHeaderCell, ListRow, ListRows } from "frappe-ui/list";
 import { useCrmStore } from "../composables/useCrmStore";
-import { crmService } from "../services/crmService";
-import {
-	formatContactDate,
-	getContactStatus,
-	maskEmail,
-	maskMobile,
-} from "../utils/crmContactUtils";
+import { getContactStatus, maskEmail, maskMobile, maskPan } from "../utils/crmContactUtils";
 import SendFormDialog from "../components/modals/SendFormDialog.vue";
 import EmailConversations from "../components/conversations/EmailConversations.vue";
 import WhatsAppConversations from "../components/conversations/WhatsAppConversations.vue";
 
 const router = useRouter();
-const { state, handleClientUpdated, openNewClientModal } = useCrmStore();
+const { state, openNewClientModal } = useCrmStore();
 
 const clientColumns = [
-	"minmax(155px, 1fr)",
-	"minmax(145px, 1fr)",
-	"minmax(145px, 1fr)",
-	"minmax(130px, 1fr)",
-	"minmax(120px, 1fr)",
+	"minmax(295px, 1.5fr)",
+	"minmax(160px, 1fr)",
+	"minmax(150px, 1fr)",
+	"minmax(130px, 0.8fr)",
 	"150px",
 ];
 
@@ -541,14 +391,8 @@ const filters = reactive({
 	contact: "",
 	panKyc: "",
 	investorType: "All",
-	category: "All",
 	status: "All",
 });
-const selectedClientForRemark = ref(null);
-const isRemarkModalOpen = ref(false);
-const remarkText = ref("");
-const savingRemark = ref(false);
-const remarkFeedback = ref({ type: "", message: "" });
 
 const selectedClientForForm = ref(null);
 const isFormModalOpen = ref(false);
@@ -557,18 +401,11 @@ const isEmailModalOpen = ref(false);
 const selectedClientForWhatsApp = ref(null);
 const isWhatsAppModalOpen = ref(false);
 
-const categoryFilterOptions = computed(() => {
-	const set = new Set();
-	(state.clients || []).forEach((c) => {
-		set.add((c.investor_category || "Retail").trim());
-	});
-	return [
-		{ label: "All Categories", value: "All" },
-		...Array.from(set)
-			.sort()
-			.map((cat) => ({ label: cat, value: cat })),
-	];
-});
+const investorTypeFilterOptions = [
+	{ label: "All Categories", value: "All" },
+	{ label: "Individual", value: "Individual" },
+	{ label: "Organization", value: "Organization" },
+];
 
 const statusFilterOptions = computed(() => {
 	const set = new Set(["Active", "Inactive", "Deceased"]);
@@ -584,18 +421,18 @@ const statusFilterOptions = computed(() => {
 const activeFilterCount = computed(() => {
 	let count = 0;
 	if (filters.client.trim()) count++;
+	if (filters.investorType !== "All") count++;
 	if (filters.contact.trim()) count++;
 	if (filters.panKyc.trim()) count++;
-	if (filters.category !== "All") count++;
 	if (filters.status !== "All") count++;
 	return count;
 });
 
 function resetAllFilters() {
 	filters.client = "";
+	filters.investorType = "All";
 	filters.contact = "";
 	filters.panKyc = "";
-	filters.category = "All";
 	filters.status = "All";
 	state.searchQuery = "";
 }
@@ -625,11 +462,6 @@ const filteredClients = computed(() => {
 			const panMatch = c.pan && c.pan.toLowerCase().includes(q);
 			const kycVal = (c.kyc_status || "Pending").toLowerCase();
 			if (!panMatch && !kycVal.includes(q)) return false;
-		}
-
-		if (filters.category !== "All") {
-			const cat = (c.investor_category || "Retail").trim().toLowerCase();
-			if (cat !== filters.category.toLowerCase()) return false;
 		}
 
 		if (filters.status !== "All") {
@@ -662,45 +494,5 @@ function contactInfo(client) {
 
 function cleanMobile(val) {
 	return val ? String(val).replace(/\D/g, "") : "";
-}
-
-function openRemarkDialog(client) {
-	selectedClientForRemark.value = client;
-	remarkText.value = "";
-	remarkFeedback.value = { type: "", message: "" };
-	isRemarkModalOpen.value = true;
-}
-
-async function saveClientRemark() {
-	if (!remarkText.value.trim() || !selectedClientForRemark.value) return;
-	savingRemark.value = true;
-	remarkFeedback.value = { type: "", message: "" };
-	try {
-		const res = await crmService.saveContactRemark(
-			"Client",
-			selectedClientForRemark.value.name,
-			remarkText.value.trim()
-		);
-		const updatedClient = {
-			...selectedClientForRemark.value,
-			latest_remark: res.latest_remark,
-			last_contacted_by: res.last_contacted_by,
-			last_contacted_on: res.last_contacted_on,
-			days_since_contact: res.days_since_contact,
-			is_contact_overdue: res.is_contact_overdue,
-		};
-		selectedClientForRemark.value = updatedClient;
-		remarkText.value = "";
-		remarkFeedback.value = {
-			type: "success",
-			message: "Latest remark and contact timestamp saved successfully!",
-		};
-		toast.success("Contact remark saved");
-		handleClientUpdated(updatedClient);
-	} catch (err) {
-		remarkFeedback.value = { type: "error", message: err.message || "Failed to save remark" };
-	} finally {
-		savingRemark.value = false;
-	}
 }
 </script>

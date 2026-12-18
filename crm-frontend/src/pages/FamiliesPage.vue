@@ -23,14 +23,6 @@
 
 			<div class="flex items-center gap-2 flex-wrap">
 				<Button
-					variant="outline"
-					theme="blue"
-					size="sm"
-					icon-left="lucide-user-plus"
-					label="New Family Member"
-					@click="isNewMemberOpen = true"
-				/>
-				<Button
 					variant="solid"
 					theme="blue"
 					size="sm"
@@ -133,20 +125,12 @@
 							<span
 								class="text-[11px] font-bold uppercase tracking-wider text-[#032e92]"
 							>
-								Family Profile · {{ selectedFamilyDetail.family.name }}
+								Family Profile
 							</span>
 							<h2 class="text-xl font-extrabold text-ink-gray-9 mt-0.5">
 								{{ selectedFamilyDetail.family.family_name }}
 							</h2>
 						</div>
-						<Button
-							variant="outline"
-							theme="blue"
-							size="sm"
-							icon-left="lucide-user-plus"
-							label="Add Member"
-							@click="openAddMemberModal"
-						/>
 					</div>
 
 					<!-- Family Head Banner -->
@@ -157,7 +141,7 @@
 							<span
 								class="text-[11px] font-bold uppercase tracking-wider text-[#032e92]"
 							>
-								Family Head (Central Client)
+								Family Head
 							</span>
 							<div class="flex items-center gap-2 mt-1 flex-wrap">
 								<span class="text-sm font-extrabold text-ink-gray-9">
@@ -282,7 +266,7 @@
 			message="Group a Client Head with Clients or independent Family Members"
 			icon="lucide-users"
 			theme="blue"
-			size="lg"
+			size="3xl"
 			:dismissible="false"
 			@update:open="isNewFamilyOpen = $event"
 		>
@@ -364,70 +348,6 @@
 			</template>
 		</Dialog>
 
-		<!-- MODAL: ADD MEMBER TO EXISTING FAMILY -->
-		<Dialog
-			:open="isAddEntryOpen"
-			title="Add Member to Family"
-			:message="`Link a Client or independent Family Member to ${
-				selectedFamilyDetail?.family?.family_name || ''
-			}`"
-			icon="lucide-user-plus"
-			theme="blue"
-			size="md"
-			:dismissible="false"
-			@update:open="isAddEntryOpen = $event"
-		>
-			<form id="add-fam-entry-form" class="space-y-4 pt-1" @submit.prevent="submitAddEntry">
-				<ErrorMessage v-if="entryError" :message="entryError" />
-				<FormControl
-					v-model="entryForm.member_type"
-					type="combobox"
-					trigger="button"
-					label="Member Source"
-					:options="['Family Member', 'Client']"
-					@update:modelValue="entryForm.member_contact = ''"
-				/>
-				<FormControl
-					v-model="entryForm.member_contact"
-					type="combobox"
-					trigger="button"
-					label="Select Person"
-					:options="
-						entryForm.member_type === 'Client'
-							? getClientOptionsForTarget('entry_member')
-							: getFamilyMemberOptions('entry_member')
-					"
-					:placeholder="
-						entryForm.member_type === 'Client'
-							? '— Select Client —'
-							: '— Select Family Member —'
-					"
-					required
-				/>
-				<FormControl
-					v-model="entryForm.relation"
-					type="combobox"
-					trigger="button"
-					label="Relationship to Family Head"
-					:options="relationOptions"
-					required
-				/>
-			</form>
-			<template #actions="{ close }">
-				<div class="flex items-center justify-end gap-2 w-full">
-					<Button variant="outline" theme="gray" label="Cancel" @click="close" />
-					<Button
-						variant="solid"
-						theme="blue"
-						type="submit"
-						form="add-fam-entry-form"
-						label="Add to Family"
-						:loading="savingEntry"
-					/>
-				</div>
-			</template>
-		</Dialog>
-
 		<!-- MODAL: CREATE NEW INDEPENDENT FAMILY MEMBER (mounted after Family modals so it stacks on top) -->
 		<Dialog
 			:open="isNewMemberOpen"
@@ -435,7 +355,7 @@
 			message="A Family Member can exist independently without being a Client, or auto-link if strong identity match exists"
 			icon="lucide-user-plus"
 			theme="blue"
-			size="lg"
+			size="3xl"
 			:dismissible="false"
 			@update:open="handleNewMemberDialogChange"
 		>
@@ -553,15 +473,6 @@ const familyError = ref("");
 const familyForm = ref({
 	family_name: "",
 	family_head: "",
-	member_type: "Family Member",
-	member_contact: "",
-	relation: "Spouse",
-});
-
-const isAddEntryOpen = ref(false);
-const savingEntry = ref(false);
-const entryError = ref("");
-const entryForm = ref({
 	member_type: "Family Member",
 	member_contact: "",
 	relation: "Spouse",
@@ -691,6 +602,18 @@ watch(
 	}
 );
 
+watch(
+	() => [familyForm.value.member_type, familyForm.value.member_contact],
+	([mType, mContact]) => {
+		if (mType === "Family Member" && mContact) {
+			const matched = (state.familyMembers || []).find((fm) => fm.name === mContact);
+			if (matched?.relation) {
+				familyForm.value.relation = matched.relation;
+			}
+		}
+	}
+);
+
 function handleConvertFamilyMember(member) {
 	openNewClientModal({
 		prefill: {
@@ -703,12 +626,6 @@ function handleConvertFamilyMember(member) {
 		sourceDoctype: "Family Member",
 		sourceName: member.member_contact,
 	});
-}
-
-function openAddMemberModal() {
-	entryError.value = "";
-	entryForm.value = { member_type: "Family Member", member_contact: "", relation: "Spouse" };
-	isAddEntryOpen.value = true;
 }
 
 function openQuickNewClient(target) {
@@ -749,9 +666,6 @@ async function handleQuickClientCreated(created) {
 	} else if (quickClientTarget.value === "family_member") {
 		familyForm.value.member_type = "Client";
 		familyForm.value.member_contact = created.name;
-	} else if (quickClientTarget.value === "entry_member") {
-		entryForm.value.member_type = "Client";
-		entryForm.value.member_contact = created.name;
 	}
 	quickClientTarget.value = "";
 	showQuickClientModal.value = false;
@@ -783,9 +697,11 @@ async function submitNewMember() {
 		if (quickMemberTarget.value === "family_member") {
 			familyForm.value.member_type = "Family Member";
 			familyForm.value.member_contact = created.name;
-		} else if (quickMemberTarget.value === "entry_member") {
-			entryForm.value.member_type = "Family Member";
-			entryForm.value.member_contact = created.name;
+			familyForm.value.relation =
+				created.relation ||
+				memberForm.value.relation ||
+				familyForm.value.relation ||
+				"Spouse";
 		}
 		quickMemberTarget.value = "";
 
@@ -839,30 +755,6 @@ async function submitNewFamily() {
 		familyError.value = err.message || "Failed to create family.";
 	} finally {
 		savingFamily.value = false;
-	}
-}
-
-async function submitAddEntry() {
-	entryError.value = "";
-	if (!entryForm.value.member_contact || !selectedFamilyDetail.value?.family?.name) {
-		entryError.value = "Select a person and relationship.";
-		return;
-	}
-	savingEntry.value = true;
-	try {
-		selectedFamilyDetail.value = await crmService.addFamilyMemberEntry({
-			family_name: selectedFamilyDetail.value.family.name,
-			member_type: entryForm.value.member_type,
-			member_contact: entryForm.value.member_contact,
-			relation: entryForm.value.relation,
-		});
-		toast.success("Member added to Family.");
-		isAddEntryOpen.value = false;
-		await loadCrmData(true);
-	} catch (err) {
-		entryError.value = err.message || "Failed to add member.";
-	} finally {
-		savingEntry.value = false;
 	}
 }
 </script>

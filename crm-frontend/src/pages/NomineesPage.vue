@@ -21,14 +21,6 @@
 					Showing
 					<strong class="text-ink-gray-9">{{ filteredNominees.length }}</strong> Nominees
 				</span>
-				<Button
-					variant="solid"
-					theme="blue"
-					size="sm"
-					icon-left="lucide-plus"
-					label="Add Nominee"
-					@click="isNewNomineeOpen = true"
-				/>
 			</div>
 		</div>
 
@@ -48,8 +40,8 @@
 					v-if="filteredNominees.length === 0"
 					class="p-10 text-center text-xs text-ink-gray-5"
 				>
-					No nominees found. Add a Nominee record or select Clients during investment
-					creation.
+					No nominees found. Nominees appear here once assigned to an investment or
+					policy.
 				</div>
 
 				<div v-else class="divide-y divide-outline-gray-1 max-h-[680px] overflow-y-auto">
@@ -121,7 +113,7 @@
 								<span
 									class="text-[11px] font-bold uppercase tracking-wider text-[#032e92]"
 								>
-									Nominee Profile · {{ nomineeDetail.nominee.name }}
+									Nominee Profile
 								</span>
 								<ClientStatusBadge :status="nomineeDetail.nominee.status" />
 							</div>
@@ -269,88 +261,13 @@
 				</template>
 			</div>
 		</div>
-
-		<!-- MODAL: NEW NOMINEE -->
-		<Dialog
-			:open="isNewNomineeOpen"
-			title="Add Nominee Record"
-			message="Create an independent Nominee record (automatically links if a matching Client exists)"
-			icon="lucide-user-plus"
-			theme="blue"
-			size="lg"
-			@update:open="isNewNomineeOpen = $event"
-		>
-			<form id="new-nominee-form" class="space-y-4 pt-1" @submit.prevent="submitNewNominee">
-				<ErrorMessage v-if="nomineeError" :message="nomineeError" />
-				<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-					<FormControl
-						v-model="nomineeForm.nominee_name"
-						label="Nominee Full Name"
-						placeholder="e.g. Anshika Bajpai"
-						required
-					/>
-					<FormControl
-						v-model="nomineeForm.relation"
-						type="combobox"
-						trigger="button"
-						label="Default Relationship"
-						:options="relationOptions"
-					/>
-				</div>
-				<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-					<FormControl v-model="nomineeForm.dob" type="date" label="Date of Birth" />
-					<FormControl
-						v-model="nomineeForm.pan"
-						label="PAN (Optional)"
-						placeholder="ABCDE1234F"
-						maxlength="10"
-					/>
-				</div>
-				<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-					<FormControl
-						v-model="nomineeForm.mobile_no"
-						type="tel"
-						label="Mobile Number"
-						placeholder="10-digit mobile"
-					/>
-					<FormControl
-						v-model="nomineeForm.email"
-						type="email"
-						label="Email Address"
-						placeholder="name@example.com"
-					/>
-				</div>
-			</form>
-			<template #actions="{ close }">
-				<div class="flex items-center justify-end gap-2 w-full">
-					<Button variant="outline" theme="gray" label="Cancel" @click="close" />
-					<Button
-						variant="solid"
-						theme="blue"
-						type="submit"
-						form="new-nominee-form"
-						label="Save Nominee"
-						:loading="savingNominee"
-					/>
-				</div>
-			</template>
-		</Dialog>
 	</div>
 </template>
 
 <script setup>
 import { ref, computed, watch, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import {
-	Badge,
-	Button,
-	Dialog,
-	ErrorMessage,
-	FormControl,
-	Spinner,
-	TextInput,
-	toast,
-} from "frappe-ui";
+import { Badge, Button, Spinner, TextInput, toast } from "frappe-ui";
 import { useCrmStore } from "../composables/useCrmStore";
 import { crmService } from "../services/crmService";
 import ClientStatusBadge from "../components/shared/ClientStatusBadge.vue";
@@ -361,24 +278,12 @@ const props = defineProps({
 
 const route = useRoute();
 const router = useRouter();
-const { state, loadCrmData, openNewClientModal } = useCrmStore();
+const { state, openNewClientModal } = useCrmStore();
 
 const searchTerm = ref("");
 const selectedNominee = ref(null);
 const nomineeDetail = ref(null);
 const loadingDetail = ref(false);
-
-const isNewNomineeOpen = ref(false);
-const savingNominee = ref(false);
-const nomineeError = ref("");
-const nomineeForm = ref({
-	nominee_name: "",
-	relation: "Spouse",
-	dob: "",
-	pan: "",
-	mobile_no: "",
-	email: "",
-});
 
 const filteredNominees = computed(() => {
 	const q = (searchTerm.value || state.searchQuery || "").trim().toLowerCase();
@@ -389,22 +294,6 @@ const filteredNominees = computed(() => {
 			(n.pan && n.pan.toLowerCase().includes(q)) ||
 			(n.mobile_no && n.mobile_no.toLowerCase().includes(q)) ||
 			(n.email && n.email.toLowerCase().includes(q))
-	);
-});
-
-const relationOptions = computed(() => {
-	return (
-		state.identityMasters?.relations || [
-			"Spouse",
-			"Husband",
-			"Wife",
-			"Father",
-			"Mother",
-			"Son",
-			"Daughter",
-			"Brother",
-			"Sister",
-		]
 	);
 });
 
@@ -466,33 +355,5 @@ function handleConvertNominee(nom) {
 		sourceDoctype: "Nominee",
 		sourceName: nom.name,
 	});
-}
-
-async function submitNewNominee() {
-	nomineeError.value = "";
-	if (!nomineeForm.value.nominee_name.trim()) {
-		nomineeError.value = "Nominee Name is required.";
-		return;
-	}
-	savingNominee.value = true;
-	try {
-		const created = await crmService.createNominee(nomineeForm.value);
-		toast.success(`Nominee "${created.nominee_name}" saved (${created.status}).`);
-		isNewNomineeOpen.value = false;
-		nomineeForm.value = {
-			nominee_name: "",
-			relation: "Spouse",
-			dob: "",
-			pan: "",
-			mobile_no: "",
-			email: "",
-		};
-		await loadCrmData(true);
-		loadNomineeDetail(created.name);
-	} catch (err) {
-		nomineeError.value = err.message || "Failed to save nominee.";
-	} finally {
-		savingNominee.value = false;
-	}
 }
 </script>

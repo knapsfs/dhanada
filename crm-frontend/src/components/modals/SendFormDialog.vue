@@ -5,7 +5,7 @@
 		:message="`To: ${recipientName} (${referenceDoctype})`"
 		icon="lucide-link"
 		theme="blue"
-		size="xl"
+		size="3xl"
 		@update:open="emit('update:open', $event)"
 	>
 		<div class="space-y-5 pt-1 max-h-[70vh] overflow-y-auto pr-1">

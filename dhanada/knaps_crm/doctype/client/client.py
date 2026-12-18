@@ -35,6 +35,7 @@ INDIVIDUAL_CLASSIFICATIONS = (
 
 ORGANIZATION_CLASSIFICATIONS = (
 	"Hindu Undivided Family (HUF)",
+	"HUF",
 	"Private Limited Company",
 	"Public Limited Company",
 	"One Person Company",
@@ -43,20 +44,51 @@ ORGANIZATION_CLASSIFICATIONS = (
 	"Nidhi Company",
 	"Government Owned Company",
 	"Limited Liability Partnership (LLP)",
+	"LLP",
 	"Partnership Firm",
 	"Public Charitable Trust",
 	"Private Trust",
 	"Religious Trust",
 	"Employee Welfare Trust",
 	"Provident Fund Trust",
+	"Trust",
+	"AOP",
+	"NPO",
+	"Bank & Institutions",
+	"BOI",
+	"NGO",
+	"Gratuity Fund",
+	"Government Body",
+	"FOF",
+	"Body Corporate",
+	"FII/FPI",
+	"Pension & Retirement Fund",
+	"Society",
+	"NPS Trust",
+	"Others",
+)
+
+MINOR_CLASSIFICATIONS = (
+	"Minor",
+	"Resident Minor",
+	"NRI - Minor (Repatriable)",
+	"NRI - Minor (Non Repatriable)",
 )
 
 CLASSIFICATION_TO_PAN_CODES = {
+	"Resident Individual": {"P"},
+	"Resident Minor": {"P"},
+	"NRI (Repatriable)": {"P"},
+	"NRI (Non Repatriable)": {"P"},
+	"NRI - Minor (Repatriable)": {"P"},
+	"NRI - Minor (Non Repatriable)": {"P"},
+	"PIO": {"P"},
 	"Resident": {"P"},
 	"Non Resident Indian (NRI)": {"P"},
 	"Minor": {"P"},
 	"Sole Proprietor": {"P"},
 	"Hindu Undivided Family (HUF)": {"H"},
+	"HUF": {"H"},
 	"Private Limited Company": {"C"},
 	"Public Limited Company": {"C"},
 	"One Person Company": {"C"},
@@ -64,13 +96,19 @@ CLASSIFICATION_TO_PAN_CODES = {
 	"Producer Company": {"C"},
 	"Nidhi Company": {"C"},
 	"Government Owned Company": {"C"},
+	"Body Corporate": {"C"},
 	"Limited Liability Partnership (LLP)": {"E", "F"},
+	"LLP": {"E", "F"},
 	"Partnership Firm": {"F"},
 	"Public Charitable Trust": {"T"},
 	"Private Trust": {"T"},
 	"Religious Trust": {"T"},
 	"Employee Welfare Trust": {"T"},
 	"Provident Fund Trust": {"T"},
+	"Trust": {"T"},
+	"Gratuity Fund": {"T"},
+	"Pension & Retirement Fund": {"T"},
+	"NPS Trust": {"T"},
 }
 
 
@@ -171,7 +209,13 @@ class Client(Document):
 
 	def validate_client_name_and_type(self):
 		if self.classification and not self.type:
-			self.type = frappe.db.get_value("Client Classification", self.classification, "type") or "Individual"
+			if self.classification in INDIVIDUAL_CLASSIFICATIONS:
+				self.type = "Individual"
+			elif self.classification in ORGANIZATION_CLASSIFICATIONS:
+				self.type = "Organization"
+			else:
+				class_type = frappe.db.get_value("Client Classification", self.classification, "type")
+				self.type = "Individual" if class_type == "Individual" else "Organization"
 
 		if not self.classification:
 			frappe.throw(
@@ -219,10 +263,10 @@ class Client(Document):
 		if self.dob and self.type == "Individual" and self.classification != "Sole Proprietor":
 			age = _calculate_age(self.dob)
 			if age < 18:
-				if self.classification != "Minor":
+				if self.classification not in MINOR_CLASSIFICATIONS:
 					self.classification = "Minor"
 					frappe.msgprint(_("Classification updated to Minor based on age."))
-			elif age >= 18 and self.classification == "Minor":
+			elif age >= 18 and self.classification in MINOR_CLASSIFICATIONS:
 				frappe.throw(_("Minor cannot be 18 years or older."), frappe.ValidationError)
 
 	def validate_sole_proprietor(self):
@@ -245,7 +289,10 @@ class Client(Document):
 					_("Proprietor Client '{0}' does not exist.").format(self.proprietor),
 					frappe.DoesNotExistError,
 				)
-			if prop_data.type != "Individual" or prop_data.classification != "Resident":
+			if prop_data.type != "Individual" or prop_data.classification not in (
+				"Resident",
+				"Resident Individual",
+			):
 				frappe.throw(
 					_("Proprietor '{0}' must be an Individual Resident client.").format(self.proprietor),
 					frappe.ValidationError,
@@ -271,7 +318,9 @@ class Client(Document):
 		seen_ubos = set()
 		for row in ubos:
 			if not row.ubo:
-				frappe.throw(_("Ultimate Beneficiary Owner is required in UBOs table."), frappe.MandatoryError)
+				frappe.throw(
+					_("Ultimate Beneficiary Owner is required in UBOs table."), frappe.MandatoryError
+				)
 			if self.name and row.ubo == self.name:
 				frappe.throw(_("A Client cannot be listed as its own UBO."), frappe.ValidationError)
 			if row.ubo in seen_ubos:
@@ -420,9 +469,7 @@ class Client(Document):
 			validate_email_address(self.primary_email, throw=True)
 
 		db_primary_email = (
-			frappe.db.get_value(self.doctype, self.name, "primary_email")
-			if not self.is_new()
-			else None
+			frappe.db.get_value(self.doctype, self.name, "primary_email") if not self.is_new() else None
 		)
 		if not self.email_addresses:
 			if db_primary_email and not self.primary_email:
@@ -470,9 +517,7 @@ class Client(Document):
 				self.alternate_mobile_no, "Alternate Mobile No"
 			)
 		if self.whatsapp_number:
-			self.whatsapp_number = self._clean_and_validate_phone(
-				self.whatsapp_number, "Whatsapp Number"
-			)
+			self.whatsapp_number = self._clean_and_validate_phone(self.whatsapp_number, "Whatsapp Number")
 
 	def validate_unique_phone_numbers(self):
 		seen = set()
@@ -568,7 +613,9 @@ class Client(Document):
 				return
 			if len(whatsapp_rows) != 1:
 				frappe.throw(
-					_("There must be exactly {0} Primary Whatsapp in the table.").format(frappe.bold(_("One"))),
+					_("There must be exactly {0} Primary Whatsapp in the table.").format(
+						frappe.bold(_("One"))
+					),
 					frappe.ValidationError,
 				)
 			table_wa = (whatsapp_rows[0].phone or "").strip()

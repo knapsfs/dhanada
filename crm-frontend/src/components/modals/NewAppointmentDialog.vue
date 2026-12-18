@@ -5,7 +5,7 @@
 		message="Book a meeting directly with a lead or client"
 		icon="lucide-calendar-days"
 		theme="blue"
-		size="2xl"
+		size="4xl"
 		@update:open="emit('update:open', $event)"
 	>
 		<form

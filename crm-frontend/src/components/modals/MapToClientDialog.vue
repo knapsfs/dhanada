@@ -7,7 +7,7 @@
 		}) to an existing client profile`"
 		icon="lucide-link"
 		theme="blue"
-		size="2xl"
+		size="4xl"
 		@update:open="emit('update:open', $event)"
 	>
 		<div class="space-y-4 pt-1 max-h-[68vh] overflow-y-auto pr-1">

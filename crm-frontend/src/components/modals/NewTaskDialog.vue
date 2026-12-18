@@ -5,7 +5,7 @@
 		:message="subtitle"
 		icon="lucide-list-checks"
 		theme="blue"
-		size="lg"
+		size="2xl"
 		@update:open="emit('update:open', $event)"
 	>
 		<form id="new-task-form" class="space-y-4 pt-1" @submit.prevent="handleSubmit">
