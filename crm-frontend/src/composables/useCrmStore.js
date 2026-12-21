@@ -64,6 +64,12 @@ export function useCrmStore() {
 	const appointmentBadgeCount = computed(
 		() => state.appointmentStats?.upcoming || state.appointmentStats?.today || 0
 	);
+	const nonInsuranceInvestmentsCount = computed(
+		() => (state.investments || []).filter((i) => i.category !== "Insurance").length
+	);
+	const insurancePoliciesCount = computed(
+		() => (state.investments || []).filter((i) => i.category === "Insurance").length
+	);
 
 	const pipelineLeads = computed(() => {
 		const q = state.searchQuery.trim().toLowerCase();
@@ -267,6 +273,8 @@ export function useCrmStore() {
 		openTasksCount,
 		upcomingRenewalsCount,
 		appointmentBadgeCount,
+		nonInsuranceInvestmentsCount,
+		insurancePoliciesCount,
 		pipelineLeads,
 		loadCrmData,
 		handleLeadCreated,

@@ -3171,19 +3171,46 @@ def get_crm_investment_details(investment_doctype: str, investment_name: str):
 	skip_fields = {"amended_from", "naming_series", "client_name"}
 
 	sections = []
-	current_section = {"title": "Investment Overview", "fields": []}
+	current_section = {
+		"title": "Insurance Overview" if investment_doctype == "Insurance Policy" else "Investment Overview",
+		"fields": [],
+	}
 	extra_tables = []
+	current_tab = None
+	insurance_type = doc.get("insurance_type") if investment_doctype == "Insurance Policy" else None
+	insurance_tab_types = {
+		"life_tab": "Life Insurance",
+		"health_tab": "Health Insurance",
+		"vehicle_tab": "Vehicle Insurance",
+	}
+
+	def _is_hidden_insurance_tab() -> bool:
+		if investment_doctype != "Insurance Policy" or not current_tab:
+			return False
+		expected = insurance_tab_types.get(current_tab)
+		return bool(expected and insurance_type != expected)
 
 	for df in dt_meta.fields:
 		if df.hidden:
 			continue
-		if df.fieldtype in ("Section Break", "Tab Break"):
+		if df.fieldtype == "Tab Break":
+			if current_section["fields"]:
+				sections.append(current_section)
+			current_tab = df.fieldname
+			current_section = {
+				"title": _(df.label) if df.label else "Additional Details",
+				"fields": [],
+			}
+			continue
+		if df.fieldtype == "Section Break":
 			if current_section["fields"]:
 				sections.append(current_section)
 			current_section = {
 				"title": _(df.label) if df.label else "Additional Details",
 				"fields": [],
 			}
+			continue
+		if _is_hidden_insurance_tab():
 			continue
 		if df.fieldtype in layout_types or df.fieldname in skip_fields:
 			continue
@@ -3274,7 +3301,7 @@ def get_crm_investment_details(investment_doctype: str, investment_name: str):
 		"premium": float(doc.get("premium")) if doc.get("premium") not in (None, "") else None,
 		"status": (doc.get(type_meta["status_field"]) if type_meta["status_field"] else None) or "Active",
 		"client": holder_id,
-		"client_name": doc.get("client_name") or client_display or holder_id or "—",
+		"client_name": doc.get("client_name") or client_display or holder_id or "N/A",
 		"client_status": client_status,
 		"guardian": guardian_out,
 		"holders": holders_out,
@@ -3472,12 +3499,48 @@ def create_crm_investment(investment_doctype: str, payload: dict | str | None = 
 	elif investment_doctype == "Insurance Policy":
 		doc_dict["proposer"] = data.get("proposer") or client_id
 		doc_dict["is_for_self"] = 1 if data.get("is_for_self", True) else 0
+		doc_dict["is_existing_policy"] = 1 if data.get("is_existing_policy") else 0
 		doc_dict["insurance_type"] = data.get("insurance_type")
 		doc_dict["provider"] = data.get("provider")
 		doc_dict["sum_assured"] = float(data.get("sum_assured") or 0)
 		doc_dict["premium"] = float(data.get("premium") or 0)
 		doc_dict["period"] = int(data.get("period") or 1)
 		doc_dict["period_type"] = data.get("period_type") or "Years"
+		if data.get("policy_number"):
+			doc_dict["policy_number"] = str(data["policy_number"]).strip()
+		if data.get("start_date"):
+			doc_dict["start_date"] = data["start_date"]
+		if data.get("life_plan_name"):
+			doc_dict["life_plan_name"] = str(data["life_plan_name"]).strip()
+		if data.get("ppt") not in (None, ""):
+			doc_dict["ppt"] = int(data["ppt"])
+		if data.get("premium_mode"):
+			doc_dict["premium_mode"] = data["premium_mode"]
+		if data.get("health_plan_name"):
+			doc_dict["health_plan_name"] = str(data["health_plan_name"]).strip()
+		if data.get("health_type"):
+			doc_dict["health_type"] = data["health_type"]
+		if data.get("members"):
+			doc_dict["members"] = [
+				{
+					"member_name": m.get("member_name") or m,
+					"sum_assured": float(m.get("sum_assured") or doc_dict["sum_assured"])
+					if isinstance(m, dict)
+					else doc_dict["sum_assured"],
+				}
+				for m in data["members"]
+				if (m.get("member_name") if isinstance(m, dict) else m)
+			]
+		elif data.get("health_type") in ("Floater", "Multi-Individual") and client_id:
+			doc_dict["members"] = [
+				{"member_name": client_id, "sum_assured": doc_dict["sum_assured"]}
+			]
+		if data.get("vehicle_number"):
+			doc_dict["vehicle_number"] = str(data["vehicle_number"]).strip().upper()
+		if data.get("vehicle_type"):
+			doc_dict["vehicle_type"] = data["vehicle_type"]
+		if data.get("desciption"):
+			doc_dict["desciption"] = data["desciption"]
 	elif investment_doctype == "SIF Folio":
 		doc_dict["amc"] = data.get("amc") or data.get("provider")
 		if data.get("folio_number"):

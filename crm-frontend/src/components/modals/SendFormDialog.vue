@@ -117,7 +117,7 @@
 							readonly
 							variant="outline"
 							size="sm"
-							class="flex-1 font-mono"
+							class="flex-1"
 						/>
 						<Button
 							:variant="copied ? 'solid' : 'solid'"

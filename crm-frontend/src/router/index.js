@@ -66,13 +66,13 @@ const routes = [
 		path: "/nominees",
 		name: "Nominees",
 		component: () => import("../pages/NomineesPage.vue"),
-		meta: { title: "Nominees", navId: "nominees" },
+		meta: { title: "Nominees", navId: "clients" },
 	},
 	{
 		path: "/nominees/:nomineeName",
 		name: "NomineeDetail",
 		component: () => import("../pages/NomineesPage.vue"),
-		meta: { title: "Nominee Profile", navId: "nominees" },
+		meta: { title: "Nominee Profile", navId: "clients" },
 		props: true,
 	},
 	{
@@ -80,6 +80,12 @@ const routes = [
 		name: "Investments",
 		component: () => import("../pages/InvestmentsPage.vue"),
 		meta: { title: "Investments & Portfolio", navId: "investments" },
+	},
+	{
+		path: "/insurance",
+		name: "Insurance",
+		component: () => import("../pages/InsurancePage.vue"),
+		meta: { title: "Insurance", navId: "insurance" },
 	},
 	{
 		path: "/investments/:investmentDoctype/:investmentName",
@@ -138,6 +144,9 @@ router.beforeEach((to) => {
 		}
 		if (view === "renewals") {
 			return { name: "Renewals" };
+		}
+		if (view === "insurance") {
+			return { name: "Insurance" };
 		}
 	}
 	return true;

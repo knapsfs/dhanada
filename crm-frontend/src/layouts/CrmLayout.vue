@@ -360,6 +360,8 @@ const {
 	openTasksCount,
 	upcomingRenewalsCount,
 	appointmentBadgeCount,
+	nonInsuranceInvestmentsCount,
+	insurancePoliciesCount,
 	loadCrmData,
 	handleLeadCreated,
 	handleClientCreated,
@@ -375,8 +377,24 @@ onMounted(() => {
 	loadCrmData();
 });
 
-const activeNavId = computed(() => route.meta?.navId || "dashboard");
-const pageTitle = computed(() => route.meta?.title || "KNAPS CRM");
+const activeNavId = computed(() => {
+	if (
+		route.name === "InvestmentDetail" &&
+		route.params?.investmentDoctype === "Insurance Policy"
+	) {
+		return "insurance";
+	}
+	return route.meta?.navId || "dashboard";
+});
+const pageTitle = computed(() => {
+	if (
+		route.name === "InvestmentDetail" &&
+		route.params?.investmentDoctype === "Insurance Policy"
+	) {
+		return "Insurance Details";
+	}
+	return route.meta?.title || "KNAPS CRM";
+});
 
 const breadcrumbItems = computed(() => {
 	if (route.name === "LeadDetail") {
@@ -388,8 +406,15 @@ const breadcrumbItems = computed(() => {
 	if (route.name === "FamilyDetail") {
 		return [{ label: "Families", route: "/families" }, { label: "Family Profile" }];
 	}
+	if (route.name === "Nominees") {
+		return [{ label: "Clients", route: "/clients" }, { label: "Nominee" }];
+	}
 	if (route.name === "NomineeDetail") {
-		return [{ label: "Nominees", route: "/nominees" }, { label: "Nominee Profile" }];
+		return [
+			{ label: "Clients", route: "/clients" },
+			{ label: "Nominee", route: "/nominees" },
+			{ label: "Nominee Profile" },
+		];
 	}
 	return null;
 });
@@ -425,18 +450,18 @@ const navItems = computed(() => [
 		badge: state.families.length,
 	},
 	{
-		id: "nominees",
-		label: "Nominees",
-		icon: "lucide-shield-check",
-		to: "/nominees",
-		badge: state.nominees.length,
-	},
-	{
 		id: "investments",
 		label: "Investments",
 		icon: "lucide-briefcase",
 		to: "/investments",
-		badge: state.investments.length,
+		badge: nonInsuranceInvestmentsCount.value,
+	},
+	{
+		id: "insurance",
+		label: "Insurance",
+		icon: "lucide-shield",
+		to: "/insurance",
+		badge: insurancePoliciesCount.value,
 	},
 	{
 		id: "tasks",

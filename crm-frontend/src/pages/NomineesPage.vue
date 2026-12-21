@@ -1,5 +1,17 @@
 <template>
 	<div class="space-y-6">
+		<!-- Top Action Bar -->
+		<div class="flex items-center justify-between gap-4 flex-wrap">
+			<Button
+				variant="outline"
+				theme="gray"
+				size="sm"
+				icon-left="lucide-arrow-left"
+				label="Back to Clients"
+				@click="router.push('/clients')"
+			/>
+		</div>
+
 		<!-- Top Toolbar -->
 		<div class="crm-card p-4 sm:p-5 flex items-center justify-between gap-4 flex-wrap">
 			<div class="flex-1 min-w-[240px] max-w-md">
@@ -32,7 +44,7 @@
 					class="px-5 py-3.5 border-b border-outline-gray-1 bg-surface-gray-1 flex items-center justify-between"
 				>
 					<h3 class="text-xs font-bold uppercase tracking-wider text-ink-gray-7">
-						Nominee Directory
+						Nominee
 					</h3>
 				</div>
 
@@ -98,8 +110,8 @@
 						Select a Nominee to view profile
 					</p>
 					<p class="text-xs text-ink-gray-5">
-						Inspect personal information, Client linkage status, Investments nominated
-						in, and Convert to Client action.
+						Inspect personal information, Client linkage status, and Investments
+						nominated in.
 					</p>
 				</div>
 
@@ -122,9 +134,8 @@
 							</h2>
 						</div>
 
-						<div class="flex items-center gap-2 shrink-0">
+						<div v-if="nomineeDetail.nominee.client" class="flex items-center gap-2 shrink-0">
 							<Button
-								v-if="nomineeDetail.nominee.client"
 								variant="outline"
 								theme="blue"
 								size="sm"
@@ -140,15 +151,6 @@
 										)}`
 									)
 								"
-							/>
-							<Button
-								v-else
-								variant="solid"
-								theme="blue"
-								size="sm"
-								icon-left="lucide-user-plus"
-								label="Convert to Client"
-								@click="handleConvertNominee(nomineeDetail.nominee)"
 							/>
 						</div>
 					</div>
@@ -167,8 +169,8 @@
 							<span class="text-[10px] font-bold uppercase text-ink-gray-5 block">
 								PAN
 							</span>
-							<span class="text-xs font-mono font-bold text-ink-gray-9 mt-1 block">
-								{{ nomineeDetail.nominee.pan || "—" }}
+							<span class="text-xs font-bold text-ink-gray-9 mt-1 block">
+								{{ nomineeDetail.nominee.pan || "N/A" }}
 							</span>
 						</div>
 						<div class="bg-surface-gray-1 p-3 rounded-6 border border-outline-gray-1">
@@ -176,7 +178,7 @@
 								Date of Birth
 							</span>
 							<span class="text-xs font-bold text-ink-gray-9 mt-1 block">
-								{{ nomineeDetail.nominee.dob || "—" }}
+								{{ nomineeDetail.nominee.dob || "N/A" }}
 							</span>
 						</div>
 						<div class="bg-surface-gray-1 p-3 rounded-6 border border-outline-gray-1">
@@ -187,7 +189,7 @@
 								{{
 									nomineeDetail.nominee.mobile_no ||
 									nomineeDetail.nominee.email ||
-									"—"
+									"N/A"
 								}}
 							</span>
 						</div>
@@ -224,7 +226,7 @@
 										<span class="text-xs font-extrabold text-ink-gray-9">
 											{{ app.provider || app.parent }}
 										</span>
-										<span class="text-xs text-ink-gray-5 font-mono">
+										<span class="text-xs text-ink-gray-5">
 											#{{ app.reference_no }}
 										</span>
 									</div>
@@ -245,7 +247,7 @@
 											{{ app.investor_name }}
 										</button>
 										<span v-else>{{ app.investor_name }}</span>
-										· Relation: <strong>{{ app.relation || "—" }}</strong>
+										· Relation: <strong>{{ app.relation || "N/A" }}</strong>
 									</div>
 								</div>
 
@@ -278,7 +280,7 @@ const props = defineProps({
 
 const route = useRoute();
 const router = useRouter();
-const { state, openNewClientModal } = useCrmStore();
+const { state } = useCrmStore();
 
 const searchTerm = ref("");
 const selectedNominee = ref(null);
@@ -342,18 +344,4 @@ watch(
 		}
 	}
 );
-
-function handleConvertNominee(nom) {
-	openNewClientModal({
-		prefill: {
-			client_name: nom.nominee_name,
-			dob: nom.dob || "",
-			pan: nom.pan || "",
-			primary_mobile: nom.mobile_no || "",
-			primary_email: nom.email || "",
-		},
-		sourceDoctype: "Nominee",
-		sourceName: nom.name,
-	});
-}
 </script>

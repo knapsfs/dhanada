@@ -205,19 +205,23 @@
 						{ value: 'onboarding', label: 'Client Data' },
 						{
 							value: 'family',
-							label: `Family Relationships (${familyMemberships.length})`,
+							label: `Family (${familyMemberships.length})`,
 						},
 						{
 							value: 'portfolio',
-							label: `Investments & Portfolio (${portfolio.total_count || 0})`,
+							label: `Investment (${investmentCount})`,
 						},
-						{ value: 'emails', label: `Email Conversations (${conversationsTotal})` },
+						{
+							value: 'insurance',
+							label: `Insurance (${(portfolio.insurance_policies || []).length})`,
+						},
+						{ value: 'emails', label: `Email (${conversationsTotal})` },
 						{ value: 'whatsapp', label: `WhatsApp (${whatsappTotal})` },
 						{
 							value: 'remarks',
 							label: `Remarks (${interactions.length})`,
 						},
-						{ value: 'tasks', label: `Client Tasks (${tasks.length})` },
+						{ value: 'tasks', label: `Tasks (${tasks.length})` },
 					]"
 					variant="subtle"
 					size="sm"
@@ -279,8 +283,8 @@
 								>PAN Number</span
 							>
 							<div class="flex items-center gap-1.5 py-1">
-								<span class="font-mono font-bold text-ink-gray-9">{{
-									panValue || "—"
+								<span class="font-bold text-ink-gray-9">{{
+									panValue || "N/A"
 								}}</span>
 								<Button
 									v-if="panValue"
@@ -343,7 +347,7 @@
 								>Gender</span
 							>
 							<p class="font-medium text-ink-gray-9 py-1">
-								{{ submissionData?.gender || clientData?.gender || "—" }}
+								{{ submissionData?.gender || clientData?.gender || "N/A" }}
 							</p>
 						</div>
 
@@ -387,7 +391,7 @@
 								>Income Slab</span
 							>
 							<p class="font-medium text-ink-gray-9 py-1">
-								{{ submissionData?.income_slab || "—" }}
+								{{ submissionData?.income_slab || "N/A" }}
 							</p>
 						</div>
 
@@ -420,7 +424,7 @@
 								>Occupation</span
 							>
 							<p class="font-medium text-ink-gray-9 py-1">
-								{{ submissionData?.occupation || clientData?.occupation || "—" }}
+								{{ submissionData?.occupation || clientData?.occupation || "N/A" }}
 							</p>
 						</div>
 
@@ -434,7 +438,7 @@
 								>Place of Birth</span
 							>
 							<p class="font-medium text-ink-gray-9 py-1">
-								{{ submissionData?.place_of_birth || "—" }}
+								{{ submissionData?.place_of_birth || "N/A" }}
 							</p>
 						</div>
 					</div>
@@ -467,7 +471,7 @@
 							>
 							<div class="flex items-center gap-1.5 py-1">
 								<span class="font-bold text-ink-gray-9">{{
-									primaryPhone || "—"
+									primaryPhone || "N/A"
 								}}</span>
 								<Button
 									v-if="primaryPhone"
@@ -495,7 +499,7 @@
 								{{
 									submissionData?.alternate_mobile_no ||
 									clientData?.alternate_mobile_no ||
-									"—"
+									"N/A"
 								}}
 							</p>
 						</div>
@@ -512,7 +516,7 @@
 							>
 							<div class="flex items-center gap-1.5 py-1">
 								<span class="font-semibold text-ink-gray-9 truncate">{{
-									primaryEmail || "—"
+									primaryEmail || "N/A"
 								}}</span>
 								<Button
 									v-if="primaryEmail"
@@ -561,7 +565,7 @@
 									{{
 										submissionData?.address_line1 ||
 										clientData?.address_line1 ||
-										"—"
+										"N/A"
 									}}
 								</p>
 							</div>
@@ -579,7 +583,7 @@
 								{{
 									submissionData?.address_line2 ||
 									clientData?.address_line2 ||
-									"—"
+									"N/A"
 								}}
 							</p>
 						</div>
@@ -589,7 +593,7 @@
 								>City</span
 							>
 							<p class="font-bold text-ink-gray-9 py-1">
-								{{ submissionData?.city || clientData?.city || "—" }}
+								{{ submissionData?.city || clientData?.city || "N/A" }}
 							</p>
 						</div>
 						<FormControl v-if="isEditing" v-model="editForm.state" label="State" />
@@ -598,7 +602,7 @@
 								>State</span
 							>
 							<p class="font-medium text-ink-gray-9 py-1">
-								{{ submissionData?.state || clientData?.state || "—" }}
+								{{ submissionData?.state || clientData?.state || "N/A" }}
 							</p>
 						</div>
 						<FormControl v-if="isEditing" v-model="editForm.pincode" label="Pincode" />
@@ -606,8 +610,8 @@
 							<span class="text-[10px] font-bold text-ink-gray-6 uppercase block"
 								>Pincode</span
 							>
-							<p class="font-mono font-medium text-ink-gray-9 py-1">
-								{{ submissionData?.pincode || clientData?.pincode || "—" }}
+							<p class="font-medium text-ink-gray-9 py-1">
+								{{ submissionData?.pincode || clientData?.pincode || "N/A" }}
 							</p>
 						</div>
 						<FormControl v-if="isEditing" v-model="editForm.country" label="Country" />
@@ -648,7 +652,7 @@
 										>Address Line 1</span
 									>
 									<p class="font-medium text-ink-gray-9 py-1">
-										{{ addr.address_line1 || "—" }}
+										{{ addr.address_line1 || "N/A" }}
 									</p>
 								</div>
 								<div>
@@ -657,7 +661,7 @@
 										>Address Line 2</span
 									>
 									<p class="font-medium text-ink-gray-9 py-1">
-										{{ addr.address_line2 || "—" }}
+										{{ addr.address_line2 || "N/A" }}
 									</p>
 								</div>
 								<div>
@@ -666,7 +670,7 @@
 										>City</span
 									>
 									<p class="font-bold text-ink-gray-9 py-1">
-										{{ addr.city || "—" }}
+										{{ addr.city || "N/A" }}
 									</p>
 								</div>
 								<div>
@@ -675,7 +679,7 @@
 										>State</span
 									>
 									<p class="font-medium text-ink-gray-9 py-1">
-										{{ addr.state || "—" }}
+										{{ addr.state || "N/A" }}
 									</p>
 								</div>
 								<div>
@@ -683,8 +687,8 @@
 										class="text-[10px] font-bold text-ink-gray-6 uppercase block"
 										>Pincode</span
 									>
-									<p class="font-mono font-medium text-ink-gray-9 py-1">
-										{{ addr.pincode || "—" }}
+									<p class="font-medium text-ink-gray-9 py-1">
+										{{ addr.pincode || "N/A" }}
 									</p>
 								</div>
 								<div>
@@ -703,6 +707,7 @@
 
 				<!-- Section 5: Bank Account Details -->
 				<div
+					v-if="isEditing || hasBankAccountData"
 					class="bg-surface-base rounded-7 border border-outline-gray-1 p-6 shadow-sm space-y-5"
 				>
 					<div class="flex items-center gap-2.5 border-b border-outline-gray-1 pb-4">
@@ -729,7 +734,7 @@
 								>Bank Name</span
 							>
 							<p class="font-bold text-ink-gray-9 py-1">
-								{{ submissionData?.bank_name || "—" }}
+								{{ submissionData?.bank_name || "N/A" }}
 							</p>
 						</div>
 
@@ -742,8 +747,8 @@
 							<span class="text-[10px] font-bold text-ink-gray-6 uppercase block"
 								>Account Number</span
 							>
-							<p class="font-mono font-bold text-ink-gray-9 py-1">
-								{{ submissionData?.bank_account_no || "—" }}
+							<p class="font-bold text-ink-gray-9 py-1">
+								{{ submissionData?.bank_account_no || "N/A" }}
 							</p>
 						</div>
 
@@ -759,8 +764,8 @@
 							<span class="text-[10px] font-bold text-ink-gray-6 uppercase block"
 								>IFSC Code</span
 							>
-							<p class="font-mono font-bold text-ink-gray-9 py-1">
-								{{ submissionData?.bank_ifsc || "—" }}
+							<p class="font-bold text-ink-gray-9 py-1">
+								{{ submissionData?.bank_ifsc || "N/A" }}
 							</p>
 						</div>
 
@@ -804,6 +809,7 @@
 
 				<!-- Section 6: Investment & Risk Preferences -->
 				<div
+					v-if="isEditing || hasInvestmentPreferencesData"
 					class="bg-surface-base rounded-7 border border-outline-gray-1 p-6 shadow-sm space-y-5"
 				>
 					<div class="flex items-center gap-2.5 border-b border-outline-gray-1 pb-4">
@@ -838,7 +844,7 @@
 								>Risk Profile</span
 							>
 							<p class="font-bold text-ink-gray-9 py-1">
-								{{ clientData?.risk_profile || "Moderate" }}
+								{{ clientData?.risk_profile || "N/A" }}
 							</p>
 						</div>
 
@@ -865,7 +871,7 @@
 								{{
 									submissionData?.investor_category ||
 									clientData?.investor_category ||
-									"Retail"
+									"N/A"
 								}}
 							</p>
 						</div>
@@ -891,7 +897,7 @@
 								{{
 									submissionData?.investment_horizon ||
 									clientData?.investment_horizon ||
-									"3-5 years"
+									"N/A"
 								}}
 							</p>
 						</div>
@@ -912,7 +918,7 @@
 								{{
 									submissionData?.investment_experience ||
 									clientData?.investment_experience ||
-									"Intermediate"
+									"N/A"
 								}}
 							</p>
 						</div>
@@ -942,7 +948,7 @@
 										? `₹ ${Number(
 												clientData.investment_capacity
 										  ).toLocaleString("en-IN")}`
-										: "—")
+										: "N/A")
 								}}
 							</p>
 						</div>
@@ -968,7 +974,7 @@
 								{{
 									submissionData?.investment_objectives ||
 									clientData?.investment_objectives ||
-									"Wealth Accumulation"
+									"N/A"
 								}}
 							</p>
 						</div>
@@ -1143,7 +1149,7 @@
 							class="text-xs text-ink-gray-6 flex items-center justify-between pt-1"
 						>
 							<span
-								>Due: <strong>{{ t.due_date || "—" }}</strong>
+								>Due: <strong>{{ t.due_date || "N/A" }}</strong>
 								{{ t.due_time ? `at ${t.due_time}` : "" }}</span
 							>
 							<span
@@ -1310,16 +1316,14 @@
 				</div>
 			</div>
 
-			<!-- TAB: INVESTMENTS & PORTFOLIO -->
+			<!-- TAB: INVESTMENT -->
 			<div v-else-if="activeTab === 'portfolio'" class="space-y-5">
 				<div
 					class="bg-surface-base rounded-7 border border-outline-gray-1 p-6 shadow-sm space-y-5"
 				>
 					<div class="flex items-center justify-between gap-3 flex-wrap">
 						<div>
-							<h3 class="text-sm font-bold text-ink-gray-9">
-								Client Investments, Insurance &amp; Servicing
-							</h3>
+							<h3 class="text-sm font-bold text-ink-gray-9">Client Investments</h3>
 						</div>
 						<Button
 							variant="solid"
@@ -1327,11 +1331,11 @@
 							size="sm"
 							icon-left="lucide-plus"
 							label="Add Investment"
-							@click="isNewInvModalOpen = true"
+							@click="openNewRecordDialog('MF Folio')"
 						/>
 					</div>
 
-					<div class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2.5">
+					<div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
 						<div class="bg-surface-gray-1 p-3 rounded-6 border border-outline-gray-1">
 							<span class="text-[10px] font-bold uppercase text-ink-gray-5 block"
 								>MF Folios</span
@@ -1362,14 +1366,6 @@
 							>
 							<span class="text-base font-extrabold text-ink-gray-9">{{
 								(portfolio.demat_accounts || []).length
-							}}</span>
-						</div>
-						<div class="bg-surface-gray-1 p-3 rounded-6 border border-outline-gray-1">
-							<span class="text-[10px] font-bold uppercase text-ink-gray-5 block"
-								>Insurance</span
-							>
-							<span class="text-base font-extrabold text-ink-gray-9">{{
-								(portfolio.insurance_policies || []).length
 							}}</span>
 						</div>
 						<div class="bg-surface-gray-1 p-3 rounded-6 border border-outline-gray-1">
@@ -1407,18 +1403,19 @@
 					</div>
 
 					<div
-						v-if="!portfolio.total_count"
+						v-if="!investmentCount"
 						class="p-8 text-center rounded-6 bg-surface-gray-1 text-xs text-ink-gray-5"
 					>
-						No holdings recorded yet for this client. Click "Add Investment" above to
-						create one.
+						No investment holdings recorded yet for this client. Click "Add Investment"
+						above to create one.
 					</div>
 
 					<div v-else class="space-y-2.5">
 						<div
 							v-for="sif in portfolio.sif_investments || []"
 							:key="`sif-${sif.name}`"
-							class="p-3.5 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap text-xs"
+							class="p-3.5 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap text-xs cursor-pointer hover:border-outline-blue-2 hover:bg-surface-blue-1/20 transition-colors"
+							@click="openInvestmentDetail('SIF Folio', sif.name)"
 						>
 							<div class="flex items-center gap-2 flex-wrap">
 								<Badge
@@ -1427,10 +1424,10 @@
 									variant="subtle"
 									size="sm"
 								/>
-								<span class="font-bold text-ink-gray-9">{{
+								<span class="font-bold text-[#032e92] hover:underline">{{
 									sif.amc || sif.scheme_plan || sif.name
 								}}</span>
-								<span v-if="sif.folio_number" class="text-ink-gray-5 font-mono"
+								<span v-if="sif.folio_number" class="text-ink-gray-5"
 									>Folio: {{ sif.folio_number }}</span
 								>
 							</div>
@@ -1453,7 +1450,8 @@
 						<div
 							v-for="pms in portfolio.pms_investments || []"
 							:key="`pms-${pms.name}`"
-							class="p-3.5 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap text-xs"
+							class="p-3.5 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap text-xs cursor-pointer hover:border-outline-blue-2 hover:bg-surface-blue-1/20 transition-colors"
+							@click="openInvestmentDetail('PMS Investment', pms.name)"
 						>
 							<div class="flex items-center gap-2 flex-wrap">
 								<Badge
@@ -1462,10 +1460,10 @@
 									variant="subtle"
 									size="sm"
 								/>
-								<span class="font-bold text-ink-gray-9">{{
+								<span class="font-bold text-[#032e92] hover:underline">{{
 									pms.strategy_name || pms.provider || pms.name
 								}}</span>
-								<span v-if="pms.account_number" class="text-ink-gray-5 font-mono"
+								<span v-if="pms.account_number" class="text-ink-gray-5"
 									>A/c: {{ pms.account_number }}</span
 								>
 							</div>
@@ -1488,7 +1486,8 @@
 						<div
 							v-for="nps in portfolio.nps_accounts || []"
 							:key="`nps-${nps.name}`"
-							class="p-3.5 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap text-xs"
+							class="p-3.5 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap text-xs cursor-pointer hover:border-outline-blue-2 hover:bg-surface-blue-1/20 transition-colors"
+							@click="openInvestmentDetail('NPS Account', nps.name)"
 						>
 							<div class="flex items-center gap-2 flex-wrap">
 								<Badge
@@ -1497,10 +1496,10 @@
 									variant="subtle"
 									size="sm"
 								/>
-								<span class="font-bold text-ink-gray-9">{{
+								<span class="font-bold text-[#032e92] hover:underline">{{
 									nps.pfm || nps.tier || nps.name
 								}}</span>
-								<span v-if="nps.pran" class="text-ink-gray-5 font-mono"
+								<span v-if="nps.pran" class="text-ink-gray-5"
 									>PRAN: {{ nps.pran }}</span
 								>
 							</div>
@@ -1523,7 +1522,8 @@
 						<div
 							v-for="aif in portfolio.aif_investments || []"
 							:key="`aif-${aif.name}`"
-							class="p-3.5 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap text-xs"
+							class="p-3.5 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap text-xs cursor-pointer hover:border-outline-blue-2 hover:bg-surface-blue-1/20 transition-colors"
+							@click="openInvestmentDetail('AIF Investment', aif.name)"
 						>
 							<div class="flex items-center gap-2 flex-wrap">
 								<Badge
@@ -1532,7 +1532,7 @@
 									variant="subtle"
 									size="sm"
 								/>
-								<span class="font-bold text-ink-gray-9">{{
+								<span class="font-bold text-[#032e92] hover:underline">{{
 									aif.fund_name || aif.provider || aif.name
 								}}</span>
 								<span v-if="aif.aif_category" class="text-ink-gray-5">{{
@@ -1558,14 +1558,14 @@
 						<div
 							v-for="mf in portfolio.mf_folios || []"
 							:key="`mf-${mf.name}`"
-							class="p-3.5 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap text-xs"
+							class="p-3.5 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap text-xs cursor-pointer hover:border-outline-blue-2 hover:bg-surface-blue-1/20 transition-colors"
+							@click="openInvestmentDetail('MF Folio', mf.name)"
 						>
 							<div class="flex items-center gap-2 flex-wrap">
-								<Badge label="MF Folio" theme="blue" variant="subtle" size="sm" />
-								<strong class="text-ink-gray-9">{{ mf.amc }}</strong>
-								<span class="font-mono text-ink-gray-6"
-									>#{{ mf.folio_number || mf.name }}</span
-								>
+								<Badge label="MF" theme="blue" variant="subtle" size="sm" />
+								<strong class="text-[#032e92] hover:underline">{{
+									mf.amc || mf.name
+								}}</strong>
 							</div>
 							<Badge
 								:label="mf.holding_type || 'Single'"
@@ -1577,7 +1577,8 @@
 						<div
 							v-for="fx in portfolio.fixed_investments || []"
 							:key="`fx-${fx.name}`"
-							class="p-3.5 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap text-xs"
+							class="p-3.5 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap text-xs cursor-pointer hover:border-outline-blue-2 hover:bg-surface-blue-1/20 transition-colors"
+							@click="openInvestmentDetail('Fixed Investment', fx.name)"
 						>
 							<div class="flex items-center gap-2 flex-wrap">
 								<Badge
@@ -1586,7 +1587,9 @@
 									variant="subtle"
 									size="sm"
 								/>
-								<strong class="text-ink-gray-9">{{ fx.provider }}</strong>
+								<strong class="text-[#032e92] hover:underline">{{
+									fx.provider || fx.name
+								}}</strong>
 								<span class="font-bold text-ink-gray-9"
 									>₹{{ Number(fx.amount || 0).toLocaleString("en-IN") }}</span
 								>
@@ -1602,7 +1605,8 @@
 						<div
 							v-for="po in portfolio.po_investments || []"
 							:key="`po-${po.name}`"
-							class="p-3.5 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap text-xs"
+							class="p-3.5 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap text-xs cursor-pointer hover:border-outline-blue-2 hover:bg-surface-blue-1/20 transition-colors"
+							@click="openInvestmentDetail('Post Office Investment', po.name)"
 						>
 							<div class="flex items-center gap-2 flex-wrap">
 								<Badge
@@ -1611,7 +1615,9 @@
 									variant="subtle"
 									size="sm"
 								/>
-								<strong class="text-ink-gray-9">{{ po.scheme_name }}</strong>
+								<strong class="text-[#032e92] hover:underline">{{
+									po.scheme_name || po.name
+								}}</strong>
 								<span class="font-bold text-ink-gray-9"
 									>₹{{ Number(po.amount || 0).toLocaleString("en-IN") }}</span
 								>
@@ -1626,12 +1632,15 @@
 						<div
 							v-for="dm in portfolio.demat_accounts || []"
 							:key="`dm-${dm.name}`"
-							class="p-3.5 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap text-xs"
+							class="p-3.5 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap text-xs cursor-pointer hover:border-outline-blue-2 hover:bg-surface-blue-1/20 transition-colors"
+							@click="openInvestmentDetail('Demat Account', dm.name)"
 						>
 							<div class="flex items-center gap-2 flex-wrap">
 								<Badge label="Demat" theme="blue" variant="subtle" size="sm" />
-								<strong class="text-ink-gray-9">{{ dm.company_name }}</strong>
-								<span class="font-mono text-ink-gray-6"
+								<strong class="text-[#032e92] hover:underline">{{
+									dm.company_name || dm.name
+								}}</strong>
+								<span class="text-ink-gray-6"
 									>{{ dm.dp_type }} · {{ dm.dp_id }}</span
 								>
 							</div>
@@ -1642,10 +1651,45 @@
 								size="sm"
 							/>
 						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- TAB: INSURANCE -->
+			<div v-else-if="activeTab === 'insurance'" class="space-y-5">
+				<div
+					class="bg-surface-base rounded-7 border border-outline-gray-1 p-6 shadow-sm space-y-5"
+				>
+					<div class="flex items-center justify-between gap-3 flex-wrap">
+						<div>
+							<h3 class="text-sm font-bold text-ink-gray-9">
+								Client Insurance Policies
+							</h3>
+						</div>
+						<Button
+							variant="solid"
+							theme="blue"
+							size="sm"
+							icon-left="lucide-plus"
+							label="Add Insurance"
+							@click="openNewRecordDialog('Insurance Policy')"
+						/>
+					</div>
+
+					<div
+						v-if="!(portfolio.insurance_policies || []).length"
+						class="p-8 text-center rounded-6 bg-surface-gray-1 text-xs text-ink-gray-5"
+					>
+						No insurance policies recorded yet for this client. Click "Add Insurance"
+						above to create one.
+					</div>
+
+					<div v-else class="space-y-2.5">
 						<div
 							v-for="ins in portfolio.insurance_policies || []"
 							:key="`ins-${ins.name}`"
-							class="p-3.5 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap text-xs"
+							class="p-3.5 rounded-6 border border-outline-gray-2 bg-white flex items-center justify-between gap-3 flex-wrap text-xs cursor-pointer hover:border-outline-blue-2 hover:bg-surface-blue-1/20 transition-colors"
+							@click="openInvestmentDetail('Insurance Policy', ins.name)"
 						>
 							<div class="flex items-center gap-2 flex-wrap">
 								<Badge
@@ -1654,12 +1698,18 @@
 									variant="subtle"
 									size="sm"
 								/>
-								<strong class="text-ink-gray-9">{{ ins.provider }}</strong>
-								<span class="text-ink-gray-7"
-									>Cover: ₹{{
-										Number(ins.sum_assured || 0).toLocaleString("en-IN")
-									}}</span
-								>
+								<span class="font-bold text-[#032e92] hover:underline">
+									{{ ins.provider || ins.name }}
+								</span>
+								<span v-if="ins.policy_number" class="text-ink-gray-6">
+									#{{ ins.policy_number }}
+								</span>
+								<span v-if="ins.sum_assured" class="text-ink-gray-7">
+									Cover: ₹{{ Number(ins.sum_assured).toLocaleString("en-IN") }}
+								</span>
+								<span v-if="ins.premium" class="text-ink-gray-6">
+									· Premium: ₹{{ Number(ins.premium).toLocaleString("en-IN") }}
+								</span>
 							</div>
 							<Badge
 								:label="ins.status || 'Active'"
@@ -1719,6 +1769,8 @@
 			<NewInvestmentDialog
 				v-model:open="isNewInvModalOpen"
 				:default-client="clientData?.name || clientName"
+				:default-doctype="newInvDefaultDoctype"
+				:mode="newInvDefaultDoctype === 'Insurance Policy' ? 'insurance' : 'investment'"
 				@created="loadDetails(true)"
 			/>
 
@@ -1786,6 +1838,7 @@ const whatsappTotal = ref(0);
 
 const activeTab = ref("onboarding");
 const isNewInvModalOpen = ref(false);
+const newInvDefaultDoctype = ref("MF Folio");
 const isAddFamilyModalOpen = ref(false);
 const focusEmailComposer = ref(false);
 const loading = ref(true);
@@ -1822,6 +1875,53 @@ const clientStatusTheme = computed(() => {
 const secondaryAddresses = computed(() =>
 	(clientData.value?.addresses || []).filter((addr, idx) => idx > 0 && !addr.is_primary_address)
 );
+
+const investmentCount = computed(() => {
+	const p = portfolio.value || {};
+	return (
+		(p.mf_folios || []).length +
+		(p.fixed_investments || []).length +
+		(p.po_investments || []).length +
+		(p.demat_accounts || []).length +
+		(p.sif_investments || []).length +
+		(p.pms_investments || []).length +
+		(p.nps_accounts || []).length +
+		(p.aif_investments || []).length
+	);
+});
+
+function openNewRecordDialog(doctype = "MF Folio") {
+	newInvDefaultDoctype.value = doctype;
+	isNewInvModalOpen.value = true;
+}
+
+function openInvestmentDetail(doctype, name) {
+	if (!doctype || !name) return;
+	router.push(`/investments/${encodeURIComponent(doctype)}/${encodeURIComponent(name)}`);
+}
+
+const hasBankAccountData = computed(() => {
+	const s = submissionData.value || {};
+	return Boolean(s.bank_name || s.bank_account_no || s.bank_ifsc || s.bank_proof_file);
+});
+
+const hasInvestmentPreferencesData = computed(() => {
+	const s = submissionData.value || {};
+	const c = clientData.value || {};
+	return Boolean(
+		c.risk_profile ||
+			s.investor_category ||
+			c.investor_category ||
+			s.investment_horizon ||
+			c.investment_horizon ||
+			s.investment_experience ||
+			c.investment_experience ||
+			s.investment_capacity ||
+			c.investment_capacity ||
+			s.investment_objectives ||
+			c.investment_objectives
+	);
+});
 
 const clientStatusOptions = computed(() =>
 	CLIENT_STATUSES.map((st) => ({
@@ -2065,7 +2165,7 @@ function copyToClipboard(text, fieldName) {
 }
 
 function formatIndianDate(val) {
-	if (!val) return "—";
+	if (!val) return "N/A";
 	try {
 		return new Date(val).toLocaleDateString("en-IN", {
 			day: "numeric",

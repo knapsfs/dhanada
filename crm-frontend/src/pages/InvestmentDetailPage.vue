@@ -6,7 +6,9 @@
 			class="crm-card p-12 text-center flex flex-col items-center justify-center min-h-[360px]"
 		>
 			<Spinner class="size-7 text-[#032e92] mb-3" />
-			<p class="text-xs font-semibold text-ink-gray-6">Loading investment details...</p>
+			<p class="text-xs font-semibold text-ink-gray-6">
+				Loading {{ isInsurancePolicy ? "insurance" : "investment" }} details...
+			</p>
 		</div>
 
 		<!-- Error State -->
@@ -17,8 +19,8 @@
 					theme="gray"
 					size="sm"
 					icon-left="lucide-arrow-left"
-					label="Back to Investments"
-					@click="router.push('/investments')"
+					:label="isInsurancePolicy ? 'Back to Insurance' : 'Back to Investments'"
+					@click="router.push(isInsurancePolicy ? '/insurance' : '/investments')"
 				/>
 			</div>
 			<Alert theme="red" :title="error" />
@@ -32,8 +34,8 @@
 					theme="gray"
 					size="sm"
 					icon-left="lucide-arrow-left"
-					label="Back to Investments"
-					@click="router.push('/investments')"
+					:label="isInsurancePolicy ? 'Back to Insurance' : 'Back to Investments'"
+					@click="router.push(isInsurancePolicy ? '/insurance' : '/investments')"
 				/>
 
 				<div class="flex items-center gap-2 flex-wrap">
@@ -116,7 +118,10 @@
 					<div
 						class="w-8 h-8 rounded-5 bg-surface-blue-1 text-[#032e92] flex items-center justify-center"
 					>
-						<span class="lucide-briefcase size-4" aria-hidden="true" />
+						<span
+							:class="[isInsurancePolicy ? 'lucide-shield' : 'lucide-briefcase', 'size-4']"
+							aria-hidden="true"
+						/>
 					</div>
 					<h3 class="text-sm font-bold text-ink-gray-9">{{ section.title }}</h3>
 				</div>
@@ -154,7 +159,6 @@
 								field.fieldtype === 'Currency' || isRefField(field.fieldname)
 									? 'font-bold text-ink-gray-9'
 									: 'font-medium text-ink-gray-9',
-								isRefField(field.fieldname) ? 'font-mono' : '',
 							]"
 						>
 							{{ formatFieldValue(field) }}
@@ -355,7 +359,7 @@
 										r[col.fieldname] === null ||
 										r[col.fieldname] === undefined ||
 										r[col.fieldname] === ""
-											? "—"
+											? "N/A"
 											: r[col.fieldname]
 									}}
 								</td>
@@ -387,6 +391,13 @@ const loading = ref(true);
 const error = ref("");
 const detail = ref(null);
 
+const isInsurancePolicy = computed(
+	() =>
+		props.investmentDoctype === "Insurance Policy" ||
+		detail.value?.doctype === "Insurance Policy" ||
+		detail.value?.category === "Insurance"
+);
+
 const amountLabel = computed(() => {
 	if (detail.value?.doctype === "Insurance Policy") return "Sum Assured";
 	if (detail.value?.doctype === "NPS Account") return "Contribution";
@@ -395,14 +406,14 @@ const amountLabel = computed(() => {
 });
 
 function formatCurrency(val) {
-	if (val === null || val === undefined || val === "") return "—";
+	if (val === null || val === undefined || val === "") return "N/A";
 	const num = Number(val);
 	if (Number.isNaN(num)) return String(val);
 	return `₹${num.toLocaleString("en-IN")}`;
 }
 
 function formatDate(val) {
-	if (!val) return "—";
+	if (!val) return "N/A";
 	try {
 		return new Date(val).toLocaleDateString("en-IN", {
 			day: "numeric",
@@ -429,7 +440,7 @@ function isRefField(fieldname) {
 
 function formatFieldValue(field) {
 	const val = field?.display_value;
-	if (val === null || val === undefined || val === "") return "—";
+	if (val === null || val === undefined || val === "") return "N/A";
 	if (field.fieldtype === "Currency") return formatCurrency(val);
 	if (field.fieldtype === "Percent") return `${formatSharePercent(val)}%`;
 	if (field.fieldtype === "Date" || field.fieldtype === "Datetime") return formatDate(val);
@@ -446,7 +457,11 @@ async function loadDetail() {
 			props.investmentName
 		);
 	} catch (err) {
-		error.value = err.message || "Failed to load investment details.";
+		error.value =
+			err.message ||
+			(isInsurancePolicy.value
+				? "Failed to load insurance details."
+				: "Failed to load investment details.");
 	} finally {
 		loading.value = false;
 	}

@@ -1,9 +1,9 @@
 <template>
 	<Dialog
 		:open="open"
-		title="Add Investment / Policy Record"
-		message="Create holding with automatic Family relationship resolution, self-nomination guard, and 100% single-nominee share"
-		icon="lucide-briefcase"
+		:title="dialogTitle"
+		:message="dialogMessage"
+		:icon="isInsuranceMode ? 'lucide-shield' : 'lucide-briefcase'"
 		theme="blue"
 		size="4xl"
 		:dismissible="false"
@@ -19,7 +19,7 @@
 					type="combobox"
 					trigger="button"
 					label="Product Category"
-					:options="INVESTMENT_TYPES"
+					:options="productCategoryOptions"
 					required
 				/>
 				<FormControl
@@ -357,46 +357,149 @@
 				/>
 			</div>
 
-			<div
-				v-else-if="form.investment_doctype === 'Insurance Policy'"
-				class="grid grid-cols-1 sm:grid-cols-3 gap-4"
-			>
-				<FormControl
-					v-model="form.insurance_type"
-					type="combobox"
-					trigger="button"
-					label="Insurance Type"
-					:options="insuranceTypeOptions"
-					required
-				/>
-				<FormControl
-					v-model="form.provider"
-					type="combobox"
-					trigger="button"
-					label="Insurer"
-					:options="providerOptions"
-					required
-				/>
-				<FormControl
-					v-model="form.period"
-					type="number"
-					label="Policy Term (Years)"
-					required
-				/>
-				<FormControl
-					v-model="form.sum_assured"
-					type="number"
-					label="Sum Assured (₹)"
-					placeholder="e.g. 10000000"
-					required
-				/>
-				<FormControl
-					v-model="form.premium"
-					type="number"
-					label="Premium (₹)"
-					placeholder="e.g. 24000"
-					required
-				/>
+			<div v-else-if="form.investment_doctype === 'Insurance Policy'" class="space-y-4">
+				<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+					<FormControl
+						v-model="form.insurance_type"
+						type="combobox"
+						trigger="button"
+						label="Insurance Type"
+						:options="insuranceTypeOptions"
+						required
+					/>
+					<FormControl
+						v-model="form.provider"
+						type="combobox"
+						trigger="button"
+						label="Insurer"
+						:options="providerOptions"
+						required
+					/>
+					<FormControl
+						v-model="form.period"
+						type="number"
+						label="Policy Term (Years)"
+						required
+					/>
+					<FormControl
+						v-model="form.sum_assured"
+						type="number"
+						label="Sum Assured (₹)"
+						placeholder="e.g. 10000000"
+						required
+					/>
+					<FormControl
+						v-model="form.premium"
+						type="number"
+						label="Premium (₹)"
+						placeholder="e.g. 24000"
+						required
+					/>
+					<FormControl
+						v-model="form.policy_number"
+						label="Policy Number (Optional)"
+						placeholder="e.g. POL123456"
+					/>
+				</div>
+
+				<div class="flex items-center gap-4">
+					<Checkbox
+						v-model="form.is_existing_policy"
+						label="Existing Policy (Already Issued)"
+					/>
+				</div>
+
+				<div
+					v-if="form.insurance_type === 'Life Insurance' && !form.is_existing_policy"
+					class="grid grid-cols-1 sm:grid-cols-3 gap-4"
+				>
+					<FormControl
+						v-model="form.life_plan_name"
+						label="Life Plan Name"
+						placeholder="e.g. Tech Term / Jeevan Anand"
+						required
+					/>
+					<FormControl
+						v-model="form.ppt"
+						type="number"
+						label="Premium Payment Term (Years)"
+						placeholder="e.g. 15"
+						required
+					/>
+					<FormControl
+						v-model="form.premium_mode"
+						type="combobox"
+						trigger="button"
+						label="Premium Mode"
+						:options="['Monthly', 'Quarterly', 'Half Yearly', 'Yearly', 'Single']"
+						required
+					/>
+				</div>
+
+				<div
+					v-else-if="form.insurance_type === 'Health Insurance' && !form.is_existing_policy"
+					class="grid grid-cols-1 sm:grid-cols-2 gap-4"
+				>
+					<FormControl
+						v-model="form.health_plan_name"
+						label="Plan Name"
+						placeholder="e.g. Optima Secure"
+						required
+					/>
+					<FormControl
+						v-model="form.health_type"
+						type="combobox"
+						trigger="button"
+						label="Health Type"
+						:options="[
+							'Individual',
+							'Floater',
+							'Multi-Individual',
+							'Top Up',
+							'Super Top Up',
+						]"
+						required
+					/>
+				</div>
+
+				<div
+					v-else-if="
+						form.insurance_type === 'Vehicle Insurance' && !form.is_existing_policy
+					"
+					class="grid grid-cols-1 sm:grid-cols-2 gap-4"
+				>
+					<FormControl
+						v-model="form.vehicle_number"
+						label="Vehicle Number"
+						placeholder="e.g. DL01AB1234"
+						required
+					/>
+					<FormControl
+						v-model="form.vehicle_type"
+						type="combobox"
+						trigger="button"
+						label="Vehicle Type"
+						:options="['Private Car', 'Two Wheeler', 'Commercial']"
+						required
+					/>
+				</div>
+
+				<div
+					v-else-if="
+						form.insurance_type &&
+						!['Life Insurance', 'Health Insurance', 'Vehicle Insurance'].includes(
+							form.insurance_type
+						)
+					"
+				>
+					<FormControl
+						v-model="form.desciption"
+						type="textarea"
+						label="Policy Description"
+						placeholder="Describe the coverage and policy details..."
+						required
+					/>
+				</div>
 			</div>
 
 			<!-- Conditional Minor Guardian (MFD Rule: Minor must be Single holding with Adult Guardian) -->
@@ -614,7 +717,7 @@
 					theme="blue"
 					type="submit"
 					form="new-investment-form"
-					label="Save Investment"
+					:label="isInsuranceMode ? 'Save Policy' : 'Save Investment'"
 					icon-left="lucide-check"
 					:loading="submitting"
 					:disabled="hasSelfNominationError || isCheckingAnyNominee"
@@ -719,7 +822,6 @@ const INVESTMENT_TYPES = [
 	"Fixed Investment",
 	"Post Office Investment",
 	"Demat Account",
-	"Insurance Policy",
 	"SIF Folio",
 	"PMS Investment",
 	"NPS Account",
@@ -740,7 +842,27 @@ const HOLDER_ELIGIBLE_DOCTYPES = [
 const props = defineProps({
 	open: { type: Boolean, default: false },
 	defaultClient: { type: String, default: "" },
+	defaultDoctype: { type: String, default: "MF Folio" },
+	mode: { type: String, default: "" },
 });
+
+const isInsuranceMode = computed(
+	() => props.mode === "insurance" || props.defaultDoctype === "Insurance Policy"
+);
+
+const productCategoryOptions = computed(() =>
+	isInsuranceMode.value ? ["Insurance Policy"] : INVESTMENT_TYPES
+);
+
+const dialogTitle = computed(() =>
+	isInsuranceMode.value ? "Add Insurance Policy" : "Add Investment"
+);
+
+const dialogMessage = computed(() =>
+	isInsuranceMode.value
+		? "Create insurance policy with automatic Family relationship resolution, self-nomination guard, and nominee share validation"
+		: "Create investment holding with automatic Family relationship resolution, self-nomination guard, and nominee share validation"
+);
 
 const emit = defineEmits(["update:open", "created"]);
 
@@ -760,8 +882,13 @@ const submitting = ref(false);
 const error = ref("");
 
 function createInitialForm() {
+	const initialDoctype = isInsuranceMode.value
+		? "Insurance Policy"
+		: props.defaultDoctype && props.defaultDoctype !== "Insurance Policy"
+		? props.defaultDoctype
+		: "MF Folio";
 	return {
-		investment_doctype: "MF Folio",
+		investment_doctype: initialDoctype,
 		client: props.defaultClient || "",
 		provider: "",
 		holding_type: "Single",
@@ -786,6 +913,16 @@ function createInitialForm() {
 		insurance_type: "Life Insurance",
 		sum_assured: "",
 		premium: "",
+		policy_number: "",
+		is_existing_policy: false,
+		life_plan_name: "",
+		ppt: "",
+		premium_mode: "Yearly",
+		health_plan_name: "",
+		health_type: "Individual",
+		vehicle_number: "",
+		vehicle_type: "Private Car",
+		desciption: "",
 	};
 }
 
@@ -1464,6 +1601,56 @@ async function handleSubmit() {
 		}
 		if (isJointHolderRequired.value && !form.value.joint_holder_1) {
 			error.value = "Please select a Second Holder for Joint / Anyone or Survivor holding.";
+			return;
+		}
+	}
+	if (form.value.investment_doctype === "Insurance Policy") {
+		if (!form.value.insurance_type) {
+			error.value = "Please select an Insurance Type.";
+			return;
+		}
+		if (!form.value.is_existing_policy) {
+			if (form.value.insurance_type === "Life Insurance") {
+				if (!String(form.value.life_plan_name || "").trim()) {
+					error.value = "Life Plan Name is required for Life Insurance policies.";
+					return;
+				}
+				if (!form.value.ppt || Number(form.value.ppt) <= 0) {
+					error.value =
+						"Premium Payment Term (PPT) is required for Life Insurance policies.";
+					return;
+				}
+				if (!form.value.premium_mode) {
+					error.value = "Premium Mode is required for Life Insurance policies.";
+					return;
+				}
+			} else if (form.value.insurance_type === "Health Insurance") {
+				if (!String(form.value.health_plan_name || "").trim()) {
+					error.value = "Plan Name is required for Health Insurance policies.";
+					return;
+				}
+				if (!form.value.health_type) {
+					error.value = "Health Type is required for Health Insurance policies.";
+					return;
+				}
+			} else if (form.value.insurance_type === "Vehicle Insurance") {
+				if (!String(form.value.vehicle_number || "").trim()) {
+					error.value = "Vehicle Number is required for Vehicle Insurance policies.";
+					return;
+				}
+				if (!form.value.vehicle_type) {
+					error.value = "Vehicle Type is required for Vehicle Insurance policies.";
+					return;
+				}
+			}
+		}
+		if (
+			!["Life Insurance", "Health Insurance", "Vehicle Insurance"].includes(
+				form.value.insurance_type
+			) &&
+			!String(form.value.desciption || "").trim()
+		) {
+			error.value = "Description is required for other types of insurance policies.";
 			return;
 		}
 	}

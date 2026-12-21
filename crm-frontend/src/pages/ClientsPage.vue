@@ -20,6 +20,14 @@
 
 			<div class="flex items-center gap-2 w-full sm:w-auto justify-end flex-wrap">
 				<Button
+					variant="outline"
+					theme="blue"
+					size="sm"
+					icon-left="lucide-shield-check"
+					label="View Nominees"
+					@click="router.push('/nominees')"
+				/>
+				<Button
 					variant="solid"
 					theme="blue"
 					size="sm"
@@ -201,9 +209,7 @@
 									"
 								>
 									<div>
-										<div
-											class="font-mono text-xs font-bold text-ink-gray-9 mb-1"
-										>
+										<div class="text-xs font-bold text-ink-gray-9 mb-1">
 											{{
 												client.pan ? maskPan(client.pan, 4) : "PAN Pending"
 											}}

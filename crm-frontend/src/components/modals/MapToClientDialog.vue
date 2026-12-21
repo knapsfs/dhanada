@@ -66,7 +66,7 @@
 								<h4 class="text-sm font-bold text-ink-gray-9">
 									{{ selectedClient.client_name }}
 								</h4>
-								<p class="text-xs text-ink-gray-5 font-mono">
+								<p class="text-xs text-ink-gray-5">
 									{{ selectedClient.name }}
 								</p>
 							</div>
@@ -96,7 +96,7 @@
 						</div>
 						<div>
 							PAN:
-							<strong class="font-mono text-ink-gray-9">{{
+							<strong class="text-ink-gray-9">{{
 								selectedClient.pan || "N/A"
 							}}</strong>
 						</div>
@@ -200,7 +200,7 @@
 								>
 									<span v-if="client.mobile_no">{{ client.mobile_no }}</span>
 									<span v-if="client.email">{{ client.email }}</span>
-									<span v-if="client.pan" class="font-mono"
+									<span v-if="client.pan"
 										>PAN: {{ client.pan }}</span
 									>
 								</div>
@@ -261,7 +261,7 @@
 								>
 									<span v-if="client.mobile_no">{{ client.mobile_no }}</span>
 									<span v-if="client.email">{{ client.email }}</span>
-									<span v-if="client.pan" class="font-mono"
+									<span v-if="client.pan"
 										>PAN: {{ client.pan }}</span
 									>
 								</div>

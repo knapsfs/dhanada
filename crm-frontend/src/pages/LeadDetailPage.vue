@@ -709,7 +709,7 @@
 										class="text-[10px] text-ink-gray-5 font-bold uppercase block"
 										>Mobile Number</span
 									>
-									<span class="font-bold text-ink-gray-9 text-sm font-mono">{{
+									<span class="font-bold text-ink-gray-9 text-sm">{{
 										leadData?.mobile_no || "—"
 									}}</span>
 								</div>

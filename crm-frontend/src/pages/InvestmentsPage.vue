@@ -45,7 +45,7 @@
 				class="px-5 py-3.5 border-b border-outline-gray-1 bg-surface-gray-1 flex items-center justify-between"
 			>
 				<h3 class="text-xs font-bold uppercase tracking-wider text-ink-gray-7">
-					Client Investments &amp; Policies Portfolio
+					Client Investments &amp; Portfolio
 				</h3>
 				<span class="text-xs text-ink-gray-6">
 					Showing <strong>{{ filteredInvestments.length }}</strong> records
@@ -61,7 +61,7 @@
 				v-else-if="filteredInvestments.length === 0"
 				class="p-12 text-center text-xs text-ink-gray-5"
 			>
-				No investment or policy records found for this filter.
+				No investment records found for this filter.
 			</div>
 
 			<div v-else class="overflow-x-auto">
@@ -81,13 +81,14 @@
 						<tr
 							v-for="inv in filteredInvestments"
 							:key="`${inv.doctype}-${inv.name}`"
-							class="hover:bg-surface-blue-1/30 transition-colors"
+							class="hover:bg-surface-blue-1/30 transition-colors cursor-pointer"
+							@click="openInvestmentDetail(inv)"
 						>
 							<td class="px-5 py-3.5">
 								<button
 									type="button"
 									class="font-bold text-[#032e92] hover:underline cursor-pointer text-left"
-									@click="openInvestmentDetail(inv)"
+									@click.stop="openInvestmentDetail(inv)"
 								>
 									{{ inv.client_name }}
 								</button>
@@ -166,7 +167,6 @@ const CATEGORY_OPTIONS = [
 	{ value: "Fixed Investment", label: "Fixed Investments" },
 	{ value: "Post Office", label: "Post Office" },
 	{ value: "Demat", label: "Demat Accounts" },
-	{ value: "Insurance", label: "Insurance" },
 ];
 
 const router = useRouter();
@@ -181,6 +181,9 @@ const isNewInvOpen = ref(false);
 const filteredInvestments = computed(() => {
 	const q = (searchTerm.value || state.searchQuery || "").trim().toLowerCase();
 	return investments.value.filter((inv) => {
+		if (inv.category === "Insurance") {
+			return false;
+		}
 		if (selectedCategory.value !== "All" && inv.category !== selectedCategory.value) {
 			return false;
 		}

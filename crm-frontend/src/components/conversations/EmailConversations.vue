@@ -79,7 +79,7 @@
 				<div class="flex items-center gap-2">
 					<span class="w-14 text-ink-gray-6 font-semibold text-right shrink-0">To:</span>
 					<div
-						class="flex-1 bg-surface-base border border-outline-gray-1 rounded-4 px-3 py-1.5 font-mono text-xs flex items-center justify-between"
+						class="flex-1 bg-surface-base border border-outline-gray-1 rounded-4 px-3 py-1.5 text-xs flex items-center justify-between"
 					>
 						<span v-if="contactEmail" class="text-ink-gray-9">{{ contactEmail }}</span>
 						<span v-else class="text-ink-red-6 italic"
@@ -314,13 +314,13 @@
 					<div class="flex flex-wrap items-center gap-x-4 gap-y-1 min-w-0">
 						<div class="truncate max-w-full">
 							<span class="font-semibold">From: </span>
-							<span class="text-ink-gray-9 font-mono">{{
+							<span class="text-ink-gray-9">{{
 								(email.sender || "").trim() || "Unknown Sender"
 							}}</span>
 						</div>
 						<div class="truncate max-w-full">
 							<span class="font-semibold">To: </span>
-							<span class="text-ink-gray-9 font-mono">{{
+							<span class="text-ink-gray-9">{{
 								(email.recipients || "").trim() || "Unknown Recipient"
 							}}</span>
 						</div>
