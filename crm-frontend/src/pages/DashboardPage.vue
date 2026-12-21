@@ -150,19 +150,9 @@
 							<div
 								class="flex items-center gap-2 text-xs text-ink-gray-6 flex-wrap"
 							>
-								<Badge
-									:label="lead.product_interest || lead.source || 'General'"
-									theme="gray"
-									variant="outline"
-									size="sm"
-								/>
 								<span
-									class="font-medium shrink-0 inline-flex items-center gap-1 text-ink-gray-6"
+									class="font-medium shrink-0 inline-flex items-center text-ink-gray-6"
 								>
-									<span
-										class="lucide-phone size-3 text-ink-gray-4"
-										aria-hidden="true"
-									/>
 									<span>{{ lead.mobile_no || "No Phone" }}</span>
 								</span>
 							</div>
