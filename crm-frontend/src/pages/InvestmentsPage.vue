@@ -45,7 +45,7 @@
 				class="px-5 py-3.5 border-b border-outline-gray-1 bg-surface-gray-1 flex items-center justify-between"
 			>
 				<h3 class="text-xs font-bold uppercase tracking-wider text-ink-gray-7">
-					Client Investments &amp; Portfolio
+					Client Investments
 				</h3>
 				<span class="text-xs text-ink-gray-6">
 					Showing <strong>{{ filteredInvestments.length }}</strong> records
@@ -85,13 +85,9 @@
 							@click="openInvestmentDetail(inv)"
 						>
 							<td class="px-5 py-3.5">
-								<button
-									type="button"
-									class="font-bold text-[#032e92] hover:underline cursor-pointer text-left"
-									@click.stop="openInvestmentDetail(inv)"
-								>
+								<span class="font-bold text-ink-gray-9">
 									{{ inv.client_name }}
-								</button>
+								</span>
 							</td>
 							<td class="px-4 py-3.5">
 								<div class="flex items-center gap-1.5 flex-wrap">

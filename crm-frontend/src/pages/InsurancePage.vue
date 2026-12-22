@@ -85,13 +85,9 @@
 							@click="openPolicyDetail(pol)"
 						>
 							<td class="px-5 py-3.5">
-								<button
-									type="button"
-									class="font-bold text-[#032e92] hover:underline cursor-pointer text-left"
-									@click.stop="openPolicyDetail(pol)"
-								>
+								<span class="font-bold text-ink-gray-9">
 									{{ pol.client_name }}
-								</button>
+								</span>
 							</td>
 							<td class="px-4 py-3.5">
 								<Badge

@@ -79,7 +79,7 @@ const routes = [
 		path: "/investments",
 		name: "Investments",
 		component: () => import("../pages/InvestmentsPage.vue"),
-		meta: { title: "Investments & Portfolio", navId: "investments" },
+		meta: { title: "Investments", navId: "investments" },
 	},
 	{
 		path: "/insurance",
