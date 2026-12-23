@@ -85,10 +85,10 @@ export default function WhyConsiderFixedDeposit() {
                   </span>
                 </div> */}
 
-                <h3 className="text-lg sm:text-xl font-bold text-[#0a192f] mb-3 group-hover:text-[#032e92] transition-colors leading-snug">
+                <h3 className="text-sm sm:text-lg font-bold text-[#0a192f] mb-3 group-hover:text-[#032e92] transition-colors leading-snug">
                   {item.title}
                 </h3>
-                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                <p className="text-xs sm:text-md text-gray-600 leading-relaxed">
                   {item.description}
                 </p>
               </div>

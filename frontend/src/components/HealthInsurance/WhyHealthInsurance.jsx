@@ -49,7 +49,7 @@ export default function WhyHealthInsurance() {
               <FontAwesomeIcon icon={faArrowTrendUp} className="text-lg" />
             </div> */}
             <h3 className="text-lg font-bold text-[#0a192f] mb-2">14% Annual Medical Inflation</h3>
-            <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+            <p className="text-xs sm:text-md text-gray-600 leading-relaxed">
               Healthcare costs in India are escalating twice as fast as overall consumer inflation. Regular fixed deposits or debt funds cannot keep up with future hospital bills.
             </p>
           </div>
@@ -59,7 +59,7 @@ export default function WhyHealthInsurance() {
               <FontAwesomeIcon icon={faTriangleExclamation} className="text-lg" />
             </div> */}
             <h3 className="text-lg font-bold text-[#0a192f] mb-2">Corporate Cover is Inadequate</h3>
-            <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+            <p className="text-xs sm:text-md text-gray-600 leading-relaxed">
               Typical employer health covers provide only ₹3L–₹5L, which can be exhausted in a single ICU admission. Furthermore, corporate cover ends the day you switch jobs or retire.
             </p>
           </div>
@@ -69,20 +69,20 @@ export default function WhyHealthInsurance() {
               <FontAwesomeIcon icon={faCoins} className="text-lg" />
             </div> */}
             <h3 className="text-lg font-bold text-[#0a192f] mb-2">Preserves Long-Term Wealth</h3>
-            <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+            <p className="text-xs sm:text-md text-gray-600 leading-relaxed">
               When high medical bills strike, uninsured families are forced to liquidate mutual funds, break FDs, or sell property in distress. Insurance shields your net worth intact.
             </p>
           </div>
         </div>
 
         {/* Side-by-Side Comparison: With Insurance vs Without Insurance */}
-        <div className="bg-gradient-to-br from-[#0a192f] via-[#021d63] to-[#032e92] rounded-3xl p-6 sm:p-10 lg:p-12 text-white shadow-2xl mb-10 sm:mb-12">
+        <div className="bg-gradient-to-br from-[#0a192f] via-[#021d63] to-[#032e92] rounded-3xl p-6 sm:p-10 lg:p-12 text-white shadow-2xl">
           <div className="text-center max-w-2xl mx-auto mb-10">
             <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
               Hospitalization Reality Check
             </h3>
-            <p className="mt-2 text-xs sm:text-sm text-blue-200">
-              Comparing what happens when an unexpected medical emergency hits your family.
+            <p className="mt-2 text-xs sm:text-md text-blue-200">
+              Comparing what happens when an unexpected emergency hits your family.
             </p>
           </div>
 
@@ -99,7 +99,7 @@ export default function WhyHealthInsurance() {
                 </div>
               </div>
 
-              <ul className="space-y-3 pt-2 text-xs sm:text-sm text-blue-100/90">
+              <ul className="space-y-3 pt-2 text-xs sm:text-md text-blue-100/90">
                 <li className="flex items-start gap-2.5">
                   <span className="text-rose-400 font-bold mt-0.5">✕</span>
                   <span><strong>Depletes Liquid Wealth:</strong> Emergency funds and mutual funds must be liquidated immediately at prevailing market prices.</span>
@@ -135,7 +135,7 @@ export default function WhyHealthInsurance() {
                 </div>
               </div>
 
-              <ul className="space-y-3 pt-2 text-xs sm:text-sm text-blue-100/90">
+              <ul className="space-y-3 pt-2 text-xs sm:text-md text-blue-100/90">
                 <li className="flex items-start gap-2.5">
                   <span className="text-emerald-400 font-bold mt-0.5">✓</span>
                   <span><strong>100% Cashless Settlement:</strong> Hospital bills are settled directly by the insurer; your personal savings remain undisturbed.</span>

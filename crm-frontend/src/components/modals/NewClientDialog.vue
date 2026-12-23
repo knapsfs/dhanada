@@ -19,39 +19,84 @@
 
 			<ErrorMessage v-if="error" :message="error" />
 
-			<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-				<FormControl
-					v-model="form.type"
-					type="combobox"
-					trigger="button"
-					label="Investor Type"
-					:options="['Individual', 'Organization']"
-					placeholder="Select Investor Type..."
-					required
-				/>
-				<FormControl
-					v-if="form.type"
-					v-model="form.client_name"
-					:label="form.type === 'Organization' ? 'Organisation Name' : 'Full Name'"
-					:placeholder="
-						form.type === 'Organization'
-							? 'e.g. Acme Capital Pvt Ltd'
-							: 'e.g. Anshika Bajpai'
-					"
-					required
-				/>
-				<FormControl
-					v-if="form.type"
-					v-model="form.classification"
-					type="combobox"
-					trigger="button"
-					:label="form.type === 'Organization' ? 'Tax Status of Entity' : 'Tax Status'"
-					:options="classificationOptions"
-					required
-				/>
+			<div v-if="step === 'select_type'" class="space-y-4 py-2">
+				<p class="text-sm font-medium text-ink-gray-8">
+					Select Investor Type to continue:
+				</p>
+				<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+					<button
+						type="button"
+						class="p-4 rounded-8 border text-left transition-all"
+						:class="
+							pendingType === 'Individual'
+								? 'border-blue-600 bg-blue-50/60 ring-1 ring-blue-600'
+								: 'border-outline-gray-2 hover:border-outline-gray-3'
+						"
+						@click="pendingType = 'Individual'"
+					>
+						<div class="font-semibold text-sm text-ink-gray-9">Individual</div>
+						<div class="text-xs text-ink-gray-6 mt-1">
+							Resident Individual, Minor, NRI, PIO, Sole Proprietor
+						</div>
+					</button>
+					<button
+						type="button"
+						class="p-4 rounded-8 border text-left transition-all"
+						:class="
+							pendingType === 'Organization'
+								? 'border-blue-600 bg-blue-50/60 ring-1 ring-blue-600'
+								: 'border-outline-gray-2 hover:border-outline-gray-3'
+						"
+						@click="pendingType = 'Organization'"
+					>
+						<div class="font-semibold text-sm text-ink-gray-9">Organization</div>
+						<div class="text-xs text-ink-gray-6 mt-1">
+							Company, LLP, Partnership Firm, HUF, Trust, NPO
+						</div>
+					</button>
+				</div>
+				<div class="flex justify-end gap-2 pt-2">
+					<Button variant="outline" theme="gray" label="Cancel" @click="emit('update:open', false)" />
+					<Button
+						variant="solid"
+						theme="blue"
+						label="Continue"
+						:disabled="!pendingType"
+						@click="confirmInvestorType"
+					/>
+				</div>
 			</div>
 
-			<template v-if="form.type">
+			<template v-else-if="form.type">
+				<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+					<FormControl
+						v-model="form.type"
+						type="combobox"
+						trigger="button"
+						label="Investor Type"
+						:options="['Individual', 'Organization']"
+						placeholder="Select Investor Type..."
+						required
+					/>
+					<FormControl
+						v-model="form.client_name"
+						:label="form.type === 'Organization' ? 'Organisation Name' : 'Full Name'"
+						:placeholder="
+							form.type === 'Organization'
+								? 'e.g. Acme Capital Pvt Ltd'
+								: 'e.g. Anshika Bajpai'
+						"
+						required
+					/>
+					<FormControl
+						v-model="form.classification"
+						type="combobox"
+						trigger="button"
+						:label="form.type === 'Organization' ? 'Tax Status of Entity' : 'Tax Status'"
+						:options="classificationOptions"
+						required
+					/>
+				</div>
 				<div
 					v-if="form.type === 'Individual'"
 					class="grid grid-cols-1 sm:grid-cols-3 gap-4"
@@ -390,7 +435,7 @@
 		</form>
 
 		<template #actions="{ close }">
-			<div class="flex items-center justify-end gap-2 w-full">
+			<div v-if="step === 'form'" class="flex items-center justify-end gap-2 w-full">
 				<Button
 					variant="outline"
 					theme="gray"
@@ -432,9 +477,17 @@ const { state } = useCrmStore();
 
 const form = ref(createInitialForm());
 const showAlternateMobile = ref(false);
+const step = ref("select_type");
+const pendingType = ref("Individual");
 const showSecondaryAddress = ref(false);
 const submitting = ref(false);
 const error = ref("");
+
+function confirmInvestorType() {
+	if (!pendingType.value) return;
+	form.value.type = pendingType.value;
+	step.value = "form";
+}
 
 function createInitialForm() {
 	return {

@@ -697,8 +697,6 @@ def get_clients(search: str | None = None, limit: int = 100):
 			"whatsapp_number",
 			"pan",
 			"kyc_status",
-			"city",
-			"state",
 			"lead",
 			"family",
 			"family_role",

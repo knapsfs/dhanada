@@ -766,7 +766,7 @@ def lookup_ifsc(ifsc_code: str):
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])  # fmt: skip # nosemgrep: guest-whitelisted-method - token authenticated risk submission
-def submit_risk_profiler_form(token: str, answers: dict | str | None = None):
+def submit_risk_profiler_form(token: str, answers: list[dict] | dict | str | None = None):
 	"""
 	Dedicated submission endpoint for Risk Profiler Only workflow.
 	- Validates answers for all 5 questions.

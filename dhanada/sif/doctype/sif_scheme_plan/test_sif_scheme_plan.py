@@ -142,6 +142,13 @@ class IntegrationTestSIFSchemePlan(IntegrationTestCase):
 		from dhanada.api import create_chatbot_lead
 		from dhanada.sif.conversation_service import create_conversation
 
+		for existing in frappe.get_all(
+			"Lead",
+			or_filters={"email": "priya.sharma@example.com", "mobile_no": ["like", "%9876543210"]},
+			pluck="name",
+		):
+			frappe.delete_doc("Lead", existing, ignore_permissions=True, force=True)
+
 		initial_user = frappe.session.user
 
 		# Create conversation first

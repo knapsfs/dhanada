@@ -5,9 +5,6 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faXmark,
-  faShieldHalved,
-  faLightbulb,
-  faCompass,
   faArrowRight,
   faGift
 } from '@fortawesome/free-solid-svg-icons'
@@ -16,6 +13,7 @@ import {
 import RiskProfiler from '../RiskProfiler/RiskProfiler'
 import FinanceMythQuiz from '../MythOrFactQuiz/FinanceMythQuiz'
 import SifSuitabilityQuiz from '../sif/SifSuitabilityQuiz'
+import SIPCorpusGame from '../SipCorpusGame/SIPCorpusGame'
 
 export default function MysteryBoxWidget() {
   const [isOpened, setIsOpened] = useState(false)
@@ -124,10 +122,8 @@ export default function MysteryBoxWidget() {
       title: 'Risk Profile',
       subtitle: 'Know your risk appetite before investing.',
       tagline: 'Check Now',
-      icon: faShieldHalved,
       bgGradient: 'from-[#032e92] via-[#0a4fd4] to-[#0284c7]',
       borderGlow: 'border-blue-300 shadow-[0_0_55px_rgba(37,99,235,0.65)]',
-      iconColor: 'text-cyan-300',
       badgeBg: 'bg-blue-950/80 text-blue-200 border-blue-400/40',
       floatDelay: 0,
       animDelay: 0.15,
@@ -137,10 +133,8 @@ export default function MysteryBoxWidget() {
       title: 'Myth or Fact?',
       subtitle: 'See if you really know your investments.',
       tagline: 'Test Your Knowledge',
-      icon: faLightbulb,
       bgGradient: 'from-[#d97706] via-[#ea580c] to-[#c10000]',
       borderGlow: 'border-amber-300 shadow-[0_0_55px_rgba(234,88,12,0.65)]',
-      iconColor: 'text-amber-200',
       badgeBg: 'bg-amber-950/80 text-amber-200 border-amber-400/40',
       floatDelay: 0.4,
       animDelay: 0.25,
@@ -150,13 +144,22 @@ export default function MysteryBoxWidget() {
       title: 'SIF Fit',
       subtitle: 'Find out if SIFs are right for you.',
       tagline: '5 Quick Questions',
-      icon: faCompass,
       bgGradient: 'from-[#059669] via-[#0d9488] to-[#032e92]',
       borderGlow: 'border-emerald-300 shadow-[0_0_55px_rgba(16,185,129,0.65)]',
-      iconColor: 'text-emerald-200',
       badgeBg: 'bg-emerald-950/80 text-emerald-200 border-emerald-400/40',
       floatDelay: 0.8,
       animDelay: 0.35,
+    },
+    {
+      id: 'sip-corpus',
+      title: 'SIP Corpus',
+      subtitle: 'Estimate your wealth with monthly SIPs.',
+      tagline: 'Future Corpus Game',
+      bgGradient: 'from-[#4f46e5] via-[#7c3aed] to-[#032e92]',
+      borderGlow: 'border-violet-300 shadow-[0_0_55px_rgba(124,58,237,0.65)]',
+      badgeBg: 'bg-violet-950/80 text-violet-200 border-violet-400/40',
+      floatDelay: 1.1,
+      animDelay: 0.45,
     },
   ]
 
@@ -265,7 +268,7 @@ export default function MysteryBoxWidget() {
         </motion.div>
       </div>
 
-      {/* 3. The 3 Big Spheres Centered Overlay (Responsive: Horizontally & Vertically centered with equal margins on desktop, vertically stacked on mobile) */}
+      {/* 3. The 4 Floating Spheres Centered Overlay */}
       <AnimatePresence>
         {isOpened && (
           <div
@@ -277,7 +280,7 @@ export default function MysteryBoxWidget() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.3 }}
-              className="w-full max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-center gap-5 sm:gap-6 md:gap-8 lg:gap-12 my-auto py-20 md:py-0 pointer-events-none"
+              className="w-full max-w-7xl mx-auto grid grid-cols-2 lg:flex lg:flex-row items-center justify-items-center justify-center gap-4 sm:gap-6 lg:gap-8 xl:gap-10 my-auto py-20 lg:py-0 pointer-events-none"
             >
               {options.map((opt, index) => (
                 <motion.div
@@ -305,25 +308,20 @@ export default function MysteryBoxWidget() {
                     }}
                     whileHover={{ scale: 1.08, y: -14 }}
                     whileTap={{ scale: 0.95 }}
-                    className={`relative flex flex-col items-center justify-center w-40 h-40 sm:w-48 sm:h-48 md:w-56 md:h-56 lg:w-64 lg:h-64 xl:w-72 xl:h-72 rounded-full bg-gradient-to-br ${opt.bgGradient} p-4 sm:p-5 lg:p-6 text-center text-white border-[3px] sm:border-4 ${opt.borderGlow} shadow-2xl backdrop-blur-2xl group select-none`}
+                    className={`relative flex flex-col items-center justify-center w-36 h-36 sm:w-44 sm:h-44 md:w-52 md:h-52 lg:w-52 lg:h-52 xl:w-64 xl:h-64 rounded-full bg-gradient-to-br ${opt.bgGradient} p-4 sm:p-5 lg:p-5 text-center text-white border-[3px] sm:border-4 ${opt.borderGlow} shadow-2xl backdrop-blur-2xl group select-none`}
                   >
-                    {/* Icon */}
-                    <div className={`w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 xl:w-16 xl:h-16 rounded-full bg-white/15 border border-white/30 flex items-center justify-center mb-1.5 sm:mb-2 lg:mb-2.5 text-base sm:text-xl lg:text-2xl xl:text-3xl shadow-lg group-hover:bg-white group-hover:text-gray-900 ${opt.iconColor} transition-all duration-300`}>
-                      <FontAwesomeIcon icon={opt.icon} />
-                    </div>
-
                     {/* Title */}
                     <h3 className="text-sm sm:text-base lg:text-lg xl:text-xl font-bold leading-tight tracking-tight px-1 drop-shadow-lg">
                       {opt.title}
                     </h3>
 
                     {/* Subtitle */}
-                    <p className="text-[10px] sm:text-sm font-semibold text-white/90 mt-0.5 sm:mt-1 px-2 drop-shadow max-w-[210px] line-clamp-2">
+                    <p className="text-[10px] sm:text-xs xl:text-sm font-semibold text-white/90 mt-0.5 sm:mt-1 px-2 drop-shadow max-w-[195px] line-clamp-2">
                       {opt.subtitle}
                     </p>
 
                     {/* Tagline Badge - Hidden on mobile screens */}
-                    <div className={`mt-2 sm:mt-2.5 px-3 py-0.5 sm:py-1 rounded-full text-[9px] sm:text-sm font-semibold ${opt.badgeBg} border shadow-md whitespace-nowrap hidden sm:flex items-center gap-1.5`}>
+                    <div className={`mt-2 px-3 py-0.5 sm:py-1 rounded-full text-[9px] sm:text-xs xl:text-sm font-semibold ${opt.badgeBg} border shadow-md whitespace-nowrap hidden sm:flex items-center gap-1.5`}>
                       <span>{opt.tagline}</span>
                       {/* <FontAwesomeIcon icon={faArrowRight} className="text-[9px] group-hover:translate-x-0.5 transition-transform" /> */}
                     </div>
@@ -351,7 +349,8 @@ export default function MysteryBoxWidget() {
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               transition={{ type: 'spring', damping: 25, stiffness: 300 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-4xl max-h-[92vh] bg-white rounded-3xl shadow-2xl border border-gray-100 flex flex-col overflow-hidden my-auto"
+              className={`w-full ${activeModal === 'sip-corpus' ? 'max-w-6xl' : 'max-w-4xl'
+                } max-h-[92vh] bg-white rounded-3xl shadow-2xl border border-gray-100 flex flex-col overflow-hidden my-auto`}
             >
               {/* Modal Header */}
               <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-[#f8faff] flex-shrink-0">
@@ -361,6 +360,7 @@ export default function MysteryBoxWidget() {
                     {activeModal === 'risk' && 'Investor Risk Profiler'}
                     {activeModal === 'myth' && 'Myth or Fact?'}
                     {activeModal === 'sif' && 'Is SIF Right For You?'}
+                    {activeModal === 'sip-corpus' && 'SIP Estimated Future Corpus Game'}
                   </span>
                 </div>
                 <button
@@ -383,6 +383,7 @@ export default function MysteryBoxWidget() {
                 {activeModal === 'sif' && (
                   <SifSuitabilityQuiz isModal={true} onClose={handleCloseActiveModal} />
                 )}
+                {activeModal === 'sip-corpus' && <SIPCorpusGame />}
               </div>
             </motion.div>
           </div>

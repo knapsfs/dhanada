@@ -143,7 +143,7 @@ export default function LifeInsuranceTypes() {
 
 
                 {/* Title & Subtitle */}
-                <h3 className="text-lg font-bold text-[#0a192f] group-hover:text-[#032e92] transition-colors mb-1 leading-snug">
+                <h3 className="text-lg font-bold text-[#0a192f] group-hover:text-[#032e92] transition-colors mb-3 leading-snug">
                   {item.title}
                 </h3>
                 {/* <p className="text-xs font-bold text-[#032e92] mb-3 uppercase">
@@ -151,16 +151,16 @@ export default function LifeInsuranceTypes() {
                 </p> */}
 
                 {/* Description */}
-                <p className="text-gray-600 text-sm leading-relaxed font-normal mb-5">
+                <p className="text-gray-600 text-xs sm:text-md leading-relaxed font-normal mb-3">
                   {item.desc}
                 </p>
 
 
 
                 {/* Key Benefits Checklist */}
-                <div className="space-y-2.5 mb-7">
+                <div className="space-y-2.5">
                   {item.benefits.map((b, bIdx) => (
-                    <div key={bIdx} className="flex items-center gap-2.5 text-sm text-gray-600 font-normal">
+                    <div key={bIdx} className="flex items-center gap-2.5 text-xs sm:text-md text-gray-600 font-normal">
                       <span className="w-4 h-4 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-[9px] flex-shrink-0">
                         <FontAwesomeIcon icon={faCheck} />
                       </span>

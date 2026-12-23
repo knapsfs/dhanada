@@ -89,7 +89,7 @@ export default function HowFixedDepositWorks() {
                 <h3 className="text-base sm:text-lg font-bold text-[#0a192f] mb-2 group-hover:text-[#032e92] transition-colors">
                   {st.title}
                 </h3>
-                <p className="text-sm text-gray-600 leading-relaxed mb-4">
+                <p className="text-xs sm:text-md text-gray-600 leading-relaxed mb-4">
                   {st.desc}
                 </p>
 

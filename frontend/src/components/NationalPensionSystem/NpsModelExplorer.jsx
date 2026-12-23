@@ -70,10 +70,11 @@ const STRATEGY_TABS = [
   { id: 'aggressive', label: 'Aggressive', key: 'aggressive', title: 'Aggressive — Life Cycle (35E/55Y)', startEq: '50%', endEq: '35%', desc: 'Aggressive equity glide path retaining 35% equity at age 55.' }
 ];
 
-export default function NpsModelExplorer() {
+export default function NpsModelExplorer({ selectedModelId, onSelectModel }) {
   const { openLeadModal } = useLeadModal();
 
-  const [activeModelId, setActiveModelId] = useState('all-citizen');
+  const [internalModelId, setInternalModelId] = useState('all-citizen');
+  const activeModelId = selectedModelId ?? internalModelId;
   const [activeTabKey, setActiveTabKey] = useState('audience');
   const [showAutoChoiceModal, setShowAutoChoiceModal] = useState(false);
   const [modalActiveStrategy, setModalActiveStrategy] = useState('low');
@@ -126,7 +127,11 @@ export default function NpsModelExplorer() {
         : defaultTabs;
 
   const handleModelSelect = (modelId) => {
-    setActiveModelId(modelId);
+    if (onSelectModel) {
+      onSelectModel(modelId);
+    } else {
+      setInternalModelId(modelId);
+    }
     const targetTabs =
       modelId === 'vatsalya'
         ? vatsalyaTabs
@@ -137,6 +142,12 @@ export default function NpsModelExplorer() {
       setActiveTabKey(targetTabs[0].key);
     }
   };
+
+  useEffect(() => {
+    if (!activeTabs.some((t) => t.key === activeTabKey)) {
+      setActiveTabKey(activeTabs[0].key);
+    }
+  }, [activeModelId, activeTabKey, activeTabs]);
 
   const models = [
     {
@@ -607,7 +618,10 @@ export default function NpsModelExplorer() {
   const currentSection = currentModel.sections[activeTabKey] || currentModel.sections.audience || currentModel.sections.tax;
 
   return (
-    <section className="py-12 sm:py-16 bg-[#f8fafc] relative overflow-hidden border-t border-b border-gray-100">
+    <section
+      id="nps-model-explorer"
+      className="scroll-mt-20 py-12 sm:py-16 bg-[#f8fafc] relative overflow-hidden border-t border-b border-gray-100"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
         {/* Section Header */}
