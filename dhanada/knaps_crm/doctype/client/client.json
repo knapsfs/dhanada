@@ -85,7 +85,9 @@
   "entity_forex_service",
   "entity_money_lending",
   "entity_gaming_service",
-  "addresses"
+  "addresses",
+  "is_merged",
+  "merged_into"
  ],
  "fields": [
   {
@@ -581,6 +583,20 @@
    "fieldtype": "Table",
    "label": "Addresses",
    "options": "Dynamic Link"
+  },
+  {
+   "fieldname": "is_merged",
+   "fieldtype": "Check",
+   "label": "Is Merged",
+   "default": "0",
+   "read_only": 1
+  },
+  {
+   "fieldname": "merged_into",
+   "fieldtype": "Link",
+   "label": "Merged Into",
+   "options": "Client",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,

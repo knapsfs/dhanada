@@ -1,7 +1,7 @@
 {
  "app": "dhanada",
  "bg_color": "gray",
- "creation": "2026-10-16 16:04:59.285118",
+ "creation": "2026-12-23 11:15:05.856113",
  "docstatus": 0,
  "doctype": "Desktop Icon",
  "hidden": 0,
@@ -11,7 +11,7 @@
  "link": "/knaps-crm",
  "link_type": "External",
  "logo_url": "/assets/dhanada/images/CRM.jpg",
- "modified": "2026-12-18 15:35:51.531534",
+ "modified": "2026-12-23 14:22:19.822990",
  "modified_by": "Administrator",
  "name": "KNAPS CRM",
  "owner": "Administrator",

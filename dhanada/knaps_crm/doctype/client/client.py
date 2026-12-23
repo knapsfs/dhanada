@@ -145,6 +145,9 @@ class Client(Document):
 
 	def before_save(self):
 		self.update_classification_for_individuals()
+		if getattr(self, "party", None) and self.pan:
+			if not frappe.db.exists("Party", {"pan": self.pan, "name": ["!=", self.party]}):
+				frappe.db.set_value("Party", self.party, "pan", self.pan, update_modified=False)
 
 	def validate(self):
 		self.validate_client_name_and_type()
@@ -416,14 +419,6 @@ class Client(Document):
 			self.occupation = None
 
 	def validate_pan(self):
-		if not self.is_new():
-			db_pan = frappe.db.get_value("Client", self.name, "pan")
-			if db_pan and (self.pan or "").strip().upper() != db_pan.strip().upper():
-				frappe.throw(
-					_("PAN Number cannot be changed after Client creation."),
-					frappe.ValidationError,
-				)
-
 		if not self.pan:
 			return
 

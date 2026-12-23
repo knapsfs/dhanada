@@ -55,6 +55,24 @@
 						"
 					/>
 					<Button
+						v-if="!mergedClients.length && !clientData?.is_merged"
+						variant="outline"
+						theme="gray"
+						size="sm"
+						icon-left="lucide-git-merge"
+						label="Merge to Existing Client"
+						@click="openMergeDialog"
+					/>
+					<Button
+						v-if="mergedClients.length > 0"
+						variant="outline"
+						theme="orange"
+						size="sm"
+						icon-left="lucide-users"
+						:label="`Merged Clients (${mergedClients.length})`"
+						@click="mergedClientsModalOpen = true"
+					/>
+					<Button
 						variant="outline"
 						theme="blue"
 						size="sm"
@@ -254,7 +272,14 @@
 							>
 								<span class="lucide-id-card size-4" aria-hidden="true" />
 							</div>
-							<div>
+							<FormControl
+							v-if="isEditing"
+							v-model="editForm.pan"
+							label="PAN Number"
+							placeholder="ABCDE1234F"
+							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
+						/>
+						<div v-else>
 								<h3 class="text-sm font-bold text-ink-gray-9">
 									Personal & KYC Information
 								</h3>
@@ -278,7 +303,14 @@
 							<p class="font-bold text-ink-gray-9 py-1">{{ displayName }}</p>
 						</div>
 
-						<div>
+						<FormControl
+							v-if="isEditing"
+							v-model="editForm.pan"
+							label="PAN Number"
+							placeholder="ABCDE1234F"
+							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
+						/>
+						<div v-else>
 							<span class="text-[10px] font-bold text-ink-gray-6 uppercase block"
 								>PAN Number</span
 							>
@@ -454,7 +486,14 @@
 						>
 							<span class="lucide-phone size-4" aria-hidden="true" />
 						</div>
-						<div>
+						<FormControl
+							v-if="isEditing"
+							v-model="editForm.pan"
+							label="PAN Number"
+							placeholder="ABCDE1234F"
+							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
+						/>
+						<div v-else>
 							<h3 class="text-sm font-bold text-ink-gray-9">Contact Details</h3>
 						</div>
 					</div>
@@ -543,7 +582,14 @@
 						>
 							<span class="lucide-map-pin size-4" aria-hidden="true" />
 						</div>
-						<div>
+						<FormControl
+							v-if="isEditing"
+							v-model="editForm.pan"
+							label="PAN Number"
+							placeholder="ABCDE1234F"
+							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
+						/>
+						<div v-else>
 							<h3 class="text-sm font-bold text-ink-gray-9">
 								Residential / Permanent Address
 							</h3>
@@ -655,7 +701,14 @@
 										{{ addr.address_line1 || "N/A" }}
 									</p>
 								</div>
-								<div>
+								<FormControl
+							v-if="isEditing"
+							v-model="editForm.pan"
+							label="PAN Number"
+							placeholder="ABCDE1234F"
+							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
+						/>
+						<div v-else>
 									<span
 										class="text-[10px] font-bold text-ink-gray-6 uppercase block"
 										>Address Line 2</span
@@ -664,7 +717,14 @@
 										{{ addr.address_line2 || "N/A" }}
 									</p>
 								</div>
-								<div>
+								<FormControl
+							v-if="isEditing"
+							v-model="editForm.pan"
+							label="PAN Number"
+							placeholder="ABCDE1234F"
+							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
+						/>
+						<div v-else>
 									<span
 										class="text-[10px] font-bold text-ink-gray-6 uppercase block"
 										>City</span
@@ -673,7 +733,14 @@
 										{{ addr.city || "N/A" }}
 									</p>
 								</div>
-								<div>
+								<FormControl
+							v-if="isEditing"
+							v-model="editForm.pan"
+							label="PAN Number"
+							placeholder="ABCDE1234F"
+							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
+						/>
+						<div v-else>
 									<span
 										class="text-[10px] font-bold text-ink-gray-6 uppercase block"
 										>State</span
@@ -682,7 +749,14 @@
 										{{ addr.state || "N/A" }}
 									</p>
 								</div>
-								<div>
+								<FormControl
+							v-if="isEditing"
+							v-model="editForm.pan"
+							label="PAN Number"
+							placeholder="ABCDE1234F"
+							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
+						/>
+						<div v-else>
 									<span
 										class="text-[10px] font-bold text-ink-gray-6 uppercase block"
 										>Pincode</span
@@ -691,7 +765,14 @@
 										{{ addr.pincode || "N/A" }}
 									</p>
 								</div>
-								<div>
+								<FormControl
+							v-if="isEditing"
+							v-model="editForm.pan"
+							label="PAN Number"
+							placeholder="ABCDE1234F"
+							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
+						/>
+						<div v-else>
 									<span
 										class="text-[10px] font-bold text-ink-gray-6 uppercase block"
 										>Country</span
@@ -716,7 +797,14 @@
 						>
 							<span class="lucide-landmark size-4" aria-hidden="true" />
 						</div>
-						<div>
+						<FormControl
+							v-if="isEditing"
+							v-model="editForm.pan"
+							label="PAN Number"
+							placeholder="ABCDE1234F"
+							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
+						/>
+						<div v-else>
 							<h3 class="text-sm font-bold text-ink-gray-9">
 								Bank Account Information
 							</h3>
@@ -818,7 +906,14 @@
 						>
 							<span class="lucide-coins size-4" aria-hidden="true" />
 						</div>
-						<div>
+						<FormControl
+							v-if="isEditing"
+							v-model="editForm.pan"
+							label="PAN Number"
+							placeholder="ABCDE1234F"
+							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
+						/>
+						<div v-else>
 							<h3 class="text-sm font-bold text-ink-gray-9">
 								Investment & Risk Preferences
 							</h3>
@@ -988,7 +1083,14 @@
 					class="bg-surface-base rounded-7 border border-outline-gray-1 p-5 sm:p-6 shadow-sm space-y-4"
 				>
 					<div class="flex items-center justify-between gap-3 flex-wrap">
-						<div>
+						<FormControl
+							v-if="isEditing"
+							v-model="editForm.pan"
+							label="PAN Number"
+							placeholder="ABCDE1234F"
+							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
+						/>
+						<div v-else>
 							<h3 class="text-sm font-bold text-ink-gray-9">
 								Contact Health & Latest Remark
 							</h3>
@@ -1167,7 +1269,14 @@
 					class="bg-surface-base rounded-7 border border-outline-gray-1 p-6 shadow-sm space-y-4"
 				>
 					<div class="flex items-center justify-between gap-3 flex-wrap">
-						<div>
+						<FormControl
+							v-if="isEditing"
+							v-model="editForm.pan"
+							label="PAN Number"
+							placeholder="ABCDE1234F"
+							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
+						/>
+						<div v-else>
 							<h3 class="text-sm font-bold text-ink-gray-9">
 								Family Memberships &amp; Relationships
 							</h3>
@@ -1208,7 +1317,14 @@
 							<div
 								class="flex items-center justify-between gap-3 flex-wrap border-b border-outline-gray-1 pb-3"
 							>
-								<div>
+								<FormControl
+							v-if="isEditing"
+							v-model="editForm.pan"
+							label="PAN Number"
+							placeholder="ABCDE1234F"
+							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
+						/>
+						<div v-else>
 									<div class="flex items-center gap-2 flex-wrap">
 										<span class="text-sm font-extrabold text-ink-gray-9">
 											{{ fam.family_name }}
@@ -1322,7 +1438,14 @@
 					class="bg-surface-base rounded-7 border border-outline-gray-1 p-6 shadow-sm space-y-5"
 				>
 					<div class="flex items-center justify-between gap-3 flex-wrap">
-						<div>
+						<FormControl
+							v-if="isEditing"
+							v-model="editForm.pan"
+							label="PAN Number"
+							placeholder="ABCDE1234F"
+							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
+						/>
+						<div v-else>
 							<h3 class="text-sm font-bold text-ink-gray-9">Client Investments</h3>
 						</div>
 						<Button
@@ -1661,7 +1784,14 @@
 					class="bg-surface-base rounded-7 border border-outline-gray-1 p-6 shadow-sm space-y-5"
 				>
 					<div class="flex items-center justify-between gap-3 flex-wrap">
-						<div>
+						<FormControl
+							v-if="isEditing"
+							v-model="editForm.pan"
+							label="PAN Number"
+							placeholder="ABCDE1234F"
+							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
+						/>
+						<div v-else>
 							<h3 class="text-sm font-bold text-ink-gray-9">
 								Client Insurance Policies
 							</h3>
@@ -1754,6 +1884,115 @@
 				/>
 			</div>
 
+			<Dialog
+				:open="mergeDialogOpen"
+				title="Merge to Existing Client"
+				size="lg"
+				@update:open="mergeDialogOpen = $event"
+			>
+				<template #default>
+					<div v-if="!selectedMergeTarget" class="space-y-3">
+						<FormControl
+							v-model="mergeSearchQuery"
+							type="search"
+							placeholder="Search by Name, Client ID, Mobile, Email, or PAN..."
+						/>
+						<div class="max-h-64 overflow-y-auto divide-y divide-outline-gray-1 border border-outline-gray-2 rounded-6">
+							<div
+								v-if="filteredMergeTargets.length === 0"
+								class="p-4 text-center text-xs text-ink-gray-5"
+							>
+								No matching clients found.
+							</div>
+							<button
+								v-for="c in filteredMergeTargets"
+								:key="c.name"
+								type="button"
+								class="w-full text-left px-3 py-2.5 hover:bg-surface-gray-1 flex items-center justify-between text-xs"
+								@click="selectedMergeTarget = c"
+							>
+								<FormControl
+							v-if="isEditing"
+							v-model="editForm.pan"
+							label="PAN Number"
+							placeholder="ABCDE1234F"
+							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
+						/>
+						<div v-else>
+									<div class="font-semibold text-ink-gray-9">{{ c.client_name }} ({{ c.name }})</div>
+									<div class="text-ink-gray-5">
+										{{ c.pan || "No PAN" }} • {{ c.primary_mobile || "No Mobile" }} • {{ c.primary_email || "No Email" }}
+									</div>
+								</div>
+								<Badge :label="c.type || 'Individual'" theme="blue" variant="subtle" size="sm" />
+							</button>
+						</div>
+					</div>
+					<div v-else class="space-y-4 text-xs">
+						<p class="font-semibold text-ink-gray-9">
+							Are you sure you want to merge this client into the selected primary client?
+						</p>
+						<div class="grid grid-cols-2 gap-3">
+							<div class="p-3 rounded-6 bg-surface-gray-1 border border-outline-gray-2">
+								<div class="text-[10px] font-bold uppercase text-ink-gray-5">Source (Will be Merged)</div>
+								<div class="font-bold text-ink-gray-9 mt-1">{{ clientData?.client_name }} ({{ clientData?.name }})</div>
+								<div class="text-ink-gray-6">{{ clientData?.pan || "No PAN" }} • {{ clientData?.primary_mobile || "—" }}</div>
+							</div>
+							<div class="p-3 rounded-6 bg-blue-50/50 border border-blue-200">
+								<div class="text-[10px] font-bold uppercase text-blue-700">Primary Client (Kept)</div>
+								<div class="font-bold text-ink-gray-9 mt-1">{{ selectedMergeTarget.client_name }} ({{ selectedMergeTarget.name }})</div>
+								<div class="text-ink-gray-6">{{ selectedMergeTarget.pan || "No PAN" }} • {{ selectedMergeTarget.primary_mobile || "—" }}</div>
+							</div>
+						</div>
+						<div class="flex justify-end gap-2 pt-2">
+							<Button variant="outline" theme="gray" label="Back" @click="selectedMergeTarget = null" />
+							<Button variant="solid" theme="blue" label="Confirm Merge" :loading="mergingClient" @click="confirmAndMerge" />
+						</div>
+					</div>
+				</template>
+			</Dialog>
+
+			<Dialog
+				:open="mergedClientsModalOpen"
+				title="Merged Clients"
+				size="lg"
+				@update:open="mergedClientsModalOpen = $event"
+			>
+				<template #default>
+					<div class="space-y-3 text-xs">
+						<div
+							v-for="mc in mergedClients"
+							:key="mc.merge_log"
+							class="p-3 rounded-6 border border-outline-gray-2 bg-surface-gray-1 flex items-center justify-between gap-3"
+						>
+							<FormControl
+							v-if="isEditing"
+							v-model="editForm.pan"
+							label="PAN Number"
+							placeholder="ABCDE1234F"
+							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
+						/>
+						<div v-else>
+								<div class="font-bold text-ink-gray-9">
+									{{ mc.details?.client_name || mc.merged_client }} ({{ mc.merged_client }})
+								</div>
+								<div class="text-ink-gray-6">
+									{{ mc.details?.pan || "No PAN" }} • {{ mc.details?.primary_mobile || "—" }} • {{ mc.moved_count }} linked record(s) moved
+								</div>
+							</div>
+							<Button
+								variant="outline"
+								theme="red"
+								size="sm"
+								label="De-merge Client"
+								:loading="demergingLog === mc.merge_log"
+								@click="confirmDemerge(mc.merge_log)"
+							/>
+						</div>
+					</div>
+				</template>
+			</Dialog>
+
 			<SendFormDialog
 				v-model:open="sendFormModalOpen"
 				:record="{ ...clientData, client_name: displayName }"
@@ -1793,6 +2032,7 @@ import {
 	Avatar,
 	Badge,
 	Button,
+	Dialog,
 	Dropdown,
 	FormControl,
 	Spinner,
@@ -1801,6 +2041,7 @@ import {
 } from "frappe-ui";
 import { useCrmStore } from "../composables/useCrmStore";
 import { crmService } from "../services/crmService";
+import { getCsrfToken } from "../utils/csrf";
 import { formatContactDate, getContactStatus } from "../utils/crmContactUtils";
 import EmailConversations from "../components/conversations/EmailConversations.vue";
 import WhatsAppConversations from "../components/conversations/WhatsAppConversations.vue";
@@ -1846,6 +2087,116 @@ const saving = ref(false);
 const updatingStatus = ref(false);
 const isEditing = ref(false);
 const editForm = reactive({});
+const mergedClients = ref([]);
+const mergedClientsModalOpen = ref(false);
+const mergeDialogOpen = ref(false);
+const mergeSearchQuery = ref("");
+const selectedMergeTarget = ref(null);
+const mergingClient = ref(false);
+const demergingLog = ref("");
+
+const filteredMergeTargets = computed(() => {
+	const q = mergeSearchQuery.value.trim().toLowerCase();
+	const currentId = clientData.value?.name;
+	return (state.clients || [])
+		.filter((c) => c.name !== currentId && !c.is_merged)
+		.filter((c) => {
+			if (!q) return true;
+			return (
+				String(c.client_name ?? "").toLowerCase().includes(q) ||
+				String(c.name ?? "").toLowerCase().includes(q) ||
+				String(c.pan ?? "").toLowerCase().includes(q) ||
+				String(c.primary_mobile ?? "").toLowerCase().includes(q) ||
+				String(c.primary_email ?? "").toLowerCase().includes(q)
+			);
+		})
+		.slice(0, 20);
+});
+
+function openMergeDialog() {
+	mergeSearchQuery.value = "";
+	selectedMergeTarget.value = null;
+	mergeDialogOpen.value = true;
+}
+
+async function loadMergedClients() {
+	if (!clientData.value?.name) return;
+	try {
+		const res = await fetch(
+			`/api/method/dhanada.crm_api.get_merged_clients?primary_client=${encodeURIComponent(clientData.value.name)}`
+		);
+		const data = await res.json();
+		if (Array.isArray(data.message)) {
+			mergedClients.value = data.message;
+		}
+	} catch {}
+}
+
+async function confirmAndMerge() {
+	if (!clientData.value?.name || !selectedMergeTarget.value?.name) return;
+	mergingClient.value = true;
+	try {
+		const res = await fetch("/api/method/dhanada.crm_api.merge_clients", {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+				"X-Frappe-CSRF-Token": await getCsrfToken(),
+			},
+			body: JSON.stringify({
+				source_client: clientData.value.name,
+				target_client: selectedMergeTarget.value.name,
+			}),
+		});
+		const data = await res.json();
+		if (!res.ok || data.exc) {
+			throw new Error(data._server_messages || data.exception || "Merge failed.");
+		}
+		toast.success(`Merged into ${selectedMergeTarget.value.client_name}.`);
+		mergeDialogOpen.value = false;
+		await loadCrmData(true).catch(() => {});
+		router.push(`/clients/${selectedMergeTarget.value.name}`);
+	} catch (err) {
+		toast.error(err.message || "Failed to merge clients.");
+	} finally {
+		mergingClient.value = false;
+	}
+}
+
+async function confirmDemerge(mergeLogName) {
+	if (!window.confirm("Are you sure you want to de-merge and restore this client?")) return;
+	demergingLog.value = mergeLogName;
+	try {
+		const res = await fetch("/api/method/dhanada.crm_api.demerge_client", {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+				"X-Frappe-CSRF-Token": await getCsrfToken(),
+			},
+			body: JSON.stringify({ merge_log: mergeLogName }),
+		});
+		const data = await res.json();
+		if (!res.ok || data.exc) {
+			throw new Error(data._server_messages || data.exception || "De-merge failed.");
+		}
+		toast.success(`Restored client ${data.message?.restored_client || ""}.`);
+		mergedClientsModalOpen.value = false;
+		await loadMergedClients();
+		await loadCrmData(true).catch(() => {});
+	} catch (err) {
+		toast.error(err.message || "Failed to de-merge client.");
+	} finally {
+		demergingLog.value = "";
+	}
+}
+
+watch(
+	() => clientData.value?.name,
+	(val) => {
+		if (val) loadMergedClients();
+	},
+	{ immediate: true }
+);
+
 const sendFormModalOpen = ref(false);
 const feedback = ref({ type: "", message: "" });
 const remarkText = ref("");

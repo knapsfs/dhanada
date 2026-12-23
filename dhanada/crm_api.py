@@ -685,6 +685,7 @@ def get_clients(search: str | None = None, limit: int = 100):
 
 	clients = frappe.get_all(
 		"Client",
+		filters={"is_merged": 0},
 		or_filters=or_filters if or_filters else None,
 		fields=[
 			"name",
@@ -3688,3 +3689,194 @@ def create_crm_beneficiary(payload: dict | str | None = None):
 	)
 	doc.insert()
 	return doc.as_dict()
+
+
+_MERGE_LINK_TARGETS = [
+	("MF Folio", "client"),
+	("SIF Folio", "client"),
+	("Fixed Investment", "client"),
+	("Post Office Investment", "client"),
+	("Demat Account", "client"),
+	("Insurance Policy", "client"),
+	("Insurance Policy", "proposer"),
+	("PMS Investment", "client"),
+	("NPS Account", "client"),
+	("AIF Investment", "client"),
+	("Lead", "converted_client"),
+	("Lead", "client"),
+	("Task", "related_client"),
+	("CRM Interaction", "related_client"),
+	("Risk Profiler Submission", "client"),
+	("Client Onboarding Submission", "client"),
+	("Appointment", "client"),
+]
+
+
+@frappe.whitelist()
+def check_duplicate_clients(
+	client_name: str | None = None,
+	pan: str | None = None,
+	primary_mobile: str | None = None,
+	primary_email: str | None = None,
+	dob: str | None = None,
+):
+	"""Return potential duplicate non-merged clients without blocking creation."""
+	_check_crm_permission()
+	or_filters = []
+	if pan and pan.strip():
+		or_filters.append(["pan", "=", pan.strip().upper()])
+	if primary_mobile and primary_mobile.strip():
+		or_filters.append(["primary_mobile", "like", f"%{primary_mobile.strip()[-10:]}%"])
+	if primary_email and primary_email.strip():
+		or_filters.append(["primary_email", "=", primary_email.strip().lower()])
+	if client_name and client_name.strip():
+		or_filters.append(["client_name", "like", f"%{client_name.strip()}%"])
+	if not or_filters:
+		return []
+	return frappe.get_all(
+		"Client",
+		filters={"is_merged": 0},
+		or_filters=or_filters,
+		fields=["name", "client_name", "type", "classification", "pan", "primary_mobile", "primary_email", "dob"],
+		limit_page_length=10,
+	)
+
+
+@frappe.whitelist()
+def merge_clients(source_client: str, target_client: str):
+	"""Reversibly merge source_client into target_client, preserving all original data and linked records."""
+	_check_crm_permission()
+	if not frappe.has_permission("Client", "write"):
+		frappe.throw(_("You do not have permission to merge Clients."), frappe.PermissionError)
+	if not source_client or not target_client:
+		frappe.throw(_("Both source and primary clients are required."), frappe.ValidationError)
+	if source_client == target_client:
+		frappe.throw(_("Cannot merge a Client into itself."), frappe.ValidationError)
+
+	src = frappe.get_doc("Client", source_client)
+	tgt = frappe.get_doc("Client", target_client)
+
+	if getattr(src, "is_merged", 0):
+		frappe.throw(_("Client {0} is already merged.").format(source_client), frappe.ValidationError)
+	if getattr(tgt, "is_merged", 0):
+		frappe.throw(_("Target Client {0} is already merged into another client.").format(target_client), frappe.ValidationError)
+	if src.pan and tgt.pan and src.pan.strip().upper() != tgt.pan.strip().upper():
+		frappe.throw(
+			_("Cannot merge Clients with conflicting PANs ({0} vs {1}).").format(src.pan, tgt.pan),
+			frappe.ValidationError,
+		)
+
+	moved_links = []
+	for dt, field in _MERGE_LINK_TARGETS:
+		if not frappe.db.exists("DocType", dt):
+			continue
+		# Appointment may link through Lead only, without a direct Client field.
+		if dt == "Appointment" and not frappe.get_meta(dt).has_field(field):
+			continue
+		rows = frappe.get_all(dt, filters={field: source_client}, pluck="name")
+		for rname in rows:
+			frappe.db.set_value(dt, rname, field, target_client, update_modified=False)
+			moved_links.append({"doctype": dt, "name": rname, "field": field})
+
+	# Move Address Dynamic Links
+	addr_links = frappe.get_all(
+		"Dynamic Link",
+		filters={"link_doctype": "Client", "link_name": source_client, "parenttype": "Address"},
+		pluck="name",
+	)
+	for dl_name in addr_links:
+		frappe.db.set_value("Dynamic Link", dl_name, "link_name", target_client, update_modified=False)
+		moved_links.append({"doctype": "Dynamic Link", "name": dl_name, "field": "link_name"})
+
+	snapshot = {
+		"source_client": {
+			"name": src.name,
+			"client_name": src.client_name,
+			"type": src.type,
+			"classification": src.classification,
+			"pan": src.pan,
+			"dob": str(src.dob) if src.dob else None,
+			"incorporation_date": str(src.incorporation_date) if getattr(src, "incorporation_date", None) else None,
+			"primary_mobile": src.primary_mobile,
+			"primary_email": src.primary_email,
+		},
+		"moved_links": moved_links,
+	}
+
+	log = frappe.get_doc(
+		{
+			"doctype": "Client Merge Log",
+			"primary_client": target_client,
+			"merged_client": source_client,
+			"status": "Merged",
+			"merged_by": frappe.session.user,
+			"merged_on": frappe.utils.now_datetime(),
+			"snapshot_json": json.dumps(snapshot),
+		}
+	)
+	log.insert(ignore_permissions=True)
+
+	frappe.db.set_value(
+		"Client",
+		source_client,
+		{"is_merged": 1, "merged_into": target_client},
+		update_modified=False,
+	)
+	return {"merge_log": log.name, "primary_client": target_client, "merged_client": source_client, "moved_count": len(moved_links)}
+
+
+@frappe.whitelist()
+def get_merged_clients(primary_client: str):
+	"""Return all active merged clients for a primary client."""
+	_check_crm_permission()
+	logs = frappe.get_all(
+		"Client Merge Log",
+		filters={"primary_client": primary_client, "status": "Merged"},
+		fields=["name", "merged_client", "merged_by", "merged_on", "snapshot_json"],
+		order_by="merged_on desc",
+	)
+	result = []
+	for l in logs:
+		snap = json.loads(l.snapshot_json or "{}")
+		result.append(
+			{
+				"merge_log": l.name,
+				"merged_client": l.merged_client,
+				"merged_by": l.merged_by,
+				"merged_on": str(l.merged_on),
+				"details": snap.get("source_client") or {},
+				"moved_count": len(snap.get("moved_links") or []),
+			}
+		)
+	return result
+
+
+@frappe.whitelist()
+def demerge_client(merge_log: str):
+	"""Restore a merged client and its originally moved linked records."""
+	_check_crm_permission()
+	if not frappe.has_permission("Client", "write"):
+		frappe.throw(_("You do not have permission to de-merge Clients."), frappe.PermissionError)
+
+	log = frappe.get_doc("Client Merge Log", merge_log)
+	if log.status != "Merged":
+		frappe.throw(_("This merge record has already been de-merged."), frappe.ValidationError)
+
+	snap = json.loads(log.snapshot_json or "{}")
+	for item in snap.get("moved_links") or []:
+		if frappe.db.exists(item["doctype"], item["name"]):
+			frappe.db.set_value(item["doctype"], item["name"], item["field"], log.merged_client, update_modified=False)
+
+	frappe.db.set_value(
+		"Client",
+		log.merged_client,
+		{"is_merged": 0, "merged_into": None},
+		update_modified=False,
+	)
+	frappe.db.set_value(
+		"Client Merge Log",
+		log.name,
+		{"status": "Demerged", "demerged_by": frappe.session.user, "demerged_on": frappe.utils.now_datetime()},
+		update_modified=False,
+	)
+	return {"restored_client": log.merged_client, "primary_client": log.primary_client}
