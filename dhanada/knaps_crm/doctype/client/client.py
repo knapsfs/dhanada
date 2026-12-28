@@ -443,7 +443,7 @@ class Client(Document):
 					frappe.ValidationError,
 				)
 
-		duplicate_filter = {"pan": self.pan}
+		duplicate_filter = {"pan": self.pan, "is_merged": 0}
 		if self.name and not self.is_new():
 			duplicate_filter["name"] = ["!=", self.name]
 

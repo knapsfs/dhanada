@@ -272,14 +272,7 @@
 							>
 								<span class="lucide-id-card size-4" aria-hidden="true" />
 							</div>
-							<FormControl
-							v-if="isEditing"
-							v-model="editForm.pan"
-							label="PAN Number"
-							placeholder="ABCDE1234F"
-							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
-						/>
-						<div v-else>
+							<div>
 								<h3 class="text-sm font-bold text-ink-gray-9">
 									Personal & KYC Information
 								</h3>
@@ -486,14 +479,7 @@
 						>
 							<span class="lucide-phone size-4" aria-hidden="true" />
 						</div>
-						<FormControl
-							v-if="isEditing"
-							v-model="editForm.pan"
-							label="PAN Number"
-							placeholder="ABCDE1234F"
-							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
-						/>
-						<div v-else>
+						<div>
 							<h3 class="text-sm font-bold text-ink-gray-9">Contact Details</h3>
 						</div>
 					</div>
@@ -582,14 +568,7 @@
 						>
 							<span class="lucide-map-pin size-4" aria-hidden="true" />
 						</div>
-						<FormControl
-							v-if="isEditing"
-							v-model="editForm.pan"
-							label="PAN Number"
-							placeholder="ABCDE1234F"
-							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
-						/>
-						<div v-else>
+						<div>
 							<h3 class="text-sm font-bold text-ink-gray-9">
 								Residential / Permanent Address
 							</h3>
@@ -701,14 +680,7 @@
 										{{ addr.address_line1 || "N/A" }}
 									</p>
 								</div>
-								<FormControl
-							v-if="isEditing"
-							v-model="editForm.pan"
-							label="PAN Number"
-							placeholder="ABCDE1234F"
-							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
-						/>
-						<div v-else>
+								<div>
 									<span
 										class="text-[10px] font-bold text-ink-gray-6 uppercase block"
 										>Address Line 2</span
@@ -717,14 +689,7 @@
 										{{ addr.address_line2 || "N/A" }}
 									</p>
 								</div>
-								<FormControl
-							v-if="isEditing"
-							v-model="editForm.pan"
-							label="PAN Number"
-							placeholder="ABCDE1234F"
-							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
-						/>
-						<div v-else>
+								<div>
 									<span
 										class="text-[10px] font-bold text-ink-gray-6 uppercase block"
 										>City</span
@@ -733,14 +698,7 @@
 										{{ addr.city || "N/A" }}
 									</p>
 								</div>
-								<FormControl
-							v-if="isEditing"
-							v-model="editForm.pan"
-							label="PAN Number"
-							placeholder="ABCDE1234F"
-							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
-						/>
-						<div v-else>
+								<div>
 									<span
 										class="text-[10px] font-bold text-ink-gray-6 uppercase block"
 										>State</span
@@ -749,14 +707,7 @@
 										{{ addr.state || "N/A" }}
 									</p>
 								</div>
-								<FormControl
-							v-if="isEditing"
-							v-model="editForm.pan"
-							label="PAN Number"
-							placeholder="ABCDE1234F"
-							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
-						/>
-						<div v-else>
+								<div>
 									<span
 										class="text-[10px] font-bold text-ink-gray-6 uppercase block"
 										>Pincode</span
@@ -765,14 +716,7 @@
 										{{ addr.pincode || "N/A" }}
 									</p>
 								</div>
-								<FormControl
-							v-if="isEditing"
-							v-model="editForm.pan"
-							label="PAN Number"
-							placeholder="ABCDE1234F"
-							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
-						/>
-						<div v-else>
+								<div>
 									<span
 										class="text-[10px] font-bold text-ink-gray-6 uppercase block"
 										>Country</span
@@ -797,14 +741,7 @@
 						>
 							<span class="lucide-landmark size-4" aria-hidden="true" />
 						</div>
-						<FormControl
-							v-if="isEditing"
-							v-model="editForm.pan"
-							label="PAN Number"
-							placeholder="ABCDE1234F"
-							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
-						/>
-						<div v-else>
+						<div>
 							<h3 class="text-sm font-bold text-ink-gray-9">
 								Bank Account Information
 							</h3>
@@ -906,14 +843,7 @@
 						>
 							<span class="lucide-coins size-4" aria-hidden="true" />
 						</div>
-						<FormControl
-							v-if="isEditing"
-							v-model="editForm.pan"
-							label="PAN Number"
-							placeholder="ABCDE1234F"
-							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
-						/>
-						<div v-else>
+						<div>
 							<h3 class="text-sm font-bold text-ink-gray-9">
 								Investment & Risk Preferences
 							</h3>
@@ -1083,14 +1013,7 @@
 					class="bg-surface-base rounded-7 border border-outline-gray-1 p-5 sm:p-6 shadow-sm space-y-4"
 				>
 					<div class="flex items-center justify-between gap-3 flex-wrap">
-						<FormControl
-							v-if="isEditing"
-							v-model="editForm.pan"
-							label="PAN Number"
-							placeholder="ABCDE1234F"
-							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
-						/>
-						<div v-else>
+						<div>
 							<h3 class="text-sm font-bold text-ink-gray-9">
 								Contact Health & Latest Remark
 							</h3>
@@ -1269,14 +1192,7 @@
 					class="bg-surface-base rounded-7 border border-outline-gray-1 p-6 shadow-sm space-y-4"
 				>
 					<div class="flex items-center justify-between gap-3 flex-wrap">
-						<FormControl
-							v-if="isEditing"
-							v-model="editForm.pan"
-							label="PAN Number"
-							placeholder="ABCDE1234F"
-							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
-						/>
-						<div v-else>
+						<div>
 							<h3 class="text-sm font-bold text-ink-gray-9">
 								Family Memberships &amp; Relationships
 							</h3>
@@ -1317,14 +1233,7 @@
 							<div
 								class="flex items-center justify-between gap-3 flex-wrap border-b border-outline-gray-1 pb-3"
 							>
-								<FormControl
-							v-if="isEditing"
-							v-model="editForm.pan"
-							label="PAN Number"
-							placeholder="ABCDE1234F"
-							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
-						/>
-						<div v-else>
+								<div>
 									<div class="flex items-center gap-2 flex-wrap">
 										<span class="text-sm font-extrabold text-ink-gray-9">
 											{{ fam.family_name }}
@@ -1438,14 +1347,7 @@
 					class="bg-surface-base rounded-7 border border-outline-gray-1 p-6 shadow-sm space-y-5"
 				>
 					<div class="flex items-center justify-between gap-3 flex-wrap">
-						<FormControl
-							v-if="isEditing"
-							v-model="editForm.pan"
-							label="PAN Number"
-							placeholder="ABCDE1234F"
-							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
-						/>
-						<div v-else>
+						<div>
 							<h3 class="text-sm font-bold text-ink-gray-9">Client Investments</h3>
 						</div>
 						<Button
@@ -1784,14 +1686,7 @@
 					class="bg-surface-base rounded-7 border border-outline-gray-1 p-6 shadow-sm space-y-5"
 				>
 					<div class="flex items-center justify-between gap-3 flex-wrap">
-						<FormControl
-							v-if="isEditing"
-							v-model="editForm.pan"
-							label="PAN Number"
-							placeholder="ABCDE1234F"
-							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
-						/>
-						<div v-else>
+						<div>
 							<h3 class="text-sm font-bold text-ink-gray-9">
 								Client Insurance Policies
 							</h3>
@@ -1911,14 +1806,7 @@
 								class="w-full text-left px-3 py-2.5 hover:bg-surface-gray-1 flex items-center justify-between text-xs"
 								@click="selectedMergeTarget = c"
 							>
-								<FormControl
-							v-if="isEditing"
-							v-model="editForm.pan"
-							label="PAN Number"
-							placeholder="ABCDE1234F"
-							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
-						/>
-						<div v-else>
+								<div>
 									<div class="font-semibold text-ink-gray-9">{{ c.client_name }} ({{ c.name }})</div>
 									<div class="text-ink-gray-5">
 										{{ c.pan || "No PAN" }} • {{ c.primary_mobile || "No Mobile" }} • {{ c.primary_email || "No Email" }}
@@ -1965,14 +1853,7 @@
 							:key="mc.merge_log"
 							class="p-3 rounded-6 border border-outline-gray-2 bg-surface-gray-1 flex items-center justify-between gap-3"
 						>
-							<FormControl
-							v-if="isEditing"
-							v-model="editForm.pan"
-							label="PAN Number"
-							placeholder="ABCDE1234F"
-							@update:modelValue="editForm.pan = String($event || '').toUpperCase()"
-						/>
-						<div v-else>
+							<div>
 								<div class="font-bold text-ink-gray-9">
 									{{ mc.details?.client_name || mc.merged_client }} ({{ mc.merged_client }})
 								</div>

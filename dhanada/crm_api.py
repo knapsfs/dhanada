@@ -738,7 +738,12 @@ def _get_client_submission_doc(client_name, client_doc=None):
 		client_doc = frappe.get_doc("Client", client_name)
 
 	# 1. Direct link by client
-	sub_name = frappe.db.get_value("Client Onboarding Submission", {"client": client_name}, "name")
+	sub_name = frappe.db.get_value(
+		"Client Onboarding Submission",
+		{"client": client_name},
+		"name",
+		order_by="modified desc",
+	)
 
 	# 2. Match by lead and PAN together
 	lead_id = client_doc.get("lead")
@@ -3457,8 +3462,10 @@ def create_crm_investment(investment_doctype: str, payload: dict | str | None = 
 			if (h.get("holder") if isinstance(h, dict) else h)
 		]
 
-	if data.get("nominees"):
-		doc_dict["nominees"] = _prepare_nominee_entries(client_id, data["nominees"])
+	nominee_entries = _prepare_nominee_entries(client_id, data.get("nominees"))
+	if not nominee_entries:
+		frappe.throw(_("Please add at least one nominee before creating an investment."), frappe.MandatoryError)
+	doc_dict["nominees"] = nominee_entries
 
 	if investment_doctype == "MF Folio":
 		doc_dict["amc"] = data.get("amc") or data.get("provider")
@@ -3694,6 +3701,7 @@ def create_crm_beneficiary(payload: dict | str | None = None):
 _MERGE_LINK_TARGETS = [
 	("MF Folio", "client"),
 	("SIF Folio", "client"),
+	("SIF Investment", "client"),
 	("Fixed Investment", "client"),
 	("Post Office Investment", "client"),
 	("Demat Account", "client"),
@@ -3702,6 +3710,7 @@ _MERGE_LINK_TARGETS = [
 	("PMS Investment", "client"),
 	("NPS Account", "client"),
 	("AIF Investment", "client"),
+	("Renewal", "client"),
 	("Lead", "converted_client"),
 	("Lead", "client"),
 	("Task", "related_client"),
@@ -3709,7 +3718,113 @@ _MERGE_LINK_TARGETS = [
 	("Risk Profiler Submission", "client"),
 	("Client Onboarding Submission", "client"),
 	("Appointment", "client"),
+	("Nominee", "client"),
+	("Family Member", "client"),
 ]
+
+_CLIENT_MERGEABLE_SCALAR_FIELDS = (
+	"label",
+	"pan",
+	"dob",
+	"incorporation_date",
+	"pob",
+	"primary_mobile",
+	"whatsapp_number",
+	"alternate_mobile_no",
+	"primary_email",
+	"gender",
+	"proprietor",
+	"client_image",
+	"client_owner",
+	"acquisition_source",
+	"onboarding_date",
+	"lead",
+	"family",
+	"family_role",
+	"organization",
+	"notes",
+	"latest_remark",
+	"last_contacted_on",
+	"last_contacted_by",
+	"investor_category",
+	"risk_profile",
+	"investment_objectives",
+	"investment_horizon",
+	"investment_experience",
+	"occupation",
+	"pep_status",
+	"address_type",
+	"npo_darpan_reg_no",
+	"net_worth_as_on",
+)
+
+_CLIENT_MERGEABLE_NUMERIC_FIELDS = ("investment_capacity", "net_worth")
+
+_SUBMISSION_MERGEABLE_FIELDS = (
+	"lead",
+	"full_name",
+	"first_name",
+	"last_name",
+	"salutation",
+	"email",
+	"mobile_no",
+	"alternate_mobile_no",
+	"pan",
+	"pan_verification_status",
+	"dob",
+	"gender",
+	"address_line1",
+	"address_line2",
+	"city",
+	"state",
+	"pincode",
+	"country",
+	"investor_category",
+	"investment_horizon",
+	"investment_experience",
+	"investment_capacity",
+	"investment_objectives",
+	"income_slab",
+	"place_of_birth",
+	"occupation",
+	"nominee_name",
+	"nominee_relationship",
+	"nominee_dob",
+	"statement_name",
+	"nominee_id_type",
+	"nominee_id_number",
+	"nominee_mobile",
+	"nominee_email",
+	"nominee_address",
+	"guardian_name",
+	"guardian_relationship",
+	"guardian_pan",
+	"bank_entry_method",
+	"bank_name",
+	"bank_account_no",
+	"bank_ifsc",
+	"bank_proof_file",
+)
+
+
+def _is_merge_field_empty(val, numeric: bool = False) -> bool:
+	if val is None:
+		return True
+	if isinstance(val, str):
+		return val.strip() == ""
+	if numeric:
+		try:
+			return float(val) == 0.0
+		except (TypeError, ValueError):
+			return True
+	return False
+
+
+def _norm_merge_phone_digits(val: str | None) -> str:
+	if not val:
+		return ""
+	digits = "".join(ch for ch in str(val) if ch.isdigit())
+	return digits[-10:] if len(digits) >= 10 else digits
 
 
 @frappe.whitelist()
@@ -3744,7 +3859,7 @@ def check_duplicate_clients(
 
 @frappe.whitelist()
 def merge_clients(source_client: str, target_client: str):
-	"""Reversibly merge source_client into target_client, preserving all original data and linked records."""
+	"""Reversibly merge source_client into target_client, filling empty primary fields and appending investments/insurance."""
 	_check_crm_permission()
 	if not frappe.has_permission("Client", "write"):
 		frappe.throw(_("You do not have permission to merge Clients."), frappe.PermissionError)
@@ -3766,41 +3881,307 @@ def merge_clients(source_client: str, target_client: str):
 			frappe.ValidationError,
 		)
 
+	# Snapshot source before marking merged and backfill target empty fields (keeping primary values first).
+	src_snapshot = {
+		"name": src.name,
+		"client_name": src.client_name,
+		"type": src.type,
+		"classification": src.classification,
+		"pan": src.pan,
+		"dob": str(src.dob) if src.dob else None,
+		"incorporation_date": str(src.incorporation_date) if getattr(src, "incorporation_date", None) else None,
+		"primary_mobile": src.primary_mobile,
+		"primary_email": src.primary_email,
+	}
+
+	# Mark source as merged first so Client.validate_pan() does not flag source as a live duplicate if PAN is copied.
+	frappe.db.set_value(
+		"Client",
+		source_client,
+		{"is_merged": 1, "merged_into": target_client},
+		update_modified=False,
+	)
+
+	target_prev_scalars = {}
+	tgt_had_empty_pan = _is_merge_field_empty(tgt.get("pan"))
+	tgt_had_empty_phone_table = not bool(tgt.get("phone_numbers"))
+	tgt_had_empty_email_table = not bool(tgt.get("email_addresses"))
+
+	for fieldname in _CLIENT_MERGEABLE_SCALAR_FIELDS:
+		if not tgt.meta.has_field(fieldname) or not src.meta.has_field(fieldname):
+			continue
+		tgt_val = tgt.get(fieldname)
+		src_val = src.get(fieldname)
+		if _is_merge_field_empty(tgt_val) and not _is_merge_field_empty(src_val):
+			target_prev_scalars[fieldname] = (
+				str(tgt_val) if hasattr(tgt_val, "isoformat") else tgt_val
+			)
+			tgt.set(fieldname, src_val)
+
+	for fieldname in _CLIENT_MERGEABLE_NUMERIC_FIELDS:
+		if not tgt.meta.has_field(fieldname) or not src.meta.has_field(fieldname):
+			continue
+		tgt_val = tgt.get(fieldname)
+		src_val = src.get(fieldname)
+		if _is_merge_field_empty(tgt_val, numeric=True) and not _is_merge_field_empty(src_val, numeric=True):
+			target_prev_scalars[fieldname] = tgt_val
+			tgt.set(fieldname, src_val)
+
+	if tgt_had_empty_pan and src.get("pan") and src.get("pan_verification_status"):
+		if tgt.get("pan_verification_status") in (None, "", "Unverified"):
+			target_prev_scalars["pan_verification_status"] = tgt.get("pan_verification_status")
+			tgt.pan_verification_status = src.pan_verification_status
+
+	if _is_merge_field_empty(tgt.get("alternate_mobile_no")) and src.get("primary_mobile"):
+		if _norm_merge_phone_digits(src.primary_mobile) != _norm_merge_phone_digits(tgt.get("primary_mobile")):
+			target_prev_scalars["alternate_mobile_no"] = tgt.get("alternate_mobile_no")
+			tgt.alternate_mobile_no = src.primary_mobile
+
+	# Append additional distinct phone numbers from source without overriding primary number.
+	existing_phone_keys = {
+		_norm_merge_phone_digits(r.phone) for r in (tgt.get("phone_numbers") or []) if r.phone
+	}
+	if tgt_had_empty_phone_table and tgt.get("primary_mobile"):
+		pm_key = _norm_merge_phone_digits(tgt.primary_mobile)
+		tgt.append(
+			"phone_numbers",
+			{
+				"phone": tgt.primary_mobile,
+				"is_primary_phone": 1,
+				"is_primary_whatsapp": 1 if getattr(tgt, "is_whatsapp_no", 0) else 0,
+			},
+		)
+		existing_phone_keys.add(pm_key)
+
+	added_phones = []
+	src_phone_candidates = [r.phone for r in (src.get("phone_numbers") or []) if r.phone] + [
+		src.get("primary_mobile"),
+		src.get("whatsapp_number"),
+		src.get("alternate_mobile_no"),
+	]
+	for raw_phone in src_phone_candidates:
+		if not raw_phone or raw_phone == "+91-":
+			continue
+		pkey = _norm_merge_phone_digits(raw_phone)
+		if pkey and pkey not in existing_phone_keys:
+			existing_phone_keys.add(pkey)
+			tgt.append(
+				"phone_numbers",
+				{"phone": raw_phone, "is_primary_phone": 0, "is_primary_whatsapp": 0},
+			)
+			added_phones.append(raw_phone)
+
+	# Append additional distinct email addresses from source without overriding primary email.
+	existing_emails = {
+		str(r.email_id).strip().lower() for r in (tgt.get("email_addresses") or []) if r.email_id
+	}
+	if tgt_had_empty_email_table and tgt.get("primary_email"):
+		pe = str(tgt.primary_email).strip().lower()
+		tgt.append("email_addresses", {"email_id": pe, "is_primary": 1})
+		existing_emails.add(pe)
+
+	added_emails = []
+	src_email_candidates = [r.email_id for r in (src.get("email_addresses") or []) if r.email_id] + [
+		src.get("primary_email")
+	]
+	for raw_email in src_email_candidates:
+		if not raw_email or not str(raw_email).strip():
+			continue
+		em = str(raw_email).strip().lower()
+		if em not in existing_emails:
+			existing_emails.add(em)
+			tgt.append("email_addresses", {"email_id": em, "is_primary": 0})
+			added_emails.append(em)
+
+	added_ubos = []
+	if tgt.type == "Organization" and tgt.classification != "Hindu Undivided Family (HUF)":
+		existing_ubos = {(r.ubo_type or "Client", r.ubo) for r in (tgt.get("ubos") or []) if r.ubo}
+		for row in src.get("ubos") or []:
+			if not row.ubo or row.ubo == tgt.name:
+				continue
+			key = (getattr(row, "ubo_type", None) or "Client", row.ubo)
+			if key not in existing_ubos:
+				existing_ubos.add(key)
+				tgt.append("ubos", {"ubo_type": key[0], "ubo": key[1]})
+				added_ubos.append({"ubo_type": key[0], "ubo": key[1]})
+
+	if target_prev_scalars or added_phones or added_emails or added_ubos:
+		tgt.save(ignore_permissions=True)
+
+	# Backfill empty fields on Primary Client's Client Onboarding Submission (if both exist).
+	tgt_sub = _get_client_submission_doc(target_client, tgt)
+	src_sub = _get_client_submission_doc(source_client, src)
+	target_submission_prev = {}
+	if tgt_sub and src_sub and tgt_sub.name != src_sub.name:
+		sub_prev_fields = {}
+		for fname in _SUBMISSION_MERGEABLE_FIELDS:
+			if not tgt_sub.meta.has_field(fname) or not src_sub.meta.has_field(fname):
+				continue
+			tval = tgt_sub.get(fname)
+			sval = src_sub.get(fname)
+			if _is_merge_field_empty(tval) and not _is_merge_field_empty(sval):
+				sub_prev_fields[fname] = str(tval) if hasattr(tval, "isoformat") else tval
+				tgt_sub.set(fname, sval)
+		if sub_prev_fields:
+			tgt_sub.save(ignore_permissions=True)
+			target_submission_prev = {"name": tgt_sub.name, "fields": sub_prev_fields}
+
+	# Check primary Address before moving source Address Dynamic Links.
+	tgt_addresses = _get_client_linked_addresses(target_client)
+	src_addresses = _get_client_linked_addresses(source_client)
+	target_address_prev = {}
+	demoted_primary_addresses = []
+	if tgt_addresses and src_addresses:
+		tgt_primary = tgt_addresses[0]
+		src_primary = src_addresses[0]
+		addr_updates = {}
+		addr_prev = {}
+		for af in ("address_line1", "address_line2", "city", "state", "pincode", "country"):
+			t_aval = tgt_primary.get(af)
+			s_aval = src_primary.get(af)
+			t_empty = _is_merge_field_empty(t_aval) or (af == "city" and str(t_aval).strip() == "-")
+			s_empty = _is_merge_field_empty(s_aval) or (af == "city" and str(s_aval).strip() == "-")
+			if t_empty and not s_empty:
+				addr_prev[af] = t_aval
+				addr_updates[af] = s_aval
+		if addr_updates:
+			frappe.db.set_value("Address", tgt_primary["name"], addr_updates, update_modified=False)
+			target_address_prev = {"name": tgt_primary["name"], "fields": addr_prev}
+
+		if tgt_primary.get("is_primary_address"):
+			for s_addr in src_addresses:
+				if s_addr.get("is_primary_address"):
+					frappe.db.set_value(
+						"Address", s_addr["name"], "is_primary_address", 0, update_modified=False
+					)
+					demoted_primary_addresses.append(s_addr["name"])
+
 	moved_links = []
 	for dt, field in _MERGE_LINK_TARGETS:
 		if not frappe.db.exists("DocType", dt):
 			continue
-		# Appointment may link through Lead only, without a direct Client field.
-		if dt == "Appointment" and not frappe.get_meta(dt).has_field(field):
+		meta = frappe.get_meta(dt)
+		if not meta.has_field(field):
 			continue
 		rows = frappe.get_all(dt, filters={field: source_client}, pluck="name")
-		for rname in rows:
-			frappe.db.set_value(dt, rname, field, target_client, update_modified=False)
-			moved_links.append({"doctype": dt, "name": rname, "field": field})
+		label_field = None
+		if field == "client" and meta.has_field("client_name"):
+			label_field = "client_name"
+		elif field == "proposer" and meta.has_field("proposer_name"):
+			label_field = "proposer_name"
 
-	# Move Address Dynamic Links
-	addr_links = frappe.get_all(
-		"Dynamic Link",
-		filters={"link_doctype": "Client", "link_name": source_client, "parenttype": "Address"},
-		pluck="name",
-	)
-	for dl_name in addr_links:
-		frappe.db.set_value("Dynamic Link", dl_name, "link_name", target_client, update_modified=False)
-		moved_links.append({"doctype": "Dynamic Link", "name": dl_name, "field": "link_name"})
+		for rname in rows:
+			entry = {"doctype": dt, "name": rname, "field": field, "prev": source_client}
+			if label_field:
+				entry["prev_label_field"] = label_field
+				entry["prev_label_value"] = frappe.db.get_value(dt, rname, label_field)
+				frappe.db.set_value(
+					dt,
+					rname,
+					{field: target_client, label_field: tgt.client_name},
+					update_modified=False,
+				)
+			else:
+				frappe.db.set_value(dt, rname, field, target_client, update_modified=False)
+			moved_links.append(entry)
+
+	# Append Service Requests linked via Dynamic Link fields (service_entity='Client', service_item=source_client)
+	if frappe.db.exists("DocType", "Service Request"):
+		sr_names = frappe.get_all(
+			"Service Request",
+			filters={"service_entity": "Client", "service_item": source_client},
+			pluck="name",
+		)
+		for sr_name in sr_names:
+			frappe.db.set_value("Service Request", sr_name, "service_item", target_client, update_modified=False)
+			moved_links.append(
+				{"doctype": "Service Request", "name": sr_name, "field": "service_item", "prev": source_client}
+			)
+
+	# Append Guardian / Joint Holder / Insurance Member references on investments & insurance
+	for dt in ("MF Folio", "Fixed Investment", "Post Office Investment"):
+		if frappe.db.exists("DocType", dt) and frappe.get_meta(dt).has_field("guardian"):
+			g_rows = frappe.get_all(dt, filters={"guardian": source_client}, fields=["name", "client"])
+			for grow in g_rows:
+				if grow.client == target_client:
+					continue
+				frappe.db.set_value(dt, grow.name, "guardian", target_client, update_modified=False)
+				moved_links.append({"doctype": dt, "name": grow.name, "field": "guardian", "prev": source_client})
+
+	if frappe.db.exists("DocType", "Investment Joint Holder"):
+		jh_rows = frappe.get_all(
+			"Investment Joint Holder",
+			filters={"holder": source_client},
+			fields=["name", "parenttype", "parent"],
+		)
+		for jh in jh_rows:
+			parent_client = (
+				frappe.db.get_value(jh.parenttype, jh.parent, "client")
+				if jh.parenttype and jh.parent
+				else None
+			)
+			if parent_client == target_client:
+				continue
+			if frappe.db.exists(
+				"Investment Joint Holder",
+				{"parenttype": jh.parenttype, "parent": jh.parent, "holder": target_client},
+			):
+				continue
+			frappe.db.set_value("Investment Joint Holder", jh.name, "holder", target_client, update_modified=False)
+			moved_links.append(
+				{
+					"doctype": "Investment Joint Holder",
+					"name": jh.name,
+					"field": "holder",
+					"prev": source_client,
+				}
+			)
+
+	if frappe.db.exists("DocType", "Insurance Member"):
+		im_rows = frappe.get_all(
+			"Insurance Member",
+			filters={"member_name": source_client},
+			fields=["name", "parenttype", "parent"],
+		)
+		for im in im_rows:
+			if frappe.db.exists(
+				"Insurance Member",
+				{"parenttype": im.parenttype, "parent": im.parent, "member_name": target_client},
+			):
+				continue
+			frappe.db.set_value("Insurance Member", im.name, "member_name", target_client, update_modified=False)
+			moved_links.append(
+				{
+					"doctype": "Insurance Member",
+					"name": im.name,
+					"field": "member_name",
+					"prev": source_client,
+				}
+			)
+
+	# Move Address & Contact Dynamic Links
+	for parenttype in ("Address", "Contact"):
+		dl_names = frappe.get_all(
+			"Dynamic Link",
+			filters={"link_doctype": "Client", "link_name": source_client, "parenttype": parenttype},
+			pluck="name",
+		)
+		for dl_name in dl_names:
+			frappe.db.set_value("Dynamic Link", dl_name, "link_name", target_client, update_modified=False)
+			moved_links.append(
+				{"doctype": "Dynamic Link", "name": dl_name, "field": "link_name", "prev": source_client}
+			)
 
 	snapshot = {
-		"source_client": {
-			"name": src.name,
-			"client_name": src.client_name,
-			"type": src.type,
-			"classification": src.classification,
-			"pan": src.pan,
-			"dob": str(src.dob) if src.dob else None,
-			"incorporation_date": str(src.incorporation_date) if getattr(src, "incorporation_date", None) else None,
-			"primary_mobile": src.primary_mobile,
-			"primary_email": src.primary_email,
-		},
+		"source_client": src_snapshot,
 		"moved_links": moved_links,
+		"target_prev_scalars": target_prev_scalars,
+		"target_added_phones": added_phones,
+		"target_added_emails": added_emails,
+		"target_added_ubos": added_ubos,
+		"target_submission_prev": target_submission_prev,
+		"target_address_prev": target_address_prev,
+		"demoted_primary_addresses": demoted_primary_addresses,
 	}
 
 	log = frappe.get_doc(
@@ -3816,12 +4197,6 @@ def merge_clients(source_client: str, target_client: str):
 	)
 	log.insert(ignore_permissions=True)
 
-	frappe.db.set_value(
-		"Client",
-		source_client,
-		{"is_merged": 1, "merged_into": target_client},
-		update_modified=False,
-	)
 	return {"merge_log": log.name, "primary_client": target_client, "merged_client": source_client, "moved_count": len(moved_links)}
 
 
@@ -3853,7 +4228,7 @@ def get_merged_clients(primary_client: str):
 
 @frappe.whitelist()
 def demerge_client(merge_log: str):
-	"""Restore a merged client and its originally moved linked records."""
+	"""Restore a merged client, its originally moved linked records, and revert backfilled primary fields."""
 	_check_crm_permission()
 	if not frappe.has_permission("Client", "write"):
 		frappe.throw(_("You do not have permission to de-merge Clients."), frappe.PermissionError)
@@ -3865,7 +4240,59 @@ def demerge_client(merge_log: str):
 	snap = json.loads(log.snapshot_json or "{}")
 	for item in snap.get("moved_links") or []:
 		if frappe.db.exists(item["doctype"], item["name"]):
-			frappe.db.set_value(item["doctype"], item["name"], item["field"], log.merged_client, update_modified=False)
+			restore_val = item.get("prev", log.merged_client)
+			updates = {item["field"]: restore_val}
+			if item.get("prev_label_field"):
+				updates[item["prev_label_field"]] = item.get("prev_label_value")
+			frappe.db.set_value(item["doctype"], item["name"], updates, update_modified=False)
+
+	for addr_name in snap.get("demoted_primary_addresses") or []:
+		if frappe.db.exists("Address", addr_name):
+			frappe.db.set_value("Address", addr_name, "is_primary_address", 1, update_modified=False)
+
+	addr_prev = snap.get("target_address_prev") or {}
+	if addr_prev.get("name") and addr_prev.get("fields") and frappe.db.exists("Address", addr_prev["name"]):
+		frappe.db.set_value("Address", addr_prev["name"], addr_prev["fields"], update_modified=False)
+
+	sub_prev = snap.get("target_submission_prev") or {}
+	if (
+		sub_prev.get("name")
+		and sub_prev.get("fields")
+		and frappe.db.exists("Client Onboarding Submission", sub_prev["name"])
+	):
+		frappe.db.set_value(
+			"Client Onboarding Submission", sub_prev["name"], sub_prev["fields"], update_modified=False
+		)
+
+	prev_scalars = snap.get("target_prev_scalars") or {}
+	added_phones = set(snap.get("target_added_phones") or [])
+	added_emails = {str(e).strip().lower() for e in (snap.get("target_added_emails") or [])}
+	added_ubos = {(u.get("ubo_type") or "Client", u.get("ubo")) for u in (snap.get("target_added_ubos") or [])}
+	if (prev_scalars or added_phones or added_emails or added_ubos) and frappe.db.exists(
+		"Client", log.primary_client
+	):
+		if prev_scalars:
+			frappe.db.set_value("Client", log.primary_client, prev_scalars, update_modified=False)
+		if added_phones:
+			frappe.db.delete(
+				"Client Phone Number",
+				{"parent": log.primary_client, "phone": ["in", list(added_phones)], "is_primary_phone": 0},
+			)
+		if "primary_mobile" in prev_scalars and not prev_scalars["primary_mobile"]:
+			frappe.db.delete("Client Phone Number", {"parent": log.primary_client})
+		if added_emails:
+			frappe.db.delete(
+				"Contact Email",
+				{"parent": log.primary_client, "email_id": ["in", list(added_emails)], "is_primary": 0},
+			)
+		if "primary_email" in prev_scalars and not prev_scalars["primary_email"]:
+			frappe.db.delete("Contact Email", {"parent": log.primary_client})
+		if added_ubos:
+			for utype, ubo_id in added_ubos:
+				frappe.db.delete(
+					"Client UBO",
+					{"parent": log.primary_client, "ubo_type": utype, "ubo": ubo_id},
+				)
 
 	frappe.db.set_value(
 		"Client",

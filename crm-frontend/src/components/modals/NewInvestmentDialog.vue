@@ -644,6 +644,7 @@
 											? '— None / Select Nominee —'
 											: '— None / Select Family Member —'
 									"
+									required
 									@update:modelValue="onNomineePersonChange(idx)"
 								/>
 							</div>
@@ -655,6 +656,7 @@
 									label="Relationship"
 									:options="relationOptions"
 									:disabled="row.relationAutoLocked"
+									required
 								/>
 								<div class="mt-1">
 									<Badge
@@ -684,6 +686,7 @@
 											max="100"
 											label="Share %"
 											placeholder="e.g. 50"
+											required
 										/>
 									</div>
 									<Button
@@ -1107,7 +1110,7 @@ const normalizedNomineeRows = computed(() =>
 );
 
 const shareValidation = computed(() =>
-	validateNomineeRows(normalizedNomineeRows.value, { requireAtLeastOne: false })
+	validateNomineeRows(normalizedNomineeRows.value, { requireAtLeastOne: true })
 );
 
 const liveShareWarning = computed(() => {
