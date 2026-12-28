@@ -1804,7 +1804,7 @@
 								:key="c.name"
 								type="button"
 								class="w-full text-left px-3 py-2.5 hover:bg-surface-gray-1 flex items-center justify-between text-xs"
-								@click="selectedMergeTarget = c"
+								@click="selectMergeTarget(c)"
 							>
 								<div>
 									<div class="font-semibold text-ink-gray-9">{{ c.client_name }} ({{ c.name }})</div>
@@ -1817,6 +1817,21 @@
 						</div>
 					</div>
 					<div v-else class="space-y-4 text-xs">
+						<div
+							v-if="mergePanConflict || mergeError"
+							role="alert"
+							class="flex items-center gap-2 rounded-6 border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-700"
+						>
+							<span
+								class="lucide-x-circle size-4 shrink-0 text-red-600"
+								aria-hidden="true"
+							/>
+							<span>{{
+								mergePanConflict
+									? "Cannot Merge Clients With Different PAN Numbers"
+									: mergeError
+							}}</span>
+						</div>
 						<p class="font-semibold text-ink-gray-9">
 							Are you sure you want to merge this client into the selected primary client?
 						</p>
@@ -1833,8 +1848,15 @@
 							</div>
 						</div>
 						<div class="flex justify-end gap-2 pt-2">
-							<Button variant="outline" theme="gray" label="Back" @click="selectedMergeTarget = null" />
-							<Button variant="solid" theme="blue" label="Confirm Merge" :loading="mergingClient" @click="confirmAndMerge" />
+							<Button variant="outline" theme="gray" label="Back" @click="clearMergeTarget" />
+							<Button
+								variant="solid"
+								theme="blue"
+								label="Confirm Merge"
+								:loading="mergingClient"
+								:disabled="Boolean(mergePanConflict) || mergingClient"
+								@click="confirmAndMerge"
+							/>
 						</div>
 					</div>
 				</template>
@@ -1848,6 +1870,12 @@
 			>
 				<template #default>
 					<div class="space-y-3 text-xs">
+						<Alert
+							v-if="demergeError"
+							theme="red"
+							title="Unable to De-merge Client"
+							:description="demergeError"
+						/>
 						<div
 							v-for="mc in mergedClients"
 							:key="mc.merge_log"
@@ -1924,7 +1952,6 @@ import {
 } from "frappe-ui";
 import { useCrmStore } from "../composables/useCrmStore";
 import { crmService } from "../services/crmService";
-import { getCsrfToken } from "../utils/csrf";
 import { formatContactDate, getContactStatus } from "../utils/crmContactUtils";
 import EmailConversations from "../components/conversations/EmailConversations.vue";
 import WhatsAppConversations from "../components/conversations/WhatsAppConversations.vue";
@@ -1976,7 +2003,23 @@ const mergeDialogOpen = ref(false);
 const mergeSearchQuery = ref("");
 const selectedMergeTarget = ref(null);
 const mergingClient = ref(false);
+const mergeError = ref("");
 const demergingLog = ref("");
+const demergeError = ref("");
+
+const mergePanConflict = computed(() => {
+	if (!selectedMergeTarget.value) return "";
+	const srcPan = String(clientData.value?.pan || "")
+		.trim()
+		.toUpperCase();
+	const tgtPan = String(selectedMergeTarget.value?.pan || "")
+		.trim()
+		.toUpperCase();
+	if (srcPan && tgtPan && srcPan !== tgtPan) {
+		return "Cannot Merge Clients with Conflicting PANs";
+	}
+	return "";
+});
 
 const filteredMergeTargets = computed(() => {
 	const q = mergeSearchQuery.value.trim().toLowerCase();
@@ -1999,47 +2042,47 @@ const filteredMergeTargets = computed(() => {
 function openMergeDialog() {
 	mergeSearchQuery.value = "";
 	selectedMergeTarget.value = null;
+	mergeError.value = "";
 	mergeDialogOpen.value = true;
+}
+
+function selectMergeTarget(client) {
+	selectedMergeTarget.value = client;
+	mergeError.value = "";
+}
+
+function clearMergeTarget() {
+	selectedMergeTarget.value = null;
+	mergeError.value = "";
 }
 
 async function loadMergedClients() {
 	if (!clientData.value?.name) return;
+	demergeError.value = "";
 	try {
-		const res = await fetch(
-			`/api/method/dhanada.crm_api.get_merged_clients?primary_client=${encodeURIComponent(clientData.value.name)}`
-		);
-		const data = await res.json();
-		if (Array.isArray(data.message)) {
-			mergedClients.value = data.message;
+		const res = await crmService.getMergedClients(clientData.value.name);
+		if (Array.isArray(res)) {
+			mergedClients.value = res;
 		}
 	} catch {}
 }
 
 async function confirmAndMerge() {
 	if (!clientData.value?.name || !selectedMergeTarget.value?.name) return;
+	if (mergePanConflict.value) {
+		mergeError.value = mergePanConflict.value;
+		return;
+	}
+	mergeError.value = "";
 	mergingClient.value = true;
 	try {
-		const res = await fetch("/api/method/dhanada.crm_api.merge_clients", {
-			method: "POST",
-			headers: {
-				"Content-Type": "application/json",
-				"X-Frappe-CSRF-Token": await getCsrfToken(),
-			},
-			body: JSON.stringify({
-				source_client: clientData.value.name,
-				target_client: selectedMergeTarget.value.name,
-			}),
-		});
-		const data = await res.json();
-		if (!res.ok || data.exc) {
-			throw new Error(data._server_messages || data.exception || "Merge failed.");
-		}
+		await crmService.mergeClients(clientData.value.name, selectedMergeTarget.value.name);
 		toast.success(`Merged into ${selectedMergeTarget.value.client_name}.`);
 		mergeDialogOpen.value = false;
 		await loadCrmData(true).catch(() => {});
 		router.push(`/clients/${selectedMergeTarget.value.name}`);
 	} catch (err) {
-		toast.error(err.message || "Failed to merge clients.");
+		mergeError.value = err.message || "Failed to merge clients.";
 	} finally {
 		mergingClient.value = false;
 	}
@@ -2047,26 +2090,16 @@ async function confirmAndMerge() {
 
 async function confirmDemerge(mergeLogName) {
 	if (!window.confirm("Are you sure you want to de-merge and restore this client?")) return;
+	demergeError.value = "";
 	demergingLog.value = mergeLogName;
 	try {
-		const res = await fetch("/api/method/dhanada.crm_api.demerge_client", {
-			method: "POST",
-			headers: {
-				"Content-Type": "application/json",
-				"X-Frappe-CSRF-Token": await getCsrfToken(),
-			},
-			body: JSON.stringify({ merge_log: mergeLogName }),
-		});
-		const data = await res.json();
-		if (!res.ok || data.exc) {
-			throw new Error(data._server_messages || data.exception || "De-merge failed.");
-		}
-		toast.success(`Restored client ${data.message?.restored_client || ""}.`);
+		const res = await crmService.demergeClient(mergeLogName);
+		toast.success(`Restored client ${res?.restored_client || ""}.`);
 		mergedClientsModalOpen.value = false;
 		await loadMergedClients();
 		await loadCrmData(true).catch(() => {});
 	} catch (err) {
-		toast.error(err.message || "Failed to de-merge client.");
+		demergeError.value = err.message || "Failed to de-merge client.";
 	} finally {
 		demergingLog.value = "";
 	}

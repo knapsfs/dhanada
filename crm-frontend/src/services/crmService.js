@@ -58,7 +58,7 @@ async function fetchCrmApi(endpoint, method = "GET", body = null) {
 	const response = await fetch(endpoint, options);
 	const data = await response.json().catch(() => ({}));
 
-	if (!response.ok) {
+	if (!response.ok || data.exc || data.exception) {
 		const errorMsg = extractFrappeErrorMessage(data, "CRM request failed");
 		const err = new Error(errorMsg);
 		err.status = response.status;
@@ -357,6 +357,24 @@ export const crmService = {
 
 	createClient: (payload) =>
 		fetchCrmApi("/api/method/dhanada.crm_api.create_crm_client", "POST", { payload }),
+
+	getMergedClients: (primaryClient) =>
+		fetchCrmApi(
+			`/api/method/dhanada.crm_api.get_merged_clients?primary_client=${encodeURIComponent(
+				primaryClient
+			)}`
+		),
+
+	mergeClients: (sourceClient, targetClient) =>
+		fetchCrmApi("/api/method/dhanada.crm_api.merge_clients", "POST", {
+			source_client: sourceClient,
+			target_client: targetClient,
+		}),
+
+	demergeClient: (mergeLog) =>
+		fetchCrmApi("/api/method/dhanada.crm_api.demerge_client", "POST", {
+			merge_log: mergeLog,
+		}),
 
 	getFamilies: (search = "") =>
 		fetchCrmApi(
