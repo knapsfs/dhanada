@@ -5,11 +5,11 @@
 		:message="dialogSubtitle"
 		icon="lucide-user-plus"
 		theme="blue"
-		size="4xl"
+		:size="step === 'select_type' ? 'xl' : '4xl'"
 		:dismissible="dismissible"
 		@update:open="emit('update:open', $event)"
 	>
-		<form id="new-client-form" class="space-y-4 pt-1" @submit.prevent="handleSubmit">
+		<form id="new-client-form" class="space-y-4" @submit.prevent="handleSubmit">
 			<Alert
 				v-if="sourceDoctype"
 				theme="blue"
@@ -19,14 +19,14 @@
 
 			<ErrorMessage v-if="error" :message="error" />
 
-			<div v-if="step === 'select_type'" class="space-y-4 py-2">
+			<div v-if="step === 'select_type'" class="-mt-2 space-y-3">
 				<p class="text-sm font-medium text-ink-gray-8">
 					Select Investor Type to continue:
 				</p>
 				<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 					<button
 						type="button"
-						class="p-4 rounded-8 border text-left transition-all"
+						class="p-3.5 rounded-8 border text-left transition-all cursor-pointer"
 						:class="
 							pendingType === 'Individual'
 								? 'border-blue-600 bg-blue-50/60 ring-1 ring-blue-600'
@@ -41,7 +41,7 @@
 					</button>
 					<button
 						type="button"
-						class="p-4 rounded-8 border text-left transition-all"
+						class="p-3.5 rounded-8 border text-left transition-all cursor-pointer"
 						:class="
 							pendingType === 'Organization'
 								? 'border-blue-600 bg-blue-50/60 ring-1 ring-blue-600'
@@ -54,16 +54,6 @@
 							Company, LLP, Partnership Firm, HUF, Trust, NPO
 						</div>
 					</button>
-				</div>
-				<div class="flex justify-end gap-2 pt-2">
-					<Button variant="outline" theme="gray" label="Cancel" @click="emit('update:open', false)" />
-					<Button
-						variant="solid"
-						theme="blue"
-						label="Continue"
-						:disabled="!pendingType"
-						@click="confirmInvestorType"
-					/>
 				</div>
 			</div>
 
@@ -106,9 +96,8 @@
 						label="PAN"
 						placeholder="ABCDE1234F"
 						maxlength="10"
-						required
 					/>
-					<FormControl v-model="form.dob" type="date" label="Date of Birth" required />
+					<FormControl v-model="form.dob" type="date" label="Date of Birth" />
 					<FormControl
 						v-model="form.gender"
 						type="combobox"
@@ -159,7 +148,6 @@
 							label="PAN"
 							placeholder="AAACA1234B"
 							maxlength="10"
-							required
 						/>
 						<FormControl
 							v-model="form.incorporation_date"
@@ -435,7 +423,20 @@
 		</form>
 
 		<template #actions="{ close }">
-			<div v-if="step === 'form'" class="flex items-center justify-end gap-2 w-full">
+			<div
+				v-if="step === 'select_type'"
+				class="flex items-center justify-end gap-2 w-full"
+			>
+				<Button variant="outline" theme="gray" label="Cancel" @click="close" />
+				<Button
+					variant="solid"
+					theme="blue"
+					label="Continue"
+					:disabled="!pendingType"
+					@click="confirmInvestorType"
+				/>
+			</div>
+			<div v-else class="flex items-center justify-end gap-2 w-full">
 				<Button
 					variant="outline"
 					theme="gray"
@@ -498,7 +499,7 @@ function createInitialForm() {
 		incorporation_date: "",
 		gender: "",
 		occupation: "",
-		pep_status: "No",
+		pep_status: "",
 		address_type: "Residential",
 		address_line1: "",
 		address_line2: "",
@@ -696,6 +697,8 @@ watch(
 					: p.type === "Individual"
 					? "Individual"
 					: "Individual";
+			pendingType.value = resolvedType;
+			step.value = props.sourceDoctype ? "form" : "select_type";
 			let resolvedClassification = p.classification || "";
 			if (resolvedClassification === "Resident") {
 				resolvedClassification = "Resident Individual";
@@ -738,14 +741,6 @@ async function handleSubmit() {
 	error.value = "";
 	if (!form.value.client_name.trim()) {
 		error.value = "Full Name is required.";
-		return;
-	}
-	if (!form.value.pan.trim()) {
-		error.value = "PAN is required.";
-		return;
-	}
-	if (form.value.type === "Individual" && !form.value.dob) {
-		error.value = "Date of Birth is required.";
 		return;
 	}
 	if (!form.value.primary_mobile.trim()) {

@@ -408,8 +408,6 @@ class Client(Document):
 				frappe.ValidationError,
 			)
 		if self.type == "Individual":
-			if not self.dob:
-				frappe.throw(_("Date of Birth is required for Individual clients."), frappe.MandatoryError)
 			self.is_npo = 0
 			self.npo_darpan_reg_no = None
 			self.entity_forex_service = 0

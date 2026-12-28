@@ -2008,8 +2008,10 @@
 			<NewInvestmentDialog
 				v-model:open="isNewInvModalOpen"
 				:default-client="clientData?.name || clientName"
+				:default-client-label="`${displayName} (${clientStatus})`"
 				:default-doctype="newInvDefaultDoctype"
 				:mode="newInvDefaultDoctype === 'Insurance Policy' ? 'insurance' : 'investment'"
+				:lock-client="true"
 				@created="loadDetails(true)"
 			/>
 

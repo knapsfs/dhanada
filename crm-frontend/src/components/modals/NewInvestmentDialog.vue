@@ -23,6 +23,15 @@
 					required
 				/>
 				<FormControl
+					v-if="isClientLocked"
+					:model-value="lockedClientLabel"
+					label="Investor (Primary Client)"
+					disabled
+					readonly
+					required
+				/>
+				<FormControl
+					v-else
 					v-model="form.client"
 					type="combobox"
 					trigger="button"
@@ -842,8 +851,10 @@ const HOLDER_ELIGIBLE_DOCTYPES = [
 const props = defineProps({
 	open: { type: Boolean, default: false },
 	defaultClient: { type: String, default: "" },
+	defaultClientLabel: { type: String, default: "" },
 	defaultDoctype: { type: String, default: "MF Folio" },
 	mode: { type: String, default: "" },
+	lockClient: { type: Boolean, default: false },
 });
 
 const isInsuranceMode = computed(
@@ -961,6 +972,17 @@ const clientOptions = computed(() => [
 const selectedClientObj = computed(() =>
 	(state.clients || []).find((c) => c.name === form.value.client)
 );
+
+const isClientLocked = computed(() => props.lockClient && Boolean(form.value.client));
+
+const lockedClientLabel = computed(() => {
+	if (selectedClientObj.value) {
+		return `${selectedClientObj.value.client_name} (${
+			selectedClientObj.value.status || "Active"
+		})`;
+	}
+	return props.defaultClientLabel || form.value.client || "";
+});
 
 const isMinorInvestor = computed(() => selectedClientObj.value?.classification === "Minor");
 

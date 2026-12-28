@@ -43,9 +43,6 @@
   "phone_numbers",
   "email_addresses",
   "address_and_contact_tab",
-  "address_section",
-  "column_break_address",
-  "address_and_contact_section",
   "relationship_tab",
   "client_owner",
   "acquisition_source",
@@ -162,7 +159,6 @@
    "in_standard_filter": 1,
    "label": "PAN",
    "placeholder": "Enter PAN Number",
-   "reqd": 1,
    "search_index": 1
   },
   {
@@ -187,17 +183,15 @@
    "fieldname": "dob",
    "fieldtype": "Date",
    "label": "Date of Birth",
-   "placeholder": "DD-MM-YYYY",
-   "reqd": 0,
-   "mandatory_depends_on": "eval:doc.type==\"Individual\""
+   "placeholder": "DD-MM-YYYY"
   },
   {
    "depends_on": "eval:doc.type==\"Organization\"",
    "fieldname": "incorporation_date",
    "fieldtype": "Date",
    "label": "Date of Incorporation",
-   "placeholder": "DD-MM-YYYY",
-   "mandatory_depends_on": "eval:doc.type==\"Organization\""
+   "mandatory_depends_on": "eval:doc.type==\"Organization\"",
+   "placeholder": "DD-MM-YYYY"
   },
   {
    "depends_on": "eval:doc.classification != \"Sole Proprietor\"",
@@ -335,21 +329,6 @@
    "fieldname": "address_and_contact_tab",
    "fieldtype": "Tab Break",
    "label": "Addresses"
-  },
-  {
-   "fieldname": "address_section",
-   "fieldtype": "Section Break",
-   "label": "Address Details"
-  },
-  {
-   "fieldname": "column_break_address",
-   "fieldtype": "Column Break"
-  },
-  {
-   "depends_on": "eval: !doc.__islocal",
-   "fieldname": "address_and_contact_section",
-   "fieldtype": "Section Break",
-   "label": "Linked Addresses"
   },
   {
    "fieldname": "relationship_tab",
@@ -518,11 +497,11 @@
    "read_only": 1
   },
   {
+   "depends_on": "eval:doc.type==\"Individual\"",
    "fieldname": "occupation",
    "fieldtype": "Select",
    "label": "Occupation",
-   "options": "\nPrivate Sector\nPublic Sector\nGovernment Service\nBusiness\nProfessional\nAgriculturist\nRetired\nHouse Wife\nStudent\nDoctor\nOthers",
-   "depends_on": "eval:doc.type==\"Individual\""
+   "options": "\nPrivate Sector\nPublic Sector\nGovernment Service\nBusiness\nProfessional\nAgriculturist\nRetired\nHouse Wife\nStudent\nDoctor\nOthers"
   },
   {
    "fieldname": "pep_status",
@@ -537,46 +516,50 @@
    "options": "\nResidential\nBusiness\nRegistered Office"
   },
   {
+   "default": "0",
+   "depends_on": "eval:doc.type==\"Organization\"",
    "fieldname": "is_npo",
    "fieldtype": "Check",
-   "label": "Non-Profit Organisation (NPO)",
-   "depends_on": "eval:doc.type==\"Organization\""
+   "label": "Non-Profit Organisation (NPO)"
   },
   {
+   "depends_on": "eval:doc.type==\"Organization\" && doc.is_npo",
    "fieldname": "npo_darpan_reg_no",
    "fieldtype": "Data",
-   "label": "Darpan Portal Registration No.",
-   "depends_on": "eval:doc.type==\"Organization\" && doc.is_npo"
+   "label": "Darpan Portal Registration No."
   },
   {
+   "depends_on": "eval:doc.type==\"Organization\"",
    "fieldname": "net_worth",
    "fieldtype": "Currency",
-   "label": "Net Worth (Rs.)",
-   "depends_on": "eval:doc.type==\"Organization\""
+   "label": "Net Worth (Rs.)"
   },
   {
+   "depends_on": "eval:doc.type==\"Organization\"",
    "fieldname": "net_worth_as_on",
    "fieldtype": "Date",
-   "label": "Net Worth As On",
-   "depends_on": "eval:doc.type==\"Organization\""
+   "label": "Net Worth As On"
   },
   {
+   "default": "0",
+   "depends_on": "eval:doc.type==\"Organization\"",
    "fieldname": "entity_forex_service",
    "fieldtype": "Check",
-   "label": "Involved in Foreign Exchange / Money Changer",
-   "depends_on": "eval:doc.type==\"Organization\""
+   "label": "Involved in Foreign Exchange / Money Changer"
   },
   {
+   "default": "0",
+   "depends_on": "eval:doc.type==\"Organization\"",
    "fieldname": "entity_money_lending",
    "fieldtype": "Check",
-   "label": "Involved in Money Lending / Pawning",
-   "depends_on": "eval:doc.type==\"Organization\""
+   "label": "Involved in Money Lending / Pawning"
   },
   {
+   "default": "0",
+   "depends_on": "eval:doc.type==\"Organization\"",
    "fieldname": "entity_gaming_service",
    "fieldtype": "Check",
-   "label": "Involved in Gaming / Gambling / Lottery",
-   "depends_on": "eval:doc.type==\"Organization\""
+   "label": "Involved in Gaming / Gambling / Lottery"
   },
   {
    "fieldname": "addresses",
@@ -585,10 +568,10 @@
    "options": "Dynamic Link"
   },
   {
+   "default": "0",
    "fieldname": "is_merged",
    "fieldtype": "Check",
    "label": "Is Merged",
-   "default": "0",
    "read_only": 1
   },
   {
@@ -629,7 +612,7 @@
    "link_fieldname": "client"
   }
  ],
- "modified": "2026-12-10 17:23:02.786314",
+ "modified": "2026-12-28 10:49:09.106275",
  "modified_by": "Administrator",
  "module": "Knaps CRM",
  "name": "Client",
