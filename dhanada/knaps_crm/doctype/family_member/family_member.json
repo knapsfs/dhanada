@@ -7,7 +7,6 @@
  "field_order": [
   "member_name",
   "dob",
-  "relation",
   "col_1",
   "status",
   "client",
@@ -15,7 +14,9 @@
   "pan",
   "mobile_no",
   "email",
-  "party"
+  "party",
+  "relationships_section",
+  "relationships"
  ],
  "fields": [
   {
@@ -30,13 +31,6 @@
    "fieldtype": "Date",
    "in_list_view": 1,
    "label": "Date of Birth"
-  },
-  {
-   "fieldname": "relation",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "label": "Relation",
-   "options": "Relation"
   },
   {
    "fieldname": "col_1",
@@ -89,6 +83,17 @@
    "label": "Party",
    "options": "Party",
    "read_only": 1
+  },
+  {
+   "fieldname": "relationships_section",
+   "fieldtype": "Section Break",
+   "label": "Client Relationships"
+  },
+  {
+   "fieldname": "relationships",
+   "fieldtype": "Table",
+   "label": "Client Relationships",
+   "options": "Client Person Relationship"
   }
  ],
  "istable": 0,

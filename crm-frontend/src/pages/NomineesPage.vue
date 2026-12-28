@@ -156,15 +156,7 @@
 					</div>
 
 					<!-- Personal Info Grid -->
-					<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-						<div class="bg-surface-gray-1 p-3 rounded-6 border border-outline-gray-1">
-							<span class="text-[10px] font-bold uppercase text-ink-gray-5 block">
-								Relationship
-							</span>
-							<span class="text-xs font-bold text-ink-gray-9 mt-1 block">
-								{{ nomineeDetail.nominee.relation || "Not specified" }}
-							</span>
-						</div>
+					<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
 						<div class="bg-surface-gray-1 p-3 rounded-6 border border-outline-gray-1">
 							<span class="text-[10px] font-bold uppercase text-ink-gray-5 block">
 								PAN

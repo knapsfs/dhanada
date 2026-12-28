@@ -8,8 +8,10 @@ class FamilyMember(Document):
 		if self.pan:
 			self.pan = self.pan.strip().upper()
 		from dhanada.knaps_crm.client_sync import sync_record_with_existing_client
+		from dhanada.knaps_crm.relation_resolver import validate_and_sync_person_relationships
 
 		sync_record_with_existing_client(self, "member_name")
+		validate_and_sync_person_relationships(self)
 
 
 @frappe.whitelist()

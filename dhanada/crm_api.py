@@ -2780,10 +2780,12 @@ def get_family_members(search: str | None = None):
 			["Family Member", "email", "like", s],
 		]
 
+	from dhanada.knaps_crm.relation_resolver import get_person_relationships
+
 	rows = frappe.get_all(
 		"Family Member",
 		or_filters=or_filters,
-		fields=["name", "member_name", "dob", "relation", "status", "client", "pan", "mobile_no", "email"],
+		fields=["name", "member_name", "dob", "status", "client", "pan", "mobile_no", "email"],
 		order_by="creation desc",
 	)
 	for r in rows:
@@ -2794,6 +2796,7 @@ def get_family_members(search: str | None = None):
 		r["status"] = live_status
 		r["can_convert"] = not bool(linked_client)
 		r["dob"] = str(r.dob) if r.dob else None
+		r["relationships"] = get_person_relationships("Family Member", r.name)
 
 		parent_fams = frappe.get_all(
 			"Family Member Entry",
@@ -2820,17 +2823,24 @@ def create_crm_family_member(payload: dict | str | None = None):
 		frappe.throw(_("You do not have permission to create Family Member."), frappe.PermissionError)
 
 	data = json.loads(payload) if isinstance(payload, str) else (payload or {})
-	doc = frappe.get_doc(
-		{
-			"doctype": "Family Member",
-			"member_name": (data.get("member_name") or "").strip(),
-			"dob": data.get("dob") or None,
-			"relation": data.get("relation") or None,
-			"pan": (data.get("pan") or "").strip().upper(),
-			"mobile_no": (data.get("mobile_no") or "").strip(),
-			"email": (data.get("email") or "").strip(),
-		}
-	)
+	doc_dict = {
+		"doctype": "Family Member",
+		"member_name": (data.get("member_name") or "").strip(),
+		"dob": data.get("dob") or None,
+		"pan": (data.get("pan") or "").strip().upper(),
+		"mobile_no": (data.get("mobile_no") or "").strip(),
+		"email": (data.get("email") or "").strip(),
+	}
+	relationships = list(data.get("relationships") or [])
+	if data.get("client") and data.get("relation"):
+		relationships.append({"client": data["client"], "relation": data["relation"]})
+	if relationships:
+		doc_dict["relationships"] = [
+			{"client": r["client"], "relation": r["relation"]}
+			for r in relationships
+			if r.get("client") and r.get("relation")
+		]
+	doc = frappe.get_doc(doc_dict)
 	doc.insert()
 	return doc.as_dict()
 
@@ -2849,10 +2859,12 @@ def get_nominees(search: str | None = None):
 			["Nominee", "email", "like", s],
 		]
 
+	from dhanada.knaps_crm.relation_resolver import get_person_relationships
+
 	rows = frappe.get_all(
 		"Nominee",
 		or_filters=or_filters,
-		fields=["name", "nominee_name", "dob", "relation", "status", "client", "pan", "mobile_no", "email"],
+		fields=["name", "nominee_name", "dob", "status", "client", "pan", "mobile_no", "email"],
 		order_by="creation desc",
 	)
 	for r in rows:
@@ -2863,6 +2875,7 @@ def get_nominees(search: str | None = None):
 		r["status"] = live_status
 		r["can_convert"] = not bool(linked_client)
 		r["dob"] = str(r.dob) if r.dob else None
+		r["relationships"] = get_person_relationships("Nominee", r.name)
 		r["nomination_count"] = frappe.db.count(
 			"Nominee Entry",
 			{"nominee_type": "Nominee", "nominee_name": r.name},
@@ -2881,12 +2894,14 @@ def get_nominee_details(nominee_name: str):
 	linked_client = nom.client if nom.client and frappe.db.exists("Client", nom.client) else None
 	linked_name, live_status = _resolve_live_client_status(linked_client)
 
+	from dhanada.knaps_crm.relation_resolver import get_person_relationships
+
 	return {
 		"nominee": {
 			"name": nom.name,
 			"nominee_name": nom.nominee_name,
 			"dob": str(nom.dob) if nom.dob else None,
-			"relation": nom.relation or "",
+			"relationships": get_person_relationships("Nominee", nom.name),
 			"pan": nom.pan or "",
 			"mobile_no": nom.mobile_no or "",
 			"email": nom.email or "",
@@ -2907,19 +2922,43 @@ def create_crm_nominee(payload: dict | str | None = None):
 		frappe.throw(_("You do not have permission to create Nominee."), frappe.PermissionError)
 
 	data = json.loads(payload) if isinstance(payload, str) else (payload or {})
-	doc = frappe.get_doc(
-		{
-			"doctype": "Nominee",
-			"nominee_name": (data.get("nominee_name") or "").strip(),
-			"dob": data.get("dob") or None,
-			"relation": data.get("relation") or None,
-			"pan": (data.get("pan") or "").strip().upper(),
-			"mobile_no": (data.get("mobile_no") or "").strip(),
-			"email": (data.get("email") or "").strip(),
-		}
-	)
+	doc_dict = {
+		"doctype": "Nominee",
+		"nominee_name": (data.get("nominee_name") or "").strip(),
+		"dob": data.get("dob") or None,
+		"pan": (data.get("pan") or "").strip().upper(),
+		"mobile_no": (data.get("mobile_no") or "").strip(),
+		"email": (data.get("email") or "").strip(),
+	}
+	relationships = list(data.get("relationships") or [])
+	if data.get("client") and data.get("relation"):
+		relationships.append({"client": data["client"], "relation": data["relation"]})
+	if relationships:
+		doc_dict["relationships"] = [
+			{"client": r["client"], "relation": r["relation"]}
+			for r in relationships
+			if r.get("client") and r.get("relation")
+		]
+	doc = frappe.get_doc(doc_dict)
 	doc.insert()
 	return doc.as_dict()
+
+
+@frappe.whitelist(methods=["POST"])
+def upsert_person_relationship(person_type: str, person_name: str, client: str, relation: str):
+	"""Add or update a Client-specific relationship on a Nominee or Family Member."""
+	_check_crm_permission()
+	if person_type not in ("Nominee", "Family Member"):
+		frappe.throw(_("Invalid person type: {0}").format(person_type), frappe.ValidationError)
+	if not frappe.has_permission(person_type, "write"):
+		frappe.throw(_("You do not have permission to update {0}.").format(person_type), frappe.PermissionError)
+	from dhanada.knaps_crm.relation_resolver import (
+		get_person_relationships,
+		upsert_client_person_relationship,
+	)
+
+	upsert_client_person_relationship(person_type, person_name, client, relation)
+	return {"relationships": get_person_relationships(person_type, person_name)}
 
 
 @frappe.whitelist()
@@ -2927,7 +2966,7 @@ def check_nominee_selection(investor_client: str = "", nominee_type: str = "Clie
 	"""Combined check for investment nominee selection: blocks self-nomination and auto-resolves relationship."""
 	_check_crm_permission()
 	from dhanada.knaps_crm.client_sync import is_same_person
-	from dhanada.knaps_crm.relation_resolver import resolve_relationship
+	from dhanada.knaps_crm.relation_resolver import get_person_relationships, resolve_relationship
 
 	if is_same_person(investor_client, nominee_type, nominee_name):
 		return {
@@ -2935,6 +2974,7 @@ def check_nominee_selection(investor_client: str = "", nominee_type: str = "Clie
 			"message": _("An investor cannot be their own nominee. Please select another person."),
 			"found": False,
 			"relation": None,
+			"relationships": get_person_relationships(nominee_type, nominee_name),
 		}
 
 	rel = resolve_relationship(
@@ -2946,6 +2986,7 @@ def check_nominee_selection(investor_client: str = "", nominee_type: str = "Clie
 		"is_self": False,
 		"found": bool(rel.get("found")),
 		"relation": rel.get("relation"),
+		"relationships": get_person_relationships(nominee_type, nominee_name),
 	}
 
 
@@ -3365,7 +3406,10 @@ def _resolve_family_member_nominee(fm_name: str, resolved_relation: str = "") ->
 def _prepare_nominee_entries(client_id: str | None, raw_nominees: list) -> list[dict]:
 	"""Normalize nominee rows, auto-resolve missing relations, default single omitted share to 100%, and validate total == 100%."""
 	from dhanada.knaps_crm.client_sync import validate_no_self_nomination, validate_nominee_shares
-	from dhanada.knaps_crm.relation_resolver import resolve_relationship
+	from dhanada.knaps_crm.relation_resolver import (
+		resolve_relationship,
+		upsert_client_person_relationship,
+	)
 
 	valid_rows = [n for n in (raw_nominees or []) if n.get("nominee_name")]
 	if not valid_rows:
@@ -3381,6 +3425,8 @@ def _prepare_nominee_entries(client_id: str | None, raw_nominees: list) -> list[
 			resolved = resolve_relationship(primary_client=client_id, target_type=n_type, target_name=n_name)
 			if resolved.get("found") and resolved.get("relation"):
 				rel = resolved["relation"]
+		elif rel and client_id and n_type in ("Nominee", "Family Member"):
+			upsert_client_person_relationship(n_type, n_name, client_id, rel)
 
 		if client_id:
 			validate_no_self_nomination(

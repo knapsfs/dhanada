@@ -1226,10 +1226,15 @@ function getNomineePersonOptions(rowIndex) {
 			{ label: "— None / Select Nominee —", value: "" },
 			...(state.nominees || [])
 				.filter((n) => !otherSelectedKeys.has(`Nominee:::${n.name}`))
-				.map((n) => ({
-					label: `${n.nominee_name} (${n.status || "Not a Client"})`,
-					value: n.name,
-				})),
+				.map((n) => {
+					const details = [n.pan, n.mobile_no].filter(Boolean).join(" · ");
+					return {
+						label: details
+							? `${n.nominee_name} (${details})`
+							: `${n.nominee_name} (${n.status || "Not a Client"})`,
+						value: n.name,
+					};
+				}),
 			{
 				type: "custom",
 				key: `add-new-nominee-${rowIndex}`,
@@ -1468,6 +1473,7 @@ async function checkNomineeRowSelection(idx) {
 		} else {
 			row.relationAutoLocked = false;
 		}
+		row.relationships = Array.isArray(res.relationships) ? res.relationships : [];
 	} catch (err) {
 		console.warn("Nominee check failed:", err);
 		row.relationAutoLocked = false;
@@ -1545,6 +1551,7 @@ async function handleCreateInlineNominee() {
 			...newNomineeForm.value,
 			nominee_name: trimmedName,
 			mobile_no: mob,
+			client: form.value.client || undefined,
 		});
 
 		const list = Array.isArray(state.nominees) ? [...state.nominees] : [];
@@ -1554,7 +1561,7 @@ async function handleCreateInlineNominee() {
 				name: created.name,
 				nominee_name: created.nominee_name,
 				status: created.status || "Not a Client",
-				relation: created.relation || "",
+				relationships: created.relationships || [],
 				dob: created.dob || "",
 				pan: created.pan || "",
 				mobile_no: created.mobile_no || "",

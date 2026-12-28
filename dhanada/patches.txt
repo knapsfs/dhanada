@@ -7,4 +7,5 @@ dhanada.patches.add_knaps_crm_module
 dhanada.patches.populate_sif_category
 dhanada.patches.migrate_client_family_to_wms_structure
 dhanada.patches.backfill_client_phone_numbers
+dhanada.patches.migrate_person_relationships
 # Patches added in this section will be executed after doctypes are migrated

@@ -7,9 +7,43 @@ class Nominee(Document):
 	def validate(self):
 		if self.pan:
 			self.pan = self.pan.strip().upper()
+		self._check_duplicate_nominee()
 		from dhanada.knaps_crm.client_sync import sync_record_with_existing_client
+		from dhanada.knaps_crm.relation_resolver import validate_and_sync_person_relationships
 
 		sync_record_with_existing_client(self, "nominee_name")
+		validate_and_sync_person_relationships(self)
+
+	def _check_duplicate_nominee(self):
+		from dhanada.knaps_crm.client_sync import _norm_mobile, _norm_pan, _norm_str
+
+		pan = _norm_pan(self.pan)
+		mob = _norm_mobile(self.mobile_no)
+		name = _norm_str(self.nominee_name)
+		if not pan and not (mob and name):
+			return
+
+		existing = frappe.get_all(
+			"Nominee",
+			filters={"name": ["!=", self.name or ""]},
+			fields=["name", "nominee_name", "pan", "mobile_no"],
+		)
+		for row in existing:
+			row_pan = _norm_pan(row.pan)
+			row_mob = _norm_mobile(row.mobile_no)
+			row_name = _norm_str(row.nominee_name)
+
+			pan_match = bool(pan and row_pan and pan == row_pan)
+			mob_name_match = bool(mob and row_mob and mob == row_mob and name and row_name and name == row_name)
+			if pan_match or mob_name_match:
+				link = frappe.utils.get_link_to_form("Nominee", row.name)
+				frappe.throw(
+					_(
+						"A Nominee with matching identity already exists: {0} ({1}). "
+						"Please reuse the existing Nominee and add a client relationship instead."
+					).format(row.nominee_name, link),
+					frappe.DuplicateEntryError,
+				)
 
 
 @frappe.whitelist()
