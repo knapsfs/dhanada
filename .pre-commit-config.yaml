@@ -39,6 +39,7 @@ repos:
         exclude: |
             (?x)^(
                 dhanada/public/dist/.*|
+                dhanada/public/crm/.*|
                 dhanada/public/knaps/.*|
                 .*node_modules.*|
                 .*boilerplate.*|
@@ -59,6 +60,7 @@ repos:
         exclude: |
             (?x)^(
                 dhanada/public/dist/.*|
+                dhanada/public/crm/.*|
                 dhanada/public/knaps/.*|
                 cypress/.*|
                 .*node_modules.*|

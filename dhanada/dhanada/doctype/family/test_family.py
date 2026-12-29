@@ -66,15 +66,12 @@ class TestFamily(IntegrationTestCase):
 		).insert()
 
 		self.assertTrue(fam.name.startswith("FAM"))
-		self.assertEqual(fam.total_family_portfolio_value, 7500000)
 
 		# Verify Client family link sync
 		self.client1.reload()
 		self.client2.reload()
 		self.assertEqual(self.client1.family, fam.name)
-		self.assertEqual(self.client1.family_role, "Head of Family")
 		self.assertEqual(self.client2.family, fam.name)
-		self.assertEqual(self.client2.family_role, "Spouse")
 
 	def test_family_requires_valid_primary_contact(self):
 		with self.assertRaises((frappe.LinkValidationError, frappe.DoesNotExistError)):

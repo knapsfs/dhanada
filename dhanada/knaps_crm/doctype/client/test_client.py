@@ -3,12 +3,11 @@
 
 import frappe
 from frappe.tests import IntegrationTestCase
-from frappe.tests.utils import FrappeTestCase
 
 from dhanada.knaps_crm.doctype.client.client import Client
 
 
-class TestClient(FrappeTestCase):
+class TestClient(IntegrationTestCase):
 	def setUp(self):
 		frappe.db.delete("Client")
 		frappe.set_user("Administrator")

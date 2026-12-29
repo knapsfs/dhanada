@@ -4,10 +4,10 @@
 import re
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 
 
-class TestFamily(FrappeTestCase):
+class TestFamily(IntegrationTestCase):
 	def setUp(self):
 		frappe.set_user("Administrator")
 		self.test_clients = []

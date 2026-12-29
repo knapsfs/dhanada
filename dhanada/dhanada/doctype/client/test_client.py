@@ -34,7 +34,7 @@ class TestClient(IntegrationTestCase):
 
 		self.assertTrue(client.name.startswith("CL"))
 		self.assertEqual(client.client_name, "Rajesh Kumar")
-		self.assertEqual(client.pan, "ABCDE1234F")
+		self.assertEqual(client.pan, "ABCPE1234F")
 		self.assertEqual(client.onboarding_date, frappe.utils.today())
 
 	def test_individual_client_requires_first_name(self):
@@ -51,15 +51,28 @@ class TestClient(IntegrationTestCase):
 			client.insert()
 
 	def test_create_organization_client_success(self):
+		ubo = frappe.get_doc(
+			{
+				"doctype": "Client",
+				"client_type": "Individual",
+				"first_name": "Org",
+				"last_name": "UBO",
+				"email": "org.ubo@acmecapital.com",
+				"mobile_no": "9876543218",
+				"pan": "ORGPA1234B",
+			}
+		).insert()
 		client = frappe.get_doc(
 			{
 				"doctype": "Client",
 				"client_type": "Organization",
+				"classification": "Private Limited Company",
 				"client_name": "Acme Capital Advisors LLP",
 				"email": "contact@acmecapital.com",
 				"mobile_no": "+919876543211",
 				"pan": "AAACA1234B",
 				"client_status": "Active",
+				"ubos": [{"ubo": ubo.name}],
 			}
 		)
 		client.insert()
@@ -117,7 +130,8 @@ class TestClient(IntegrationTestCase):
 				"first_name": "Client",
 				"last_name": "One",
 				"email": "one@example.com",
-				"pan": "ABCDE5678G",
+				"mobile_no": "9876500201",
+				"pan": "ABCPE5678G",
 			}
 		)
 		client1.insert()
@@ -129,7 +143,8 @@ class TestClient(IntegrationTestCase):
 				"first_name": "Client",
 				"last_name": "Two",
 				"email": "two@example.com",
-				"pan": "abcde5678g",  # Case-insensitive duplicate
+				"mobile_no": "9876500202",
+				"pan": "abcpe5678g",  # Case-insensitive duplicate
 			}
 		)
 		with self.assertRaises(frappe.DuplicateEntryError):

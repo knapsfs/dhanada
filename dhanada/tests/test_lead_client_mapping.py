@@ -6,7 +6,7 @@ import os
 from datetime import timedelta
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 from frappe.utils import now_datetime, nowdate
 
 from dhanada.crm_api import (
@@ -27,7 +27,7 @@ from dhanada.whatsapp_adapter import (
 WHATSAPP_ENABLED = bool(os.environ.get("WHATSAPP_ACCESS_TOKEN"))
 
 
-class TestLeadClientMapping(FrappeTestCase):
+class TestLeadClientMapping(IntegrationTestCase):
 	def setUp(self):
 		if not WHATSAPP_ENABLED:
 			self.skipTest("WhatsApp credentials not configured")

@@ -4,7 +4,7 @@
 import json
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 
 from dhanada.api import create_chatbot_lead, create_website_lead, submit_risk_profile
 from dhanada.sif.conversation_service import (
@@ -15,7 +15,7 @@ from dhanada.sif.conversation_service import (
 )
 
 
-class TestLeadIntake(FrappeTestCase):
+class TestLeadIntake(IntegrationTestCase):
 	def setUp(self):
 		frappe.set_user("Administrator")
 		# Reset form_dict and local request
