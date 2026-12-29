@@ -1,0 +1,142 @@
+{
+ "actions": [],
+ "autoname": "autoincrement",
+ "creation": "2025-08-02 16:36:57.248485",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "investment_type",
+  "column_break_ydor",
+  "investment",
+  "section_break_tifa",
+  "type",
+  "bank",
+  "account_number",
+  "column_break_xtcr",
+  "payment_date",
+  "number",
+  "column_break_vaok",
+  "amount",
+  "currency"
+ ],
+ "fields": [
+  {
+   "fieldname": "bank",
+   "fieldtype": "Link",
+   "label": "Bank",
+   "mandatory_depends_on": "eval:doc.type == \"Cheque\"",
+   "options": "Bank"
+  },
+  {
+   "fetch_from": "bank.account_number",
+   "fieldname": "account_number",
+   "fieldtype": "Data",
+   "label": "Account Number"
+  },
+  {
+   "fieldname": "column_break_xtcr",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "payment_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Date",
+   "mandatory_depends_on": "eval:doc.type == \"Cheque\""
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "label": "Amount",
+   "options": "currency"
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "column_break_vaok",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "number",
+   "fieldtype": "Data",
+   "label": "Number",
+   "mandatory_depends_on": "eval:doc.type == \"Cheque\"",
+   "placeholder": "If type cheque, enter cheque number"
+  },
+  {
+   "fieldname": "type",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Type",
+   "options": "Payment Type",
+   "reqd": 1
+  },
+  {
+   "fieldname": "investment_type",
+   "fieldtype": "Link",
+   "label": "Investment Type",
+   "link_filters": "[[\"DocType\",\"name\",\"in\",[\"Fixed Investment\",\"Post Office Investment\",\"MF Transaction\",\"Insurance Policy\"]]]",
+   "options": "DocType",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_ydor",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "investment",
+   "fieldtype": "Dynamic Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Investment",
+   "options": "investment_type",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_break_tifa",
+   "fieldtype": "Section Break"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-10-10 12:23:54.910840",
+ "modified_by": "Administrator",
+ "module": "Knaps CRM",
+ "name": "Payment",
+ "naming_rule": "Autoincrement",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Sales User",
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "show_title_field_in_link": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "type",
+ "track_changes": 1,
+ "track_seen": 1
+}

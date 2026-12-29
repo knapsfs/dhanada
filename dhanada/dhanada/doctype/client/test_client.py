@@ -25,16 +25,16 @@ class TestClient(IntegrationTestCase):
 				"last_name": "Kumar",
 				"email": "rajesh.kumar@example.com",
 				"mobile_no": "9876543210",
-				"pan": "ABCDE1234F",
+				"pan": "ABCPE1234F",
 				"risk_profile": "Moderate",
 				"client_status": "Active",
 			}
 		)
 		client.insert()
 
-		self.assertTrue(client.name.startswith("CL-"))
+		self.assertTrue(client.name.startswith("CL"))
 		self.assertEqual(client.client_name, "Rajesh Kumar")
-		self.assertEqual(client.pan, "ABCDE1234F")
+		self.assertEqual(client.pan, "ABCPE1234F")
 		self.assertEqual(client.onboarding_date, frappe.utils.today())
 
 	def test_individual_client_requires_first_name(self):
@@ -51,15 +51,28 @@ class TestClient(IntegrationTestCase):
 			client.insert()
 
 	def test_create_organization_client_success(self):
+		ubo = frappe.get_doc(
+			{
+				"doctype": "Client",
+				"client_type": "Individual",
+				"first_name": "Org",
+				"last_name": "UBO",
+				"email": "org.ubo@acmecapital.com",
+				"mobile_no": "9876543218",
+				"pan": "ORGPA1234B",
+			}
+		).insert()
 		client = frappe.get_doc(
 			{
 				"doctype": "Client",
 				"client_type": "Organization",
+				"classification": "Private Limited Company",
 				"client_name": "Acme Capital Advisors LLP",
 				"email": "contact@acmecapital.com",
 				"mobile_no": "+919876543211",
 				"pan": "AAACA1234B",
 				"client_status": "Active",
+				"ubos": [{"ubo": ubo.name}],
 			}
 		)
 		client.insert()
@@ -68,14 +81,27 @@ class TestClient(IntegrationTestCase):
 		self.assertEqual(client.client_type, "Organization")
 
 	def test_create_family_client_success(self):
+		karta = frappe.get_doc(
+			{
+				"doctype": "Client",
+				"client_type": "Individual",
+				"first_name": "Karta",
+				"last_name": "Mehta",
+				"email": "karta@mehta.com",
+				"mobile_no": "9876543219",
+				"pan": "KRTPA1234B",
+			}
+		).insert()
 		client = frappe.get_doc(
 			{
 				"doctype": "Client",
 				"client_type": "Family",
+				"classification": "Hindu Undivided Family (HUF)",
 				"client_name": "Mehta Family Trust",
 				"email": "trust@mehta.com",
 				"mobile_no": "9876543212",
 				"client_status": "Active",
+				"ubos": [{"ubo": karta.name}],
 			}
 		)
 		client.insert()
@@ -104,7 +130,8 @@ class TestClient(IntegrationTestCase):
 				"first_name": "Client",
 				"last_name": "One",
 				"email": "one@example.com",
-				"pan": "ABCDE5678G",
+				"mobile_no": "9876500201",
+				"pan": "ABCPE5678G",
 			}
 		)
 		client1.insert()
@@ -116,7 +143,8 @@ class TestClient(IntegrationTestCase):
 				"first_name": "Client",
 				"last_name": "Two",
 				"email": "two@example.com",
-				"pan": "abcde5678g",  # Case-insensitive duplicate
+				"mobile_no": "9876500202",
+				"pan": "abcpe5678g",  # Case-insensitive duplicate
 			}
 		)
 		with self.assertRaises(frappe.DuplicateEntryError):

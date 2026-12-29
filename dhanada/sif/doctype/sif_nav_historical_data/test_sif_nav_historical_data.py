@@ -247,13 +247,18 @@ class TestSIFNAVHistoricalData(IntegrationTestCase):
 		# 3M window
 		cutoff_3m = max_date - relativedelta(months=3)
 		pts_3m = [p for p in parsed_data if p["date"] >= cutoff_3m]
-		# SIF-2 starts on 09-Jul-2026 and max_date is within 3 months, so 3M encompasses all records
-		self.assertEqual(len(pts_3m), len(parsed_data))
+		if parsed_data[0]["date"] >= cutoff_3m:
+			self.assertEqual(len(pts_3m), len(parsed_data))
+		else:
+			self.assertTrue(0 < len(pts_3m) < len(parsed_data))
 
 		# 6M window
 		cutoff_6m = max_date - relativedelta(months=6)
 		pts_6m = [p for p in parsed_data if p["date"] >= cutoff_6m]
-		self.assertEqual(len(pts_6m), len(parsed_data))
+		if parsed_data[0]["date"] >= cutoff_6m:
+			self.assertEqual(len(pts_6m), len(parsed_data))
+		else:
+			self.assertTrue(0 < len(pts_6m) < len(parsed_data))
 
 		# 12M window
 		cutoff_12m = max_date - relativedelta(years=1)

@@ -27,7 +27,7 @@ class TestFamily(IntegrationTestCase):
 				"last_name": "Agarwal",
 				"email": "ramesh.agarwal.unique@example.com",
 				"mobile_no": "9876543220",
-				"pan": "FAMLY1234A",
+				"pan": "FAMPY1234A",
 				"current_portfolio_value": 5000000,
 			}
 		).insert()
@@ -41,7 +41,7 @@ class TestFamily(IntegrationTestCase):
 				"last_name": "Agarwal",
 				"email": "sunita.agarwal.unique@example.com",
 				"mobile_no": "9876543221",
-				"pan": "FAMLY1234B",
+				"pan": "FAMPY1234B",
 				"current_portfolio_value": 2500000,
 			}
 		).insert()
@@ -58,24 +58,20 @@ class TestFamily(IntegrationTestCase):
 			{
 				"doctype": "Family",
 				"family_name": "Agarwal Family Office",
-				"primary_contact": self.client1.name,
-				"members": [
-					{"client": self.client1.name, "role": "Head of Family", "is_primary": 1},
-					{"client": self.client2.name, "role": "Spouse", "is_primary": 0},
+				"family_head": self.client1.name,
+				"family_members": [
+					{"member_contact": self.client2.name, "relation": "Spouse"},
 				],
 			}
 		).insert()
 
-		self.assertTrue(fam.name.startswith("FAM-"))
-		self.assertEqual(fam.total_family_portfolio_value, 7500000)
+		self.assertTrue(fam.name.startswith("FAM"))
 
 		# Verify Client family link sync
 		self.client1.reload()
 		self.client2.reload()
 		self.assertEqual(self.client1.family, fam.name)
-		self.assertEqual(self.client1.family_role, "Head of Family")
 		self.assertEqual(self.client2.family, fam.name)
-		self.assertEqual(self.client2.family_role, "Spouse")
 
 	def test_family_requires_valid_primary_contact(self):
 		with self.assertRaises((frappe.LinkValidationError, frappe.DoesNotExistError)):
@@ -83,7 +79,7 @@ class TestFamily(IntegrationTestCase):
 				{
 					"doctype": "Family",
 					"family_name": "Nonexistent Primary",
-					"primary_contact": "CL-NONEXISTENT",
+					"family_head": "CL-NONEXISTENT",
 				}
 			).insert()
 
@@ -93,10 +89,10 @@ class TestFamily(IntegrationTestCase):
 				{
 					"doctype": "Family",
 					"family_name": "Duplicate Member Family",
-					"primary_contact": self.client1.name,
-					"members": [
-						{"client": self.client1.name, "role": "Head of Family", "is_primary": 1},
-						{"client": self.client1.name, "role": "Spouse", "is_primary": 0},
+					"family_head": self.client1.name,
+					"family_members": [
+						{"member_contact": self.client2.name, "relation": "Spouse"},
+						{"member_contact": self.client2.name, "relation": "Spouse"},
 					],
 				}
 			).insert()

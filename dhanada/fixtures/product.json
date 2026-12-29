@@ -1,0 +1,79 @@
+[
+ {
+  "docstatus": 0,
+  "doctype": "Product",
+  "modified": "2025-11-07 14:04:48.316176",
+  "name": "MFD Software",
+  "product_name": "MFD Software"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Product",
+  "modified": "2025-12-02 12:03:46.416822",
+  "name": "54EC BONDS",
+  "product_name": "54EC BONDS"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Product",
+  "modified": "2025-08-19 14:01:41.870860",
+  "name": "DEMAT",
+  "product_name": "DEMAT"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Product",
+  "modified": "2025-08-19 14:03:41.420557",
+  "name": "Mutual Fund",
+  "product_name": "Mutual Fund"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Product",
+  "modified": "2025-08-19 14:03:48.967603",
+  "name": "Insurance",
+  "product_name": "Insurance"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Product",
+  "modified": "2025-08-19 14:03:59.232592",
+  "name": "National Pension Scheme",
+  "product_name": "National Pension Scheme"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Product",
+  "modified": "2025-08-19 14:04:23.077805",
+  "name": "Fixed Income",
+  "product_name": "Fixed Income"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Product",
+  "modified": "2025-08-21 14:57:44.795181",
+  "name": "Small Savings Schemes",
+  "product_name": "Small Savings Schemes"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Product",
+  "modified": "2025-09-29 22:38:20.929607",
+  "name": "Specialized Investment Funds",
+  "product_name": "Specialized Investment Funds"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Product",
+  "modified": "2025-09-29 22:38:43.757138",
+  "name": "Portfolio Management Services",
+  "product_name": "Portfolio Management Services"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Product",
+  "modified": "2025-09-29 22:39:01.099088",
+  "name": "Alternate Investment Funds",
+  "product_name": "Alternate Investment Funds"
+ }
+]

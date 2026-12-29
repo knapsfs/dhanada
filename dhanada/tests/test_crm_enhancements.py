@@ -312,6 +312,7 @@ class TestCrmEnhancements(IntegrationTestCase):
 				"client_name": "Test Client",
 				"mobile_no": "9876543218",
 				"email": "remark.client@example.com",
+				"pan": "RMKPA1234Z",
 				"client_status": "Active",
 			}
 		)

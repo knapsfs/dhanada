@@ -58,7 +58,7 @@ class TestEmailAssociation(IntegrationTestCase):
 
 	def test_02_unique_client_match(self):
 		"""Verify incoming email matches a unique Client."""
-		client_email = "test_email_assoc_client1@example.com"
+		client_email = f"test_email_assoc_client1_{frappe.generate_hash(length=6)}@example.com"
 		client = frappe.get_doc(
 			{
 				"doctype": "Client",
@@ -408,16 +408,12 @@ class TestEmailAssociation(IntegrationTestCase):
 			}
 		).insert(ignore_permissions=True)
 
-		with unittest.mock.patch(
-			"frappe.email.doctype.email_queue.email_queue.EmailQueue.send",
-			return_value=None,
-		):
-			res = send_crm_email(
-				doctype="Lead",
-				name=lead.name,
-				subject="SIF Investment Strategy Discussion",
-				content="Hello from KNAPS CRM. Here are your requested investment documents.",
-			)
+		res = send_crm_email(
+			doctype="Lead",
+			name=lead.name,
+			subject="SIF Investment Strategy Discussion",
+			content="Hello from KNAPS CRM. Here are your requested investment documents.",
+		)
 
 		self.assertEqual(res["status"], "success")
 		self.assertIsNotNone(res["communication"])

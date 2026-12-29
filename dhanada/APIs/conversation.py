@@ -14,7 +14,7 @@ from dhanada.utils.rate_limiter import rate_limit
 
 
 # Conversation me lead ki details aur contact information link karta hai.
-@frappe.whitelist(allow_guest=True, methods=["POST"])  # nosemgrep: guest-whitelisted-method
+@frappe.whitelist(allow_guest=True, rate_limit=None, methods=["POST"])  # nosemgrep: guest-whitelisted-method
 @rate_limit(limit=20, seconds=60, ip_based=True, methods="POST")
 def associate_lead_to_conversation(
 	conversation_id: str | None = None,
@@ -97,7 +97,7 @@ def associate_lead_to_conversation(
 
 
 # Chatbot message ko conversation document me persist karta hai.
-@frappe.whitelist(allow_guest=True, methods=["POST"])  # nosemgrep: guest-whitelisted-method
+@frappe.whitelist(allow_guest=True, rate_limit=None, methods=["POST"])  # nosemgrep: guest-whitelisted-method
 @rate_limit(limit=120, seconds=60, ip_based=True, methods="POST")
 def save_chat_message(
 	conversation_id: str | None = None,
@@ -206,7 +206,7 @@ def save_chat_message(
 
 
 # Active conversation ka context summary update karta hai.
-@frappe.whitelist(allow_guest=True, methods=["POST"])  # nosemgrep: guest-whitelisted-method
+@frappe.whitelist(allow_guest=True, rate_limit=None, methods=["POST"])  # nosemgrep: guest-whitelisted-method
 @rate_limit(limit=120, seconds=60, ip_based=True, methods="POST")
 def update_chatbot_context(
 	conversation_id: str | None = None,

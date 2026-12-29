@@ -62,13 +62,16 @@ from dhanada.APIs.sitemap import get_sitemap_xml
 
 # Website testimonials laata hai.
 from dhanada.APIs.testimonials import get_testimonials
+from dhanada.appointment_api import get_appointment_details, get_available_slots
 
 __all__ = [
 	"associate_lead_to_conversation",
 	"chatbot_response",
 	"create_chatbot_lead",
 	"create_website_lead",
+	"get_appointment_details",
 	"get_author_profile",
+	"get_available_slots",
 	"get_blog_categories",
 	"get_blog_post_details",
 	"get_blog_posts",

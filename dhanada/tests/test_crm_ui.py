@@ -13,21 +13,17 @@ class TestCRMUI(IntegrationTestCase):
 
 	def test_workspace_exists_and_configured(self):
 		"""
-		Verify KNAPS CRM Desk Workspace exists, is public, and is mapped to module Dhanada.
+		Verify KNAPS CRM Desk Workspace exists, is public, and is mapped to module Knaps CRM.
 		"""
 		self.assertTrue(frappe.db.exists("Workspace", "KNAPS CRM"))
 		ws = frappe.get_doc("Workspace", "KNAPS CRM")
 		self.assertEqual(ws.title, "KNAPS CRM")
-		self.assertEqual(ws.module, "Dhanada")
+		self.assertEqual(ws.module, "Knaps CRM")
 		self.assertEqual(ws.public, 1)
 
 		# Verify shortcuts
 		shortcut_labels = [s.label for s in ws.shortcuts]
 		expected_shortcuts = [
-			"Create Lead",
-			"Create Client",
-			"Create Task",
-			"Create Renewal",
 			"Leads",
 			"Clients",
 			"Families",
@@ -150,7 +146,7 @@ class TestCRMUI(IntegrationTestCase):
 			card = frappe.get_doc("Number Card", name)
 			self.assertEqual(card.document_type, doctype)
 			self.assertEqual(card.function, fn)
-			self.assertEqual(card.module, "Dhanada")
+			self.assertEqual(card.module, "Knaps CRM")
 
 	def test_lead_and_client_links_configured(self):
 		"""
@@ -177,7 +173,7 @@ class TestCRMUI(IntegrationTestCase):
 		apps_screen = frappe.get_hooks("add_to_apps_screen", app_name="dhanada")
 		crm_hook = next((a for a in apps_screen if a.get("title") == "KNAPS CRM"), None)
 		self.assertIsNotNone(crm_hook, "KNAPS CRM must be configured in add_to_apps_screen")
-		self.assertEqual(crm_hook.get("route"), "/desk/knaps-crm")
+		self.assertEqual(crm_hook.get("route"), "/knaps-crm")
 		self.assertEqual(crm_hook.get("logo"), "/assets/dhanada/images/CRM.jpg")
 
 		# 2. Verify Desktop Icon in database
@@ -188,7 +184,7 @@ class TestCRMUI(IntegrationTestCase):
 		self.assertEqual(icon.label, "KNAPS CRM")
 		self.assertEqual(icon.icon_type, "App")
 		self.assertEqual(icon.link_type, "External")
-		self.assertEqual(icon.link, "/desk/knaps-crm")
+		self.assertEqual(icon.link, "/knaps-crm")
 		self.assertEqual(icon.logo_url, "/assets/dhanada/images/CRM.jpg")
 		self.assertEqual(icon.app, "dhanada")
 		self.assertEqual(icon.hidden, 0)
@@ -207,10 +203,10 @@ class TestCRMUI(IntegrationTestCase):
 		self.assertNotIn("KNAPS CRM", dhanada_app["workspaces"])
 		crm_app = next(a for a in test_bootinfo.app_data if a["app_name"] == "knaps_crm")
 		self.assertEqual(crm_app["app_title"], "KNAPS CRM")
-		self.assertEqual(crm_app["app_route"], "/desk/knaps-crm")
+		self.assertEqual(crm_app["app_route"], "/knaps-crm")
 		self.assertEqual(crm_app["app_logo_url"], "/assets/dhanada/images/CRM.jpg")
 
 		# Verify desktop_icons updated
 		crm_desk_icon = next(d for d in test_bootinfo.desktop_icons if d["label"] == "KNAPS CRM")
-		self.assertEqual(crm_desk_icon["link"], "/desk/knaps-crm")
+		self.assertEqual(crm_desk_icon["link"], "/knaps-crm")
 		self.assertEqual(crm_desk_icon["logo_url"], "/assets/dhanada/images/CRM.jpg")

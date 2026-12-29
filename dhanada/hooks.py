@@ -18,6 +18,12 @@ add_to_apps_screen = [
 		"name": "knaps_crm",
 		"logo": "/assets/dhanada/images/CRM.jpg",
 		"title": "KNAPS CRM",
+		"route": "/knaps-crm",
+	},
+	{
+		"name": "knaps_workspace",
+		"logo": "/assets/dhanada/images/CRM.jpg",
+		"title": "KNAPS Workspace",
 		"route": "/desk/knaps-crm",
 	},
 ]
@@ -45,7 +51,7 @@ required_apps = []
 
 # include js, css files in header of desk.html
 # app_include_css = "/assets/dhanada/css/dhanada.css"
-# app_include_js = "/assets/dhanada/js/dhanada.js"
+app_include_js = "/assets/dhanada/js/nominee_entry.js"
 
 # include js, css files in header of web template
 web_include_css = "/assets/dhanada/css/knaps_login.css"
@@ -108,10 +114,8 @@ website_route_rules = [
 	{"from_route": "/fixed-income-products", "to_route": "knaps"},
 	{"from_route": "/nps", "to_route": "knaps"},
 	{"from_route": "/national-pension-system", "to_route": "knaps"},
-	{"from_route": "/knaps-crm", "to_route": "knaps"},
-	{"from_route": "/knaps-crm/<path:app_path>", "to_route": "knaps"},
-	# {"from_route": "/crm", "to_route": "knaps"},
-	# {"from_route": "/crm/<path:app_path>", "to_route": "knaps"},
+	{"from_route": "/knaps-crm", "to_route": "knaps_crm"},
+	{"from_route": "/knaps-crm/<path:app_path>", "to_route": "knaps_crm"},
 	{"from_route": "/forms", "to_route": "knaps"},
 	{"from_route": "/forms/<path:app_path>", "to_route": "knaps"},
 ]
@@ -203,11 +207,28 @@ get_desktop_icons = "dhanada.config.desktop.get_data"
 # Document Events
 # ---------------
 # Hook on document methods and events
-# Advanced CRM communication hooks (Email Queue, Communication, WhatsApp)
-# are reserved for the feat/crm branch.
 doc_events = {
+	"Email Queue": {
+		"on_update": "dhanada.lifecycle.api.on_email_queue_update",
+		"after_insert": "dhanada.email_association.capture_outgoing_email_queue",
+	},
+	"Communication": {
+		"before_insert": "dhanada.email_association.link_communication_to_crm_record",
+	},
 	"WA Message": {
 		"before_insert": "dhanada.whatsapp_adapter.match_and_link_inbound_message",
+	},
+	"Client": {
+		"before_insert": "dhanada.knaps_crm.party_resolver.resolve_or_create_party",
+	},
+	"Nominee": {
+		"before_insert": "dhanada.knaps_crm.party_resolver.resolve_or_create_party",
+	},
+	"Family Member": {
+		"before_insert": "dhanada.knaps_crm.party_resolver.resolve_or_create_party",
+	},
+	"Beneficiary": {
+		"before_insert": "dhanada.knaps_crm.party_resolver.resolve_or_create_party",
 	},
 }
 
@@ -215,6 +236,9 @@ doc_events = {
 # ---------------
 
 scheduler_events = {
+	"daily": [
+		"dhanada.tasks.daily.update_po_investment_in_rd_account",
+	],
 	"cron": {
 		"0 12 * * *": [
 			"dhanada.scheduler.sync_nav_data.sync_nav_data",
@@ -328,6 +352,16 @@ fixtures = [
 	"Workflow",
 	"Workflow State",
 	"Category",
+	"Relation",
+	"Client Type",
+	"Client Classification",
+	"Holding Type",
+	"Service Type",
+	"Payment Type",
+	"Insurance Type",
+	"Product",
+	"Product Provider",
+	"PO Scheme Info",
 	{
 		"dt": "SIF Investment Strategy Subcategory",
 		"filters": [

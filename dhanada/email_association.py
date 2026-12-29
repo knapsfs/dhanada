@@ -63,7 +63,7 @@ def find_matching_crm_record(email_address: str | None) -> tuple[str | None, str
 		"""
 		SELECT name
 		FROM `tabClient`
-		WHERE LOWER(TRIM(email)) = %s
+		WHERE LOWER(TRIM(primary_email)) = %s
 		""",
 		(norm,),
 		as_dict=True,

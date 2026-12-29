@@ -1,0 +1,95 @@
+{
+ "actions": [],
+ "autoname": "format:CML-{YYYY}-{#####}",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "primary_client",
+  "merged_client",
+  "status",
+  "merged_by",
+  "merged_on",
+  "demerged_by",
+  "demerged_on",
+  "snapshot_json"
+ ],
+ "fields": [
+  {
+   "fieldname": "primary_client",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Primary Client",
+   "options": "Client",
+   "reqd": 1
+  },
+  {
+   "fieldname": "merged_client",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Merged Client",
+   "options": "Client",
+   "reqd": 1
+  },
+  {
+   "default": "Merged",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "Merged\nDemerged"
+  },
+  {
+   "fieldname": "merged_by",
+   "fieldtype": "Link",
+   "label": "Merged By",
+   "options": "User"
+  },
+  {
+   "fieldname": "merged_on",
+   "fieldtype": "Datetime",
+   "label": "Merged On"
+  },
+  {
+   "fieldname": "demerged_by",
+   "fieldtype": "Link",
+   "label": "Demerged By",
+   "options": "User"
+  },
+  {
+   "fieldname": "demerged_on",
+   "fieldtype": "Datetime",
+   "label": "Demerged On"
+  },
+  {
+   "fieldname": "snapshot_json",
+   "fieldtype": "Long Text",
+   "label": "Snapshot JSON"
+  }
+ ],
+ "istable": 0,
+ "module": "Knaps CRM",
+ "name": "Client Merge Log",
+ "naming_rule": "Expression",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Sales User",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Sales Manager",
+   "write": 1
+  }
+ ],
+ "track_changes": 1
+}

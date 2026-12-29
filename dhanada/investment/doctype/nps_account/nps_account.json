@@ -1,0 +1,129 @@
+{
+ "actions": [],
+ "autoname": "format:NPS-{YYYY}-{#####}",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "client",
+  "pran",
+  "tier",
+  "pfm",
+  "investment_choice",
+  "auto_choice_lifecycle",
+  "contribution_amount",
+  "opening_date",
+  "status",
+  "nominees"
+ ],
+ "fields": [
+  {
+   "fieldname": "client",
+   "fieldtype": "Link",
+   "label": "Client",
+   "options": "Client",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "pran",
+   "fieldtype": "Data",
+   "label": "PRAN",
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "tier",
+   "fieldtype": "Select",
+   "label": "Tier",
+   "options": "Tier I\nTier II\nBoth",
+   "default": "Tier I",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "pfm",
+   "fieldtype": "Data",
+   "label": "Pension Fund Manager (PFM)"
+  },
+  {
+   "fieldname": "investment_choice",
+   "fieldtype": "Select",
+   "label": "Investment Choice",
+   "options": "Active Choice\nAuto Choice",
+   "default": "Auto Choice"
+  },
+  {
+   "fieldname": "auto_choice_lifecycle",
+   "fieldtype": "Select",
+   "label": "Auto Choice Lifecycle",
+   "options": "\nLC75\nLC50\nLC25",
+   "depends_on": "eval:doc.investment_choice==\"Auto Choice\""
+  },
+  {
+   "fieldname": "contribution_amount",
+   "fieldtype": "Currency",
+   "label": "Contribution Amount",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "opening_date",
+   "fieldtype": "Date",
+   "label": "Opening Date"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Active\nFrozen\nClosed",
+   "default": "Active",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "nominees",
+   "fieldtype": "Table",
+   "label": "Nominees",
+   "options": "Nominee Entry"
+  }
+ ],
+ "istable": 0,
+ "module": "Investment",
+ "name": "NPS Account",
+ "naming_rule": "Expression",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "track_changes": 1
+}

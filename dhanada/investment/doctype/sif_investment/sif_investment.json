@@ -1,0 +1,149 @@
+{
+ "actions": [],
+ "autoname": "format:SIF-{YYYY}-{#####}",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "client",
+  "scheme_plan",
+  "amc",
+  "folio_number",
+  "plan_type",
+  "option_type",
+  "holding_type",
+  "broker_name",
+  "investment_amount",
+  "investment_date",
+  "status",
+  "holders",
+  "nominees"
+ ],
+ "fields": [
+  {
+   "fieldname": "client",
+   "fieldtype": "Link",
+   "label": "Client",
+   "options": "Client",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "scheme_plan",
+   "fieldtype": "Link",
+   "label": "SIF Scheme Plan",
+   "options": "SIF Scheme Plan",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "amc",
+   "fieldtype": "Link",
+   "label": "AMC",
+   "options": "Product Provider"
+  },
+  {
+   "fieldname": "folio_number",
+   "fieldtype": "Data",
+   "label": "Folio Number",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "plan_type",
+   "fieldtype": "Select",
+   "label": "Plan",
+   "options": "Regular\nDirect",
+   "default": "Regular"
+  },
+  {
+   "fieldname": "option_type",
+   "fieldtype": "Select",
+   "label": "Option",
+   "options": "Growth\nIDCW",
+   "default": "Growth"
+  },
+  {
+   "fieldname": "holding_type",
+   "fieldtype": "Link",
+   "label": "Holding Type",
+   "options": "Holding Type"
+  },
+  {
+   "fieldname": "broker_name",
+   "fieldtype": "Link",
+   "label": "Broker",
+   "options": "Broker"
+  },
+  {
+   "fieldname": "investment_amount",
+   "fieldtype": "Currency",
+   "label": "Investment Amount",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "investment_date",
+   "fieldtype": "Date",
+   "label": "Investment Date"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Active\nRedeemed\nClosed",
+   "default": "Active",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "holders",
+   "fieldtype": "Table",
+   "label": "Holders",
+   "options": "Investment Holder"
+  },
+  {
+   "fieldname": "nominees",
+   "fieldtype": "Table",
+   "label": "Nominees",
+   "options": "Nominee Entry"
+  }
+ ],
+ "istable": 0,
+ "module": "Investment",
+ "name": "SIF Investment",
+ "naming_rule": "Expression",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "track_changes": 1
+}

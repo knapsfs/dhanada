@@ -1,0 +1,140 @@
+{
+ "actions": [],
+ "autoname": "format:AIF-{YYYY}-{#####}",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "client",
+  "provider",
+  "fund_name",
+  "aif_category",
+  "holding_type",
+  "commitment_amount",
+  "drawdown_amount",
+  "current_value",
+  "commitment_date",
+  "status",
+  "holders",
+  "nominees"
+ ],
+ "fields": [
+  {
+   "fieldname": "client",
+   "fieldtype": "Link",
+   "label": "Client",
+   "options": "Client",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "provider",
+   "fieldtype": "Link",
+   "label": "Fund Manager / Provider",
+   "options": "Product Provider",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "fund_name",
+   "fieldtype": "Data",
+   "label": "AIF Fund / Scheme Name",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "aif_category",
+   "fieldtype": "Select",
+   "label": "AIF Category",
+   "options": "Category I\nCategory II\nCategory III",
+   "default": "Category II"
+  },
+  {
+   "fieldname": "holding_type",
+   "fieldtype": "Link",
+   "label": "Holding Type",
+   "options": "Holding Type"
+  },
+  {
+   "fieldname": "commitment_amount",
+   "fieldtype": "Currency",
+   "label": "Commitment Amount",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "drawdown_amount",
+   "fieldtype": "Currency",
+   "label": "Drawdown Amount"
+  },
+  {
+   "fieldname": "current_value",
+   "fieldtype": "Currency",
+   "label": "Current Value"
+  },
+  {
+   "fieldname": "commitment_date",
+   "fieldtype": "Date",
+   "label": "Commitment Date"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Active\nExited\nClosed",
+   "default": "Active",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "holders",
+   "fieldtype": "Table",
+   "label": "Holders",
+   "options": "Investment Holder"
+  },
+  {
+   "fieldname": "nominees",
+   "fieldtype": "Table",
+   "label": "Nominees",
+   "options": "Nominee Entry"
+  }
+ ],
+ "istable": 0,
+ "module": "Investment",
+ "name": "AIF Investment",
+ "naming_rule": "Expression",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "track_changes": 1
+}

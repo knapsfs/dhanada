@@ -420,8 +420,8 @@ def generate_form_workflow_link(
 		"full_name": full_name,
 		"first_name": rec.get("first_name") or "",
 		"last_name": rec.get("last_name") or "",
-		"email": (rec.get("email") or "").strip().lower(),
-		"mobile_no": normalize_mobile(rec.get("mobile_no")),
+		"email": (rec.get("primary_email") or rec.get("email") or "").strip().lower(),
+		"mobile_no": normalize_mobile(rec.get("primary_mobile") or rec.get("mobile_no")),
 		"alternate_mobile_no": normalize_mobile(rec.get("alternate_mobile_no")),
 		"pan": rec.get("pan") or "",
 		"dob": str(rec.get("dob")) if rec.get("dob") else "",
@@ -540,7 +540,7 @@ def send_form_workflow_email(token: str, custom_message: str | None = None):
 # ============================================================================
 
 
-@frappe.whitelist(allow_guest=True)  # nosemgrep: guest-whitelisted-method - public token verification
+@frappe.whitelist(allow_guest=True, rate_limit=None, methods=["GET"])  # fmt: skip  # nosemgrep: guest-whitelisted-method
 def get_public_form_context(token: str):
 	"""
 	Validates token and returns allowed prefill data, workflow type, and questions.
@@ -612,7 +612,7 @@ def get_public_form_context(token: str):
 	}
 
 
-@frappe.whitelist(allow_guest=True, methods=["POST"])  # fmt: skip # nosemgrep: guest-whitelisted-method - token authenticated draft save
+@frappe.whitelist(allow_guest=True, rate_limit=None, methods=["POST"])  # fmt: skip  # nosemgrep: guest-whitelisted-method
 def save_form_progress(token: str, payload: dict | str | None = None):
 	"""
 	Saves partial draft progress so the customer can resume later.
@@ -674,7 +674,7 @@ def save_form_progress(token: str, payload: dict | str | None = None):
 	return {"success": True, "message": _("Progress saved.")}
 
 
-@frappe.whitelist(allow_guest=True, methods=["POST"])  # fmt: skip # nosemgrep: guest-whitelisted-method - token authenticated bank proof upload
+@frappe.whitelist(allow_guest=True, rate_limit=None, methods=["POST"])  # fmt: skip  # nosemgrep: guest-whitelisted-method
 def upload_bank_proof(token: str | None = None):
 	"""
 	Handles bank proof document upload (cancelled cheque or passbook).
@@ -730,7 +730,7 @@ def upload_bank_proof(token: str | None = None):
 	}
 
 
-@frappe.whitelist(allow_guest=True)  # nosemgrep: guest-whitelisted-method - public read-only IFSC lookup
+@frappe.whitelist(allow_guest=True, rate_limit=None, methods=["GET"])  # fmt: skip  # nosemgrep: guest-whitelisted-method
 def lookup_ifsc(ifsc_code: str):
 	"""
 	Helper lookup service for IFSC codes. Returns bank and branch details.
@@ -765,8 +765,8 @@ def lookup_ifsc(ifsc_code: str):
 # ============================================================================
 
 
-@frappe.whitelist(allow_guest=True, methods=["POST"])  # fmt: skip # nosemgrep: guest-whitelisted-method - token authenticated risk submission
-def submit_risk_profiler_form(token: str, answers: dict | str | None = None):
+@frappe.whitelist(allow_guest=True, rate_limit=None, methods=["POST"])  # fmt: skip  # nosemgrep: guest-whitelisted-method
+def submit_risk_profiler_form(token: str, answers: list[dict] | dict | str | None = None):
 	"""
 	Dedicated submission endpoint for Risk Profiler Only workflow.
 	- Validates answers for all 5 questions.
@@ -869,7 +869,7 @@ def submit_risk_profiler_form(token: str, answers: dict | str | None = None):
 	}
 
 
-@frappe.whitelist(allow_guest=True, methods=["POST"])  # fmt: skip # nosemgrep: guest-whitelisted-method - token authenticated onboarding submission
+@frappe.whitelist(allow_guest=True, rate_limit=None, methods=["POST"])  # fmt: skip  # nosemgrep: guest-whitelisted-method
 def submit_client_onboarding_form(token: str, payload: dict | str | None = None):
 	"""
 	Dedicated submission endpoint for Client Onboarding Only workflow.
@@ -1058,7 +1058,7 @@ def submit_client_onboarding_form(token: str, payload: dict | str | None = None)
 	}
 
 
-@frappe.whitelist(allow_guest=True, methods=["POST"])  # fmt: skip # nosemgrep: guest-whitelisted-method - token authenticated combined submission
+@frappe.whitelist(allow_guest=True, rate_limit=None, methods=["POST"])  # fmt: skip  # nosemgrep: guest-whitelisted-method
 def submit_combined_form(token: str, payload: dict | str | None = None):
 	"""
 	Dedicated submission endpoint for Combined Risk Profiler + Client Onboarding workflow.
