@@ -7,7 +7,7 @@ from dhanada.utils.rate_limiter import rate_limit
 
 
 # Chatbot configuration return karta hai.
-@frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
+@frappe.whitelist(allow_guest=True, rate_limit=None, methods=["GET"])  # nosemgrep: guest-whitelisted-method
 @rate_limit(limit=60, seconds=60, ip_based=True)
 def get_chatbot_config():
 	"""Returns non-sensitive chatbot configuration like the API Base URL and CSRF token."""
@@ -31,7 +31,7 @@ def get_chatbot_config():
 
 
 # Chatbot ke user question ka response generate karta hai.
-@frappe.whitelist(allow_guest=True, methods=["POST"])  # nosemgrep: guest-whitelisted-method
+@frappe.whitelist(allow_guest=True, rate_limit=None, methods=["POST"])  # nosemgrep: guest-whitelisted-method
 @rate_limit(limit=15, seconds=60, ip_based=True, methods="POST")
 def chatbot_response():
 	"""Securely proxies the chat request to Gemini API."""
