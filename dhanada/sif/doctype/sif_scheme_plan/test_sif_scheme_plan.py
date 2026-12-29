@@ -404,6 +404,9 @@ class IntegrationTestSIFSchemePlan(IntegrationTestCase):
 
 class TestSIFSchemePlanFullName(IntegrationTestCase):
 	def _get_or_create_test_scheme(self):
+		for isin in ("INF109K30075", "INF109K30083", "INF109K30091", "INF109K30099"):
+			if frappe.db.exists("SIF Scheme Plan", isin):
+				frappe.delete_doc("SIF Scheme Plan", isin, ignore_permissions=True, force=True)
 		scheme_name = "Test FullName NonUnique SIF"
 		existing = frappe.db.get_value("SIF Scheme", {"scheme_name": scheme_name}, "name")
 		if existing:
@@ -416,6 +419,7 @@ class TestSIFSchemePlanFullName(IntegrationTestCase):
 						"doctype": "SIF Asset Management Company",
 						"amc_code": "TSTA",
 						"amc_name": "Test AMC",
+						"registration_number": "TSTA",
 					}
 				)
 				.insert(ignore_permissions=True)
