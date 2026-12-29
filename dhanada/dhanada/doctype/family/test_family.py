@@ -60,7 +60,6 @@ class TestFamily(IntegrationTestCase):
 				"family_name": "Agarwal Family Office",
 				"family_head": self.client1.name,
 				"family_members": [
-					{"member_contact": self.client1.name, "relation": "Head of Family"},
 					{"member_contact": self.client2.name, "relation": "Spouse"},
 				],
 			}
@@ -95,8 +94,8 @@ class TestFamily(IntegrationTestCase):
 					"family_name": "Duplicate Member Family",
 					"family_head": self.client1.name,
 					"family_members": [
-						{"member_contact": self.client1.name, "relation": "Head of Family"},
-						{"member_contact": self.client1.name, "relation": "Spouse"},
+						{"member_contact": self.client2.name, "relation": "Spouse"},
+						{"member_contact": self.client2.name, "relation": "Spouse"},
 					],
 				}
 			).insert()

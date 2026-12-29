@@ -291,7 +291,7 @@ def get_available_slots(appointment_date=None):
 
 		label_start = _format_time_label(slot_start_dt.time())
 		label_end = _format_time_label(slot_end_dt.time())
-		display_label = f"{label_start} – {label_end}"
+		display_label = f"{label_start} - {label_end}"
 
 		available = True
 		unavailable_reason = ""
@@ -436,10 +436,9 @@ def book_appointment_internal(
 	)
 
 	if conflicts:
-		conflict = conflicts[0]
 		frappe.throw(
 			_(
-				"The requested slot ({0} – {1}) has just been booked. Please choose another available slot."
+				"The requested slot ({0} - {1}) has just been booked. Please choose another available slot."
 			).format(_format_time_label(start_time_clean), _format_time_label(end_time_clean)),
 			frappe.DuplicateEntryError,
 		)
@@ -493,7 +492,7 @@ def send_appointment_notification(appointment_name):
 	start_label = _format_time_label(apt.start_time)
 	end_label = _format_time_label(apt.end_time)
 
-	subject = f"Appointment Confirmed: {apt.appointment_date} at {start_label} – KNAPS"
+	subject = f"Appointment Confirmed: {apt.appointment_date} at {start_label} - KNAPS"
 	message = f"""
 	<div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #e2e8f0; rounded: 12px;">
 		<div style="text-align: center; margin-bottom: 24px;">
@@ -507,7 +506,7 @@ def send_appointment_notification(appointment_name):
 		<div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin: 20px 0;">
 			<p style="margin: 6px 0; font-size: 14px;"><strong>Reference ID:</strong> {apt.name}</p>
 			<p style="margin: 6px 0; font-size: 14px;"><strong>Date:</strong> {apt.appointment_date}</p>
-			<p style="margin: 6px 0; font-size: 14px;"><strong>Time:</strong> {start_label} – {end_label}</p>
+			<p style="margin: 6px 0; font-size: 14px;"><strong>Time:</strong> {start_label} - {end_label}</p>
 			<p style="margin: 6px 0; font-size: 14px;"><strong>Meeting Type:</strong> {apt.meeting_type}</p>
 			<p style="margin: 6px 0; font-size: 14px;"><strong>Status:</strong> {apt.status}</p>
 		</div>
@@ -714,7 +713,7 @@ def get_appointments(
 		apt["appointment_date"] = str(date_val or "")
 		apt["display_start"] = _format_time_label(start_val)
 		apt["display_end"] = _format_time_label(end_val)
-		apt["display_time"] = f"{apt['display_start']} – {apt['display_end']}"
+		apt["display_time"] = f"{apt['display_start']} - {apt['display_end']}"
 
 	return {
 		"appointments": appointments,
@@ -744,7 +743,7 @@ def get_appointment_details(appointment_id):
 	doc["appointment_date"] = str(date_val or "")
 	doc["display_start"] = _format_time_label(start_val)
 	doc["display_end"] = _format_time_label(end_val)
-	doc["display_time"] = f"{doc['display_start']} – {doc['display_end']}"
+	doc["display_time"] = f"{doc['display_start']} - {doc['display_end']}"
 
 	lead_info = None
 	if doc.get("lead") and frappe.db.exists("Lead", doc["lead"]):
@@ -863,7 +862,7 @@ def reschedule_appointment():
 	if conflicts:
 		conflict = conflicts[0]
 		frappe.throw(
-			_("The requested slot ({0} – {1}) conflicts with another appointment ({2}).").format(
+			_("The requested slot ({0} - {1}) conflicts with another appointment ({2}).").format(
 				_format_time_label(start_time_clean), _format_time_label(end_time_clean), conflict.name
 			),
 			frappe.DuplicateEntryError,

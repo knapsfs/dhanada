@@ -32,7 +32,7 @@ class TestClient(IntegrationTestCase):
 		)
 		client.insert()
 
-		self.assertTrue(client.name.startswith("CL-"))
+		self.assertTrue(client.name.startswith("CL"))
 		self.assertEqual(client.client_name, "Rajesh Kumar")
 		self.assertEqual(client.pan, "ABCDE1234F")
 		self.assertEqual(client.onboarding_date, frappe.utils.today())

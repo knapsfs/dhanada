@@ -151,7 +151,7 @@ class TestNominee(IntegrationTestCase):
 
 	def test_duplicate_pan_party_reused_without_duplicate(self):
 		pan = "ABCPV8888Z"
-		p1 = frappe.get_doc({"doctype": "Party", "party_name": "Concurrent User", "pan": pan}).insert()
+		frappe.get_doc({"doctype": "Party", "party_name": "Concurrent User", "pan": pan}).insert()
 		with self.assertRaises(frappe.UniqueValidationError):
 			frappe.get_doc({"doctype": "Party", "party_name": "Concurrent User", "pan": pan}).insert()
 		lead = frappe.get_doc({"doctype": "Lead", "lead_name": "Concurrent User", "pan": pan}).insert()
