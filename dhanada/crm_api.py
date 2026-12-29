@@ -2075,7 +2075,7 @@ def _enrich_family_members(family_doc) -> list[dict]:
 			fm = frappe.db.get_value(
 				"Family Member",
 				m_contact,
-				["name", "member_name", "dob", "pan", "mobile_no", "email", "relation", "client", "status"],
+				["name", "member_name", "dob", "pan", "mobile_no", "email", "client", "status"],
 				as_dict=True,
 			)
 			if fm:
@@ -2088,7 +2088,7 @@ def _enrich_family_members(family_doc) -> list[dict]:
 						"pan": fm.pan or "",
 						"mobile_no": fm.mobile_no or "",
 						"email": fm.email or "",
-						"relation": row.relation or fm.relation or "",
+						"relation": row.relation or "",
 						"linked_client": linked_client,
 						"linked_client_name": linked_name,
 						"client_status": live_status,
@@ -3360,12 +3360,12 @@ def get_crm_investment_details(investment_doctype: str, investment_name: str):
 	}
 
 
-def _resolve_family_member_nominee(fm_name: str, resolved_relation: str = "") -> tuple[str, str]:
+def _resolve_family_member_nominee(fm_name: str) -> tuple[str, str]:
 	"""Map a selected Family Member into a valid Nominee Entry target (Client or Nominee) sharing Party."""
 	fm = frappe.db.get_value(
 		"Family Member",
 		fm_name,
-		["name", "member_name", "client", "party", "pan", "dob", "mobile_no", "email", "relation"],
+		["name", "member_name", "client", "party", "pan", "dob", "mobile_no", "email"],
 		as_dict=True,
 	)
 	if not fm:
@@ -3385,7 +3385,6 @@ def _resolve_family_member_nominee(fm_name: str, resolved_relation: str = "") ->
 	nom_payload = {
 		"doctype": "Nominee",
 		"nominee_name": fm.member_name or fm.name,
-		"relation": resolved_relation or fm.relation or "",
 	}
 	if fm.dob:
 		nom_payload["dob"] = fm.dob
@@ -3436,7 +3435,7 @@ def _prepare_nominee_entries(client_id: str | None, raw_nominees: list) -> list[
 			)
 
 		if n_type == "Family Member":
-			n_type, n_name = _resolve_family_member_nominee(n_name, resolved_relation=rel)
+			n_type, n_name = _resolve_family_member_nominee(n_name)
 
 		raw_share = nom.get("share_percent")
 		if is_single and raw_share in (None, ""):
