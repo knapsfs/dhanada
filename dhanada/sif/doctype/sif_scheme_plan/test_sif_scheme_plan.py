@@ -400,3 +400,128 @@ class IntegrationTestSIFSchemePlan(IntegrationTestCase):
 		self.assertEqual(res.get("data"), data)
 
 		frappe.delete_doc("SIF NAV Historical Data", doc.name, ignore_permissions=True, force=True)
+
+
+class TestSIFSchemePlanFullName(IntegrationTestCase):
+	def _get_or_create_test_scheme(self):
+		for isin in ("INF109K30075", "INF109K30083", "INF109K30091", "INF109K30099"):
+			if frappe.db.exists("SIF Scheme Plan", isin):
+				frappe.delete_doc("SIF Scheme Plan", isin, ignore_permissions=True, force=True)
+		scheme_name = "Test FullName NonUnique SIF"
+		existing = frappe.db.get_value("SIF Scheme", {"scheme_name": scheme_name}, "name")
+		if existing:
+			return existing
+		amc = frappe.db.get_value("SIF Asset Management Company", {}, "name")
+		if not amc:
+			amc = (
+				frappe.get_doc(
+					{
+						"doctype": "SIF Asset Management Company",
+						"amc_code": "TSTA",
+						"amc_name": "Test AMC",
+						"sif_name": "Test AMC",
+						"rta": "CAMS",
+						"code": "TSTA",
+						"registration_number": "TSTA",
+					}
+				)
+				.insert(ignore_permissions=True)
+				.name
+			)
+		cat = frappe.db.get_value("Category", {}, "name")
+		if not cat:
+			cat = (
+				frappe.get_doc({"doctype": "Category", "category_name": "Test Equity"})
+				.insert(ignore_permissions=True)
+				.name
+			)
+		subcat = frappe.db.get_value("SIF Investment Strategy Subcategory", {}, "name")
+		if not subcat:
+			subcat = (
+				frappe.get_doc(
+					{
+						"doctype": "SIF Investment Strategy Subcategory",
+						"subcategory_name": "Test Long-Short",
+						"category": cat,
+					}
+				)
+				.insert(ignore_permissions=True)
+				.name
+			)
+		scheme = frappe.get_doc(
+			{
+				"doctype": "SIF Scheme",
+				"scheme_name": scheme_name,
+				"amc": amc,
+				"category": cat,
+				"subcategory": subcat,
+			}
+		)
+		scheme.name = 999901
+		scheme.db_insert()
+		return scheme.name
+
+	def test_duplicate_generated_full_names_allowed(self):
+		scheme = self._get_or_create_test_scheme()
+		p1 = frappe.get_doc(
+			{
+				"doctype": "SIF Scheme Plan",
+				"scheme": scheme,
+				"type": "Regular",
+				"option": "IDCW",
+				"isin": "INF109K30075",
+				"rta_code": "1004",
+			}
+		).insert(ignore_permissions=True)
+		p2 = frappe.get_doc(
+			{
+				"doctype": "SIF Scheme Plan",
+				"scheme": scheme,
+				"type": "Regular",
+				"option": "IDCW",
+				"isin": "INF109K30083",
+				"rta_code": "6004",
+			}
+		).insert(ignore_permissions=True)
+
+		self.assertEqual(p1.full_name, "Test FullName NonUnique SIF - Regular - IDCW")
+		self.assertEqual(p2.full_name, "Test FullName NonUnique SIF - Regular - IDCW")
+		self.assertNotEqual(p1.name, p2.name)
+		self.assertEqual(p1.name, "INF109K30075")
+		self.assertEqual(p2.name, "INF109K30083")
+
+	def test_existing_naming_logic(self):
+		scheme = self._get_or_create_test_scheme()
+		p_growth = frappe.get_doc(
+			{
+				"doctype": "SIF Scheme Plan",
+				"scheme": scheme,
+				"type": "Regular",
+				"option": "Growth",
+				"isin": "INF109K30091",
+				"rta_code": "1005",
+			}
+		).insert(ignore_permissions=True)
+		self.assertEqual(p_growth.full_name, "Test FullName NonUnique SIF - Regular - Growth")
+
+	def test_performance_relationship_fetches_full_name(self):
+		scheme = self._get_or_create_test_scheme()
+		p1 = frappe.get_doc(
+			{
+				"doctype": "SIF Scheme Plan",
+				"scheme": scheme,
+				"type": "Regular",
+				"option": "IDCW",
+				"isin": "INF109K30099",
+				"rta_code": "1006",
+			}
+		).insert(ignore_permissions=True)
+		perf = frappe.get_doc(
+			{
+				"doctype": "SIF Scheme Plan Performance",
+				"scheme_plan": p1.name,
+				"performance_date": frappe.utils.today(),
+			}
+		).insert(ignore_permissions=True)
+		self.assertEqual(perf.scheme_plan, "INF109K30099")
+		self.assertEqual(perf.title, p1.full_name)
