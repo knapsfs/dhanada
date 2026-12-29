@@ -125,7 +125,7 @@ def _find_exact_duplicate_lead(full_name: str, email: str, phone: str, product: 
 
 
 # Chatbot se aayi lead ko native Lead me save karta hai.
-@frappe.whitelist(allow_guest=True, methods=["POST"])  # nosemgrep: guest-whitelisted-method
+@frappe.whitelist(allow_guest=True, rate_limit=None, methods=["POST"])  # nosemgrep: guest-whitelisted-method
 @rate_limit(limit=5, seconds=60, ip_based=True, methods="POST")
 def create_chatbot_lead():
 	try:
@@ -360,7 +360,7 @@ def create_chatbot_lead():
 
 
 # Website form se aayi lead ko native Lead me save karta hai.
-@frappe.whitelist(allow_guest=True, methods=["POST"])  # nosemgrep: guest-whitelisted-method
+@frappe.whitelist(allow_guest=True, rate_limit=None, methods=["POST"])  # nosemgrep: guest-whitelisted-method
 @rate_limit(limit=3, seconds=60, ip_based=True, methods="POST")
 def create_website_lead():
 	try:

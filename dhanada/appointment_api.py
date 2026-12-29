@@ -141,7 +141,7 @@ def _compute_end_time(start_time_str, duration_minutes):
 	return end_dt.strftime("%H:%M:%S")
 
 
-@frappe.whitelist(allow_guest=True, methods=["GET"])  # fmt: skip  # nosemgrep: guest-whitelisted-method
+@frappe.whitelist(allow_guest=True, rate_limit=None, methods=["GET"])  # fmt: skip  # nosemgrep: guest-whitelisted-method
 @rate_limit(limit=60, seconds=60, ip_based=True, methods="GET")
 def get_available_slots(appointment_date: str | None = None):
 	"""

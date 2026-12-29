@@ -10,7 +10,7 @@ from .scheme_details import get_historical_nav_for_sif
 
 
 # Selected funds ka comparison data laata hai.
-@frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
+@frappe.whitelist(allow_guest=True, rate_limit=None, methods=["GET"])  # nosemgrep: guest-whitelisted-method
 @rate_limit(limit=120, seconds=60, ip_based=True)
 def get_comparison_data(scheme_ids: str | list | None = None):
 	"""
