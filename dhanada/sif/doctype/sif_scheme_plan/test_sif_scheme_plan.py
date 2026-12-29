@@ -419,6 +419,9 @@ class TestSIFSchemePlanFullName(IntegrationTestCase):
 						"doctype": "SIF Asset Management Company",
 						"amc_code": "TSTA",
 						"amc_name": "Test AMC",
+						"sif_name": "Test AMC",
+						"rta": "CAMS",
+						"code": "TSTA",
 						"registration_number": "TSTA",
 					}
 				)
