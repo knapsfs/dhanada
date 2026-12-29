@@ -48,7 +48,9 @@ frappe.ui.form.on("Client", {
 					frm.set_value("type", values.type);
 					frm.set_value(
 						"classification",
-						values.type === "Organization" ? "Private Limited Company" : "Resident Individual"
+						values.type === "Organization"
+							? "Private Limited Company"
+							: "Resident Individual"
 					);
 				},
 				__("Select Investor Type"),
@@ -59,23 +61,49 @@ frappe.ui.form.on("Client", {
 			if (frm.doc.type === "Organization") {
 				return {
 					filters: {
-						name: ["in", [
-							"Partnership Firm", "Private Limited Company", "AOP", "NPO",
-							"Bank & Institutions", "HUF", "Public Limited Company", "BOI",
-							"NGO", "Gratuity Fund", "LLP", "Government Body", "FOF", "Trust",
-							"Body Corporate", "FII/FPI", "Pension & Retirement Fund", "Society",
-							"NPS Trust", "Others",
-						]],
+						name: [
+							"in",
+							[
+								"Partnership Firm",
+								"Private Limited Company",
+								"AOP",
+								"NPO",
+								"Bank & Institutions",
+								"HUF",
+								"Public Limited Company",
+								"BOI",
+								"NGO",
+								"Gratuity Fund",
+								"LLP",
+								"Government Body",
+								"FOF",
+								"Trust",
+								"Body Corporate",
+								"FII/FPI",
+								"Pension & Retirement Fund",
+								"Society",
+								"NPS Trust",
+								"Others",
+							],
+						],
 					},
 				};
 			}
 			return {
 				filters: {
-					name: ["in", [
-						"Resident Individual", "Resident Minor", "NRI (Repatriable)",
-						"NRI (Non Repatriable)", "NRI - Minor (Repatriable)",
-						"NRI - Minor (Non Repatriable)", "PIO", "Sole Proprietor",
-					]],
+					name: [
+						"in",
+						[
+							"Resident Individual",
+							"Resident Minor",
+							"NRI (Repatriable)",
+							"NRI (Non Repatriable)",
+							"NRI - Minor (Repatriable)",
+							"NRI - Minor (Non Repatriable)",
+							"PIO",
+							"Sole Proprietor",
+						],
+					],
 				},
 			};
 		});
@@ -100,7 +128,9 @@ frappe.ui.form.on("Client", {
 			frm.set_df_property(
 				"ubos",
 				"description",
-				__("When UBO Type is Client, select an existing Client. You can create a Beneficiary instead by switching UBO Type to Beneficiary.")
+				__(
+					"When UBO Type is Client, select an existing Client. You can create a Beneficiary instead by switching UBO Type to Beneficiary."
+				)
 			);
 		}
 		if (!frm.is_new()) {
@@ -241,7 +271,9 @@ frappe.ui.form.on("Client", {
 			frm.set_df_property(
 				"ubos",
 				"description",
-				__("When UBO Type is Client, select an existing Client. You can create a Beneficiary instead by switching UBO Type to Beneficiary.")
+				__(
+					"When UBO Type is Client, select an existing Client. You can create a Beneficiary instead by switching UBO Type to Beneficiary."
+				)
 			);
 		}
 		if (!frm.is_new()) {

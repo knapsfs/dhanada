@@ -26,4 +26,3 @@ class AppointmentSettings(Document):
 			bet = get_time(self.break_end)
 			if bst >= bet:
 				frappe.throw(_("Break End Time must be strictly after Break Start Time."))
-

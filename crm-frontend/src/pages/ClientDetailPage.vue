@@ -1792,7 +1792,9 @@
 							type="search"
 							placeholder="Search by Name, Client ID, Mobile, Email, or PAN..."
 						/>
-						<div class="max-h-64 overflow-y-auto divide-y divide-outline-gray-1 border border-outline-gray-2 rounded-6">
+						<div
+							class="max-h-64 overflow-y-auto divide-y divide-outline-gray-1 border border-outline-gray-2 rounded-6"
+						>
 							<div
 								v-if="filteredMergeTargets.length === 0"
 								class="p-4 text-center text-xs text-ink-gray-5"
@@ -1807,12 +1809,21 @@
 								@click="selectMergeTarget(c)"
 							>
 								<div>
-									<div class="font-semibold text-ink-gray-9">{{ c.client_name }} ({{ c.name }})</div>
+									<div class="font-semibold text-ink-gray-9">
+										{{ c.client_name }} ({{ c.name }})
+									</div>
 									<div class="text-ink-gray-5">
-										{{ c.pan || "No PAN" }} • {{ c.primary_mobile || "No Mobile" }} • {{ c.primary_email || "No Email" }}
+										{{ c.pan || "No PAN" }} •
+										{{ c.primary_mobile || "No Mobile" }} •
+										{{ c.primary_email || "No Email" }}
 									</div>
 								</div>
-								<Badge :label="c.type || 'Individual'" theme="blue" variant="subtle" size="sm" />
+								<Badge
+									:label="c.type || 'Individual'"
+									theme="blue"
+									variant="subtle"
+									size="sm"
+								/>
 							</button>
 						</div>
 					</div>
@@ -1833,22 +1844,46 @@
 							}}</span>
 						</div>
 						<p class="font-semibold text-ink-gray-9">
-							Are you sure you want to merge this client into the selected primary client?
+							Are you sure you want to merge this client into the selected primary
+							client?
 						</p>
 						<div class="grid grid-cols-2 gap-3">
-							<div class="p-3 rounded-6 bg-surface-gray-1 border border-outline-gray-2">
-								<div class="text-[10px] font-bold uppercase text-ink-gray-5">Source (Will be Merged)</div>
-								<div class="font-bold text-ink-gray-9 mt-1">{{ clientData?.client_name }} ({{ clientData?.name }})</div>
-								<div class="text-ink-gray-6">{{ clientData?.pan || "No PAN" }} • {{ clientData?.primary_mobile || "—" }}</div>
+							<div
+								class="p-3 rounded-6 bg-surface-gray-1 border border-outline-gray-2"
+							>
+								<div class="text-[10px] font-bold uppercase text-ink-gray-5">
+									Source (Will be Merged)
+								</div>
+								<div class="font-bold text-ink-gray-9 mt-1">
+									{{ clientData?.client_name }} ({{ clientData?.name }})
+								</div>
+								<div class="text-ink-gray-6">
+									{{ clientData?.pan || "No PAN" }} •
+									{{ clientData?.primary_mobile || "—" }}
+								</div>
 							</div>
 							<div class="p-3 rounded-6 bg-blue-50/50 border border-blue-200">
-								<div class="text-[10px] font-bold uppercase text-blue-700">Primary Client (Kept)</div>
-								<div class="font-bold text-ink-gray-9 mt-1">{{ selectedMergeTarget.client_name }} ({{ selectedMergeTarget.name }})</div>
-								<div class="text-ink-gray-6">{{ selectedMergeTarget.pan || "No PAN" }} • {{ selectedMergeTarget.primary_mobile || "—" }}</div>
+								<div class="text-[10px] font-bold uppercase text-blue-700">
+									Primary Client (Kept)
+								</div>
+								<div class="font-bold text-ink-gray-9 mt-1">
+									{{ selectedMergeTarget.client_name }} ({{
+										selectedMergeTarget.name
+									}})
+								</div>
+								<div class="text-ink-gray-6">
+									{{ selectedMergeTarget.pan || "No PAN" }} •
+									{{ selectedMergeTarget.primary_mobile || "—" }}
+								</div>
 							</div>
 						</div>
 						<div class="flex justify-end gap-2 pt-2">
-							<Button variant="outline" theme="gray" label="Back" @click="clearMergeTarget" />
+							<Button
+								variant="outline"
+								theme="gray"
+								label="Back"
+								@click="clearMergeTarget"
+							/>
 							<Button
 								variant="solid"
 								theme="blue"
@@ -1883,10 +1918,14 @@
 						>
 							<div>
 								<div class="font-bold text-ink-gray-9">
-									{{ mc.details?.client_name || mc.merged_client }} ({{ mc.merged_client }})
+									{{ mc.details?.client_name || mc.merged_client }} ({{
+										mc.merged_client
+									}})
 								</div>
 								<div class="text-ink-gray-6">
-									{{ mc.details?.pan || "No PAN" }} • {{ mc.details?.primary_mobile || "—" }} • {{ mc.moved_count }} linked record(s) moved
+									{{ mc.details?.pan || "No PAN" }} •
+									{{ mc.details?.primary_mobile || "—" }} •
+									{{ mc.moved_count }} linked record(s) moved
 								</div>
 							</div>
 							<Button
@@ -2029,11 +2068,21 @@ const filteredMergeTargets = computed(() => {
 		.filter((c) => {
 			if (!q) return true;
 			return (
-				String(c.client_name ?? "").toLowerCase().includes(q) ||
-				String(c.name ?? "").toLowerCase().includes(q) ||
-				String(c.pan ?? "").toLowerCase().includes(q) ||
-				String(c.primary_mobile ?? "").toLowerCase().includes(q) ||
-				String(c.primary_email ?? "").toLowerCase().includes(q)
+				String(c.client_name ?? "")
+					.toLowerCase()
+					.includes(q) ||
+				String(c.name ?? "")
+					.toLowerCase()
+					.includes(q) ||
+				String(c.pan ?? "")
+					.toLowerCase()
+					.includes(q) ||
+				String(c.primary_mobile ?? "")
+					.toLowerCase()
+					.includes(q) ||
+				String(c.primary_email ?? "")
+					.toLowerCase()
+					.includes(q)
 			);
 		})
 		.slice(0, 20);

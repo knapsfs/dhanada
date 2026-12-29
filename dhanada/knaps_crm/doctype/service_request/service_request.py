@@ -13,7 +13,6 @@ class ServiceRequest(Document):
 
 	if TYPE_CHECKING:
 		from frappe.types import DF
-
 		from wms.wms_core.doctype.wms_service_tracking.wms_service_tracking import WMSServiceTracking
 
 		description: DF.SmallText | None

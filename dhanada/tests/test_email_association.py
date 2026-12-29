@@ -58,7 +58,7 @@ class TestEmailAssociation(FrappeTestCase):
 
 	def test_02_unique_client_match(self):
 		"""Verify incoming email matches a unique Client."""
-		client_email = "test_email_assoc_client1@example.com"
+		client_email = f"test_email_assoc_client1_{frappe.generate_hash(length=6)}@example.com"
 		client = frappe.get_doc(
 			{
 				"doctype": "Client",

@@ -9,7 +9,11 @@ frappe.ui.form.on("Family Member Entry", {
 			frappe.model.set_value(cdt, cdn, "client_status", "");
 			return;
 		}
-		if (frm.doc.family_head && row.member_type === "Client" && row.member_contact === frm.doc.family_head) {
+		if (
+			frm.doc.family_head &&
+			row.member_type === "Client" &&
+			row.member_contact === frm.doc.family_head
+		) {
 			frappe.model.set_value(cdt, cdn, "member_contact", "");
 			frappe.model.set_value(cdt, cdn, "client_status", "");
 			frappe.msgprint(__("Family Head cannot also be a member of the same Family."));
@@ -21,7 +25,12 @@ frappe.ui.form.on("Family Member Entry", {
 			});
 		} else if (row.member_type === "Family Member") {
 			frappe.db.get_value("Family Member", row.member_contact, "status", (r) => {
-				frappe.model.set_value(cdt, cdn, "client_status", (r && r.status) || "Not a Client");
+				frappe.model.set_value(
+					cdt,
+					cdn,
+					"client_status",
+					(r && r.status) || "Not a Client"
+				);
 			});
 		}
 		if (frm.doc.family_head) {
@@ -48,7 +57,11 @@ frappe.ui.form.on("Family Member Entry", {
 	},
 	convert_to_client(frm, cdt, cdn) {
 		const row = locals[cdt][cdn];
-		if (row.member_type !== "Family Member" || !row.member_contact || row.client_status !== "Not a Client") {
+		if (
+			row.member_type !== "Family Member" ||
+			!row.member_contact ||
+			row.client_status !== "Not a Client"
+		) {
 			return;
 		}
 		frappe.db.get_doc("Family Member", row.member_contact).then((fm) => {

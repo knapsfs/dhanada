@@ -20,7 +20,7 @@ class TestFamily(FrappeTestCase):
 				"last_name": "Agarwal",
 				"primary_email": "ramesh.agarwal.unique@example.com",
 				"primary_mobile": "9876543220",
-				"pan": "FAMLY1234A",
+				"pan": "FAMPY1234A",
 				"current_portfolio_value": 5000000,
 			}
 		).insert()
@@ -35,7 +35,7 @@ class TestFamily(FrappeTestCase):
 				"last_name": "Agarwal",
 				"primary_email": "sunita.agarwal.unique@example.com",
 				"primary_mobile": "9876543221",
-				"pan": "FAMLY1234B",
+				"pan": "FAMPY1234B",
 				"current_portfolio_value": 2500000,
 			}
 		).insert()

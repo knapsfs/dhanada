@@ -200,9 +200,7 @@
 								>
 									<span v-if="client.mobile_no">{{ client.mobile_no }}</span>
 									<span v-if="client.email">{{ client.email }}</span>
-									<span v-if="client.pan"
-										>PAN: {{ client.pan }}</span
-									>
+									<span v-if="client.pan">PAN: {{ client.pan }}</span>
 								</div>
 							</div>
 							<Button
@@ -261,9 +259,7 @@
 								>
 									<span v-if="client.mobile_no">{{ client.mobile_no }}</span>
 									<span v-if="client.email">{{ client.email }}</span>
-									<span v-if="client.pan"
-										>PAN: {{ client.pan }}</span
-									>
+									<span v-if="client.pan">PAN: {{ client.pan }}</span>
 								</div>
 							</div>
 							<Button

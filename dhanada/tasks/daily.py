@@ -3,9 +3,7 @@ import frappe
 
 def notify_role(role, message):
 	users = frappe.get_all("Has Role", filters={"role": role, "parenttype": "User"}, pluck="parent")
-	enabled_users = frappe.get_all(
-		"User", filters={"name": ["in", users], "enabled": 1}, pluck="name"
-	)
+	enabled_users = frappe.get_all("User", filters={"name": ["in", users], "enabled": 1}, pluck="name")
 	for user in enabled_users:
 		frappe.get_doc(
 			{
@@ -16,7 +14,9 @@ def notify_role(role, message):
 				"email_content": message,
 			}
 		).insert(ignore_permissions=True)
-		frappe.publish_realtime("show_alert", {"message": message, "indicator": "orange"}, user=user, after_commit=True)
+		frappe.publish_realtime(
+			"show_alert", {"message": message, "indicator": "orange"}, user=user, after_commit=True
+		)
 
 
 def update_po_investment_in_rd_account():

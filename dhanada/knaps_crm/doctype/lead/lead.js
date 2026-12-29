@@ -220,7 +220,11 @@ frappe.ui.form.on("Lead", {
 		}
 
 		// 5. Action: Convert to Client (opens prefilled New Client form)
-		if (!frm.is_new() && !frm.doc.converted_client && !["Converted", "Junk"].includes(frm.doc.status)) {
+		if (
+			!frm.is_new() &&
+			!frm.doc.converted_client &&
+			!["Converted", "Junk"].includes(frm.doc.status)
+		) {
 			frm.add_custom_button(
 				__("Convert to Client"),
 				() => {

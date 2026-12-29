@@ -2,8 +2,9 @@
 # For license information, please see license.txt
 
 import frappe
-from frappe.model.document import Document
 from frappe import _
+from frappe.model.document import Document
+
 
 class Bank(Document):
 	# begin: auto-generated types
@@ -23,6 +24,7 @@ class Bank(Document):
 		micr: DF.Data | None
 		name: DF.Int | None
 		type: DF.Literal["Savings", "Current", "NRE", "NRO", "FCNR"]
+
 	# end: auto-generated types
 	def before_save(self):
 		self.format_fields()

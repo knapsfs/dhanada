@@ -5,7 +5,11 @@ frappe.listview_settings["Nominee"] = {
 			return [__("Active"), "green", "status,=,Active"];
 		}
 		if (doc.client) {
-			return [__(doc.status || "Inactive"), doc.status === "Deceased" ? "red" : "grey", `status,=,${doc.status}`];
+			return [
+				__(doc.status || "Inactive"),
+				doc.status === "Deceased" ? "red" : "grey",
+				`status,=,${doc.status}`,
+			];
 		}
 		return [__("Not a Client"), "orange", "status,=,Not a Client"];
 	},

@@ -550,10 +550,11 @@ class TestAMFISchedulersArchitecture(IntegrationTestCase):
 			if key != "cron" and isinstance(tasks, list):
 				all_tasks.extend(tasks)
 
-		self.assertIn("dhanada.scheduler.sync_nav_data.sync_nav_data", all_tasks)
-		self.assertIn("dhanada.scheduler.sync_nav_performance.sync_nav_performance", all_tasks)
-		self.assertIn("dhanada.scheduler.sync_scheme_details.sync_scheme_details", all_tasks)
-		self.assertEqual(len(all_tasks), 3)
+		data_schedulers = [t for t in all_tasks if t.startswith("dhanada.scheduler.")]
+		self.assertIn("dhanada.scheduler.sync_nav_data.sync_nav_data", data_schedulers)
+		self.assertIn("dhanada.scheduler.sync_nav_performance.sync_nav_performance", data_schedulers)
+		self.assertIn("dhanada.scheduler.sync_scheme_details.sync_scheme_details", data_schedulers)
+		self.assertEqual(len(data_schedulers), 3)
 
 	def test_22_no_separate_run_sync_pipeline_registration(self):
 		"""22. No separate run_sync_pipeline registration remains."""

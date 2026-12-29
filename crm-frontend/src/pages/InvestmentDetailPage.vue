@@ -119,7 +119,10 @@
 						class="w-8 h-8 rounded-5 bg-surface-blue-1 text-[#032e92] flex items-center justify-center"
 					>
 						<span
-							:class="[isInsurancePolicy ? 'lucide-shield' : 'lucide-briefcase', 'size-4']"
+							:class="[
+								isInsurancePolicy ? 'lucide-shield' : 'lucide-briefcase',
+								'size-4',
+							]"
 							aria-hidden="true"
 						/>
 					</div>

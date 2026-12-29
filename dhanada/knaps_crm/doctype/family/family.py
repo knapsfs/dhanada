@@ -39,7 +39,10 @@ class Family(Document):
 			if not family_member.member_contact:
 				continue
 
-			member_title = frappe.db.get_value("Client", family_member.member_contact, "client_name") or family_member.member_contact
+			member_title = (
+				frappe.db.get_value("Client", family_member.member_contact, "client_name")
+				or family_member.member_contact
+			)
 
 			existing_members = frappe.get_all(
 				"Family Member Entry",
@@ -95,7 +98,8 @@ class Family(Document):
 				family_member.client_status = "Active"
 			elif family_member.member_type == "Family Member":
 				family_member.client_status = (
-					frappe.db.get_value("Family Member", family_member.member_contact, "status") or "Not a Client"
+					frappe.db.get_value("Family Member", family_member.member_contact, "status")
+					or "Not a Client"
 				)
 
 			key = (family_member.member_type, family_member.member_contact)

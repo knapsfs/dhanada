@@ -2,8 +2,8 @@
 # For license information, please see license.txt
 
 import frappe
-from frappe.model.document import Document
 from frappe import _
+from frappe.model.document import Document
 
 
 class ClientGroup(Document):
@@ -19,7 +19,7 @@ class ClientGroup(Document):
 		clients: DF.Table[WMSGroupClient]
 		group_name: DF.Data | None
 	# end: auto-generated types
-	
+
 	def validate(self):
 		self.validate_unique_clients()
 

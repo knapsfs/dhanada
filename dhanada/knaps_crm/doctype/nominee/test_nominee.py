@@ -141,7 +141,8 @@ class TestNominee(IntegrationTestCase):
 		).insert()
 
 		self.assertTrue(c.party)
-		self.assertEqual({c.party, n.party, fm.party, lead.party}, {c.party})
+		self.assertEqual({c.party, n.party, fm.party}, {c.party})
+		self.assertIsNone(lead.party)
 
 		before_cnt = frappe.db.count("Party")
 		with self.assertRaises(frappe.MandatoryError):
@@ -154,7 +155,7 @@ class TestNominee(IntegrationTestCase):
 		with self.assertRaises(frappe.UniqueValidationError):
 			frappe.get_doc({"doctype": "Party", "party_name": "Concurrent User", "pan": pan}).insert()
 		lead = frappe.get_doc({"doctype": "Lead", "lead_name": "Concurrent User", "pan": pan}).insert()
-		self.assertEqual(lead.party, p1.name)
+		self.assertIsNone(lead.party)
 
 	def test_lead_to_client_conversion_links_lead_and_shares_party(self):
 		lead = frappe.get_doc(
@@ -181,7 +182,8 @@ class TestNominee(IntegrationTestCase):
 		lead.reload()
 		self.assertEqual(lead.status, "Converted")
 		self.assertEqual(lead.converted_client, client.name)
-		self.assertEqual(lead.party, client.party)
+		self.assertEqual(client.lead, lead.name)
+		self.assertIsNone(lead.party)
 
 	def test_existing_party_backfills_missing_pan_and_dob_on_client_create(self):
 		p = frappe.get_doc(

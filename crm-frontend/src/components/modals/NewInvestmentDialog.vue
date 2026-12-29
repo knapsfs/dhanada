@@ -446,7 +446,9 @@
 				</div>
 
 				<div
-					v-else-if="form.insurance_type === 'Health Insurance' && !form.is_existing_policy"
+					v-else-if="
+						form.insurance_type === 'Health Insurance' && !form.is_existing_policy
+					"
 					class="grid grid-cols-1 sm:grid-cols-2 gap-4"
 				>
 					<FormControl
@@ -1330,9 +1332,13 @@ const relationOptions = computed(() => {
 		"Brother",
 		"Sister",
 	];
+	const ordered = [
+		...list.filter((r) => r !== "Other"),
+		...(list.includes("Other") ? ["Other"] : []),
+	];
 	return [
 		{ label: "— Select Relation —", value: "" },
-		...list.map((r) => ({ label: r, value: r })),
+		...ordered.map((r) => ({ label: r, value: r })),
 	];
 });
 

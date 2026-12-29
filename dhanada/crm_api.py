@@ -2951,7 +2951,9 @@ def upsert_person_relationship(person_type: str, person_name: str, client: str, 
 	if person_type not in ("Nominee", "Family Member"):
 		frappe.throw(_("Invalid person type: {0}").format(person_type), frappe.ValidationError)
 	if not frappe.has_permission(person_type, "write"):
-		frappe.throw(_("You do not have permission to update {0}.").format(person_type), frappe.PermissionError)
+		frappe.throw(
+			_("You do not have permission to update {0}.").format(person_type), frappe.PermissionError
+		)
 	from dhanada.knaps_crm.relation_resolver import (
 		get_person_relationships,
 		upsert_client_person_relationship,
@@ -3510,7 +3512,9 @@ def create_crm_investment(investment_doctype: str, payload: dict | str | None = 
 
 	nominee_entries = _prepare_nominee_entries(client_id, data.get("nominees"))
 	if not nominee_entries:
-		frappe.throw(_("Please add at least one nominee before creating an investment."), frappe.MandatoryError)
+		frappe.throw(
+			_("Please add at least one nominee before creating an investment."), frappe.MandatoryError
+		)
 	doc_dict["nominees"] = nominee_entries
 
 	if investment_doctype == "MF Folio":
@@ -3584,9 +3588,7 @@ def create_crm_investment(investment_doctype: str, payload: dict | str | None = 
 				if (m.get("member_name") if isinstance(m, dict) else m)
 			]
 		elif data.get("health_type") in ("Floater", "Multi-Individual") and client_id:
-			doc_dict["members"] = [
-				{"member_name": client_id, "sum_assured": doc_dict["sum_assured"]}
-			]
+			doc_dict["members"] = [{"member_name": client_id, "sum_assured": doc_dict["sum_assured"]}]
 		if data.get("vehicle_number"):
 			doc_dict["vehicle_number"] = str(data["vehicle_number"]).strip().upper()
 		if data.get("vehicle_type"):
@@ -3898,7 +3900,16 @@ def check_duplicate_clients(
 		"Client",
 		filters={"is_merged": 0},
 		or_filters=or_filters,
-		fields=["name", "client_name", "type", "classification", "pan", "primary_mobile", "primary_email", "dob"],
+		fields=[
+			"name",
+			"client_name",
+			"type",
+			"classification",
+			"pan",
+			"primary_mobile",
+			"primary_email",
+			"dob",
+		],
 		limit_page_length=10,
 	)
 
@@ -3920,7 +3931,10 @@ def merge_clients(source_client: str, target_client: str):
 	if getattr(src, "is_merged", 0):
 		frappe.throw(_("Client {0} is already merged.").format(source_client), frappe.ValidationError)
 	if getattr(tgt, "is_merged", 0):
-		frappe.throw(_("Target Client {0} is already merged into another client.").format(target_client), frappe.ValidationError)
+		frappe.throw(
+			_("Target Client {0} is already merged into another client.").format(target_client),
+			frappe.ValidationError,
+		)
 	if src.pan and tgt.pan and src.pan.strip().upper() != tgt.pan.strip().upper():
 		frappe.throw(
 			_("Cannot merge Clients with conflicting PANs ({0} vs {1}).").format(src.pan, tgt.pan),
@@ -3935,7 +3949,9 @@ def merge_clients(source_client: str, target_client: str):
 		"classification": src.classification,
 		"pan": src.pan,
 		"dob": str(src.dob) if src.dob else None,
-		"incorporation_date": str(src.incorporation_date) if getattr(src, "incorporation_date", None) else None,
+		"incorporation_date": str(src.incorporation_date)
+		if getattr(src, "incorporation_date", None)
+		else None,
 		"primary_mobile": src.primary_mobile,
 		"primary_email": src.primary_email,
 	}
@@ -3959,9 +3975,7 @@ def merge_clients(source_client: str, target_client: str):
 		tgt_val = tgt.get(fieldname)
 		src_val = src.get(fieldname)
 		if _is_merge_field_empty(tgt_val) and not _is_merge_field_empty(src_val):
-			target_prev_scalars[fieldname] = (
-				str(tgt_val) if hasattr(tgt_val, "isoformat") else tgt_val
-			)
+			target_prev_scalars[fieldname] = str(tgt_val) if hasattr(tgt_val, "isoformat") else tgt_val
 			tgt.set(fieldname, src_val)
 
 	for fieldname in _CLIENT_MERGEABLE_NUMERIC_FIELDS:
@@ -3979,7 +3993,9 @@ def merge_clients(source_client: str, target_client: str):
 			tgt.pan_verification_status = src.pan_verification_status
 
 	if _is_merge_field_empty(tgt.get("alternate_mobile_no")) and src.get("primary_mobile"):
-		if _norm_merge_phone_digits(src.primary_mobile) != _norm_merge_phone_digits(tgt.get("primary_mobile")):
+		if _norm_merge_phone_digits(src.primary_mobile) != _norm_merge_phone_digits(
+			tgt.get("primary_mobile")
+		):
 			target_prev_scalars["alternate_mobile_no"] = tgt.get("alternate_mobile_no")
 			tgt.alternate_mobile_no = src.primary_mobile
 
@@ -4139,9 +4155,16 @@ def merge_clients(source_client: str, target_client: str):
 			pluck="name",
 		)
 		for sr_name in sr_names:
-			frappe.db.set_value("Service Request", sr_name, "service_item", target_client, update_modified=False)
+			frappe.db.set_value(
+				"Service Request", sr_name, "service_item", target_client, update_modified=False
+			)
 			moved_links.append(
-				{"doctype": "Service Request", "name": sr_name, "field": "service_item", "prev": source_client}
+				{
+					"doctype": "Service Request",
+					"name": sr_name,
+					"field": "service_item",
+					"prev": source_client,
+				}
 			)
 
 	# Append Guardian / Joint Holder / Insurance Member references on investments & insurance
@@ -4152,7 +4175,9 @@ def merge_clients(source_client: str, target_client: str):
 				if grow.client == target_client:
 					continue
 				frappe.db.set_value(dt, grow.name, "guardian", target_client, update_modified=False)
-				moved_links.append({"doctype": dt, "name": grow.name, "field": "guardian", "prev": source_client})
+				moved_links.append(
+					{"doctype": dt, "name": grow.name, "field": "guardian", "prev": source_client}
+				)
 
 	if frappe.db.exists("DocType", "Investment Joint Holder"):
 		jh_rows = frappe.get_all(
@@ -4173,7 +4198,9 @@ def merge_clients(source_client: str, target_client: str):
 				{"parenttype": jh.parenttype, "parent": jh.parent, "holder": target_client},
 			):
 				continue
-			frappe.db.set_value("Investment Joint Holder", jh.name, "holder", target_client, update_modified=False)
+			frappe.db.set_value(
+				"Investment Joint Holder", jh.name, "holder", target_client, update_modified=False
+			)
 			moved_links.append(
 				{
 					"doctype": "Investment Joint Holder",
@@ -4195,7 +4222,9 @@ def merge_clients(source_client: str, target_client: str):
 				{"parenttype": im.parenttype, "parent": im.parent, "member_name": target_client},
 			):
 				continue
-			frappe.db.set_value("Insurance Member", im.name, "member_name", target_client, update_modified=False)
+			frappe.db.set_value(
+				"Insurance Member", im.name, "member_name", target_client, update_modified=False
+			)
 			moved_links.append(
 				{
 					"doctype": "Insurance Member",
@@ -4243,7 +4272,12 @@ def merge_clients(source_client: str, target_client: str):
 	)
 	log.insert(ignore_permissions=True)
 
-	return {"merge_log": log.name, "primary_client": target_client, "merged_client": source_client, "moved_count": len(moved_links)}
+	return {
+		"merge_log": log.name,
+		"primary_client": target_client,
+		"merged_client": source_client,
+		"moved_count": len(moved_links),
+	}
 
 
 @frappe.whitelist()
@@ -4313,7 +4347,9 @@ def demerge_client(merge_log: str):
 	prev_scalars = snap.get("target_prev_scalars") or {}
 	added_phones = set(snap.get("target_added_phones") or [])
 	added_emails = {str(e).strip().lower() for e in (snap.get("target_added_emails") or [])}
-	added_ubos = {(u.get("ubo_type") or "Client", u.get("ubo")) for u in (snap.get("target_added_ubos") or [])}
+	added_ubos = {
+		(u.get("ubo_type") or "Client", u.get("ubo")) for u in (snap.get("target_added_ubos") or [])
+	}
 	if (prev_scalars or added_phones or added_emails or added_ubos) and frappe.db.exists(
 		"Client", log.primary_client
 	):
@@ -4349,7 +4385,11 @@ def demerge_client(merge_log: str):
 	frappe.db.set_value(
 		"Client Merge Log",
 		log.name,
-		{"status": "Demerged", "demerged_by": frappe.session.user, "demerged_on": frappe.utils.now_datetime()},
+		{
+			"status": "Demerged",
+			"demerged_by": frappe.session.user,
+			"demerged_on": frappe.utils.now_datetime(),
+		},
 		update_modified=False,
 	)
 	return {"restored_client": log.merged_client, "primary_client": log.primary_client}

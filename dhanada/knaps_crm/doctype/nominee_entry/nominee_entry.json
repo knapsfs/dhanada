@@ -24,7 +24,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Nominee Type",
-   "options": "Family Member\nNominee",
+   "options": "Client\nFamily Member\nNominee",
    "reqd": 1
   },
   {

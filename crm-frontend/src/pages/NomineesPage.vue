@@ -134,7 +134,10 @@
 							</h2>
 						</div>
 
-						<div v-if="nomineeDetail.nominee.client" class="flex items-center gap-2 shrink-0">
+						<div
+							v-if="nomineeDetail.nominee.client"
+							class="flex items-center gap-2 shrink-0"
+						>
 							<Button
 								variant="outline"
 								theme="blue"

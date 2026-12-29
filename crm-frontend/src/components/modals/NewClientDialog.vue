@@ -82,7 +82,9 @@
 						v-model="form.classification"
 						type="combobox"
 						trigger="button"
-						:label="form.type === 'Organization' ? 'Tax Status of Entity' : 'Tax Status'"
+						:label="
+							form.type === 'Organization' ? 'Tax Status of Entity' : 'Tax Status'
+						"
 						:options="classificationOptions"
 						required
 					/>
@@ -423,10 +425,7 @@
 		</form>
 
 		<template #actions="{ close }">
-			<div
-				v-if="step === 'select_type'"
-				class="flex items-center justify-end gap-2 w-full"
-			>
+			<div v-if="step === 'select_type'" class="flex items-center justify-end gap-2 w-full">
 				<Button variant="outline" theme="gray" label="Cancel" @click="close" />
 				<Button
 					variant="solid"

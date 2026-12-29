@@ -147,9 +147,7 @@
 									</template>
 								</Badge>
 							</div>
-							<div
-								class="flex items-center gap-2 text-xs text-ink-gray-6 flex-wrap"
-							>
+							<div class="flex items-center gap-2 text-xs text-ink-gray-6 flex-wrap">
 								<span
 									class="font-medium shrink-0 inline-flex items-center text-ink-gray-6"
 								>

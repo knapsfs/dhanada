@@ -34,7 +34,9 @@ class Nominee(Document):
 			row_name = _norm_str(row.nominee_name)
 
 			pan_match = bool(pan and row_pan and pan == row_pan)
-			mob_name_match = bool(mob and row_mob and mob == row_mob and name and row_name and name == row_name)
+			mob_name_match = bool(
+				mob and row_mob and mob == row_mob and name and row_name and name == row_name
+			)
 			if pan_match or mob_name_match:
 				link = frappe.utils.get_link_to_form("Nominee", row.name)
 				frappe.throw(

@@ -60,4 +60,3 @@ class Appointment(Document):
 					self.start_time, self.end_time, conflict.name, conflict.customer_name
 				)
 			)
-

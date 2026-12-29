@@ -25,7 +25,7 @@ class TestClient(IntegrationTestCase):
 				"last_name": "Kumar",
 				"email": "rajesh.kumar@example.com",
 				"mobile_no": "9876543210",
-				"pan": "ABCDE1234F",
+				"pan": "ABCPE1234F",
 				"risk_profile": "Moderate",
 				"client_status": "Active",
 			}
@@ -68,14 +68,27 @@ class TestClient(IntegrationTestCase):
 		self.assertEqual(client.client_type, "Organization")
 
 	def test_create_family_client_success(self):
+		karta = frappe.get_doc(
+			{
+				"doctype": "Client",
+				"client_type": "Individual",
+				"first_name": "Karta",
+				"last_name": "Mehta",
+				"email": "karta@mehta.com",
+				"mobile_no": "9876543219",
+				"pan": "KRTPA1234B",
+			}
+		).insert()
 		client = frappe.get_doc(
 			{
 				"doctype": "Client",
 				"client_type": "Family",
+				"classification": "Hindu Undivided Family (HUF)",
 				"client_name": "Mehta Family Trust",
 				"email": "trust@mehta.com",
 				"mobile_no": "9876543212",
 				"client_status": "Active",
+				"ubos": [{"ubo": karta.name}],
 			}
 		)
 		client.insert()

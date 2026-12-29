@@ -98,5 +98,12 @@
   "doctype": "Relation",
   "name": "Wife",
   "relation_name": "Wife"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Relation",
+  "modified": "2026-12-29 11:10:00.000000",
+  "name": "Other",
+  "relation_name": "Other"
  }
 ]

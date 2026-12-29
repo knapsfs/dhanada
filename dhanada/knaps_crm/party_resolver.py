@@ -7,7 +7,9 @@ def _extract_identity(doc):
 	dt = doc.doctype
 	if dt == "Client":
 		name = getattr(doc, "client_name", None)
-		ptype = "Individual" if (getattr(doc, "type", None) or "Individual") == "Individual" else "Organization"
+		ptype = (
+			"Individual" if (getattr(doc, "type", None) or "Individual") == "Individual" else "Organization"
+		)
 		dob = getattr(doc, "dob", None) if ptype == "Individual" else None
 		doi = getattr(doc, "date_of_incorporation", None) if ptype == "Organization" else None
 		gender = getattr(doc, "gender", None) if ptype == "Individual" else None
@@ -61,7 +63,16 @@ def _backfill_party_fields(party_name, name, ptype, dob, doi, gender, pan, mob, 
 	existing = frappe.db.get_value(
 		"Party",
 		party_name,
-		["party_name", "party_type", "dob", "date_of_incorporation", "gender", "pan", "primary_mobile", "primary_email"],
+		[
+			"party_name",
+			"party_type",
+			"dob",
+			"date_of_incorporation",
+			"gender",
+			"pan",
+			"primary_mobile",
+			"primary_email",
+		],
 		as_dict=True,
 	)
 	if not existing:

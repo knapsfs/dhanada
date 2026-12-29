@@ -21,6 +21,6 @@ class POSchemeInfo(Document):
 
 	def before_naming(self):
 		self.scheme_code = self.scheme_code.strip().upper() if self.scheme_code else self.scheme_code
-		
+
 	def before_validate(self):
 		self.scheme_name = self.scheme_name.strip().title() if self.scheme_name else self.scheme_name
