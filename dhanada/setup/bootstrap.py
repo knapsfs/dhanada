@@ -39,6 +39,7 @@ def ensure_master_data():
 	frappe.logger().info("Starting Dhanada bootstrap process...")
 	ensure_roles()
 	ensure_client_classifications()
+	ensure_genders()
 	ensure_email_accounts()
 	ensure_lead_sources()
 	ensure_crm_sources()
@@ -50,6 +51,16 @@ def ensure_master_data():
 	ensure_appointment_settings()
 	ensure_address_template()
 	frappe.logger().info("Finished Dhanada bootstrap process.")
+
+
+def ensure_genders():
+	"""Ensure the standard gender records used by Client link fields exist."""
+	if not frappe.db.exists("DocType", "Gender"):
+		return
+
+	for gender in ("Male", "Female", "Other"):
+		if not frappe.db.exists("Gender", gender):
+			frappe.get_doc({"doctype": "Gender", "gender": gender}).insert(ignore_permissions=True)
 
 
 def ensure_client_classifications():
