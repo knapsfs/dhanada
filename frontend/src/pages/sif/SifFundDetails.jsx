@@ -300,6 +300,40 @@ export default function SifFundDetails() {
     return filtered.length > 0 ? filtered : cleanHistory;
   }, [cleanHistory, activeTimeframe, fund?.rawNav]);
 
+  const availableTimeframes = useMemo(() => {
+    if (!cleanHistory || cleanHistory.length < 2) {
+      return ['Since Inception'];
+    }
+    const minDate = cleanHistory[0].date;
+    const maxDate = cleanHistory[cleanHistory.length - 1].date;
+    const candidates = [
+      { label: '1M', periodKey: '1M' },
+      { label: '3M', periodKey: '3M' },
+      { label: '6M', periodKey: '6M' },
+      { label: '12M', periodKey: '1Y' },
+    ];
+    const result = [];
+    for (const { label, periodKey } of candidates) {
+      const cutoff = getTargetDateForPeriod(periodKey, maxDate);
+      const toleranceMs = 10 * 24 * 60 * 60 * 1000;
+      if (
+        cutoff &&
+        minDate.getTime() <= cutoff.getTime() + toleranceMs &&
+        cleanHistory.filter(p => p.date >= cutoff).length >= 2
+      ) {
+        result.push(label);
+      }
+    }
+    result.push('Since Inception');
+    return result;
+  }, [cleanHistory]);
+
+  useEffect(() => {
+    if (!availableTimeframes.includes(activeTimeframe)) {
+      setActiveTimeframe(availableTimeframes[availableTimeframes.length - 1] || 'Since Inception');
+    }
+  }, [availableTimeframes, activeTimeframe]);
+
   // Build Chart Data
   const chartData = useMemo(() => {
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -569,7 +603,7 @@ export default function SifFundDetails() {
                 </h2>
 
                 <div className="inline-flex items-center gap-1 bg-[#f4f7fc] border border-gray-200/80 rounded-full p-1 self-start sm:self-auto">
-                  {['1M', '3M', '6M', '12M', 'Since Inception'].map((tf) => (
+                  {availableTimeframes.map((tf) => (
                     <button
                       key={tf}
                       type="button"
