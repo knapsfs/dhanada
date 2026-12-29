@@ -2,22 +2,41 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import HeatmapTooltip from './HeatmapTooltip';
 
-// Descending order (Recent to Old)
-const monthsConfig = [
-  { key: 'sep_26', label: "SEPT '26", date: '2026-09-01' },
-  { key: 'aug_26', label: "AUG '26", date: '2026-08-01' },
-  { key: 'jul_26', label: "JUL '26", date: '2026-07-01' },
-  { key: 'jun_26', label: "JUN '26", date: '2026-06-01' },
-  { key: 'may_26', label: "MAY '26", date: '2026-05-01' },
-  { key: 'apr_26', label: "APR '26", date: '2026-04-01' },
-  { key: 'mar_26', label: "MAR '26", date: '2026-03-01' },
-  { key: 'feb_26', label: "FEB '26", date: '2026-02-01' },
-  { key: 'jan_26', label: "JAN '26", date: '2026-01-01' },
-  { key: 'dec_25', label: "DEC '25", date: '2025-12-01' },
-  { key: 'nov_25', label: "NOV '25", date: '2025-11-01' },
-  { key: 'oct_25', label: "OCT '25", date: '2025-10-01' },
-  { key: 'sep_25', label: "SEPT '25", date: '2025-09-01' },
-];
+const MONTH_LABELS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEPT', 'OCT', 'NOV', 'DEC'];
+const MONTH_KEYS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+function buildMonthsConfig(funds) {
+  let maxYm = null;
+  for (const fund of funds || []) {
+    if (!fund?.monthlyReturns) continue;
+    for (const k of Object.keys(fund.monthlyReturns)) {
+      if (/^\d{4}-\d{2}$/.test(k) && (!maxYm || k > maxYm)) {
+        maxYm = k;
+      }
+    }
+  }
+  const now = new Date();
+  let endYear = maxYm ? parseInt(maxYm.slice(0, 4), 10) : now.getFullYear();
+  let endMonth = maxYm ? parseInt(maxYm.slice(5, 7), 10) : now.getMonth() + 1;
+
+  const list = [];
+  for (let i = 0; i < 13; i++) {
+    const mIdx = endMonth - 1;
+    const yr2 = String(endYear).slice(-2);
+    const mm = String(endMonth).padStart(2, '0');
+    list.push({
+      key: `${MONTH_KEYS[mIdx]}_${yr2}`,
+      label: `${MONTH_LABELS[mIdx]} '${yr2}`,
+      date: `${endYear}-${mm}-01`,
+    });
+    endMonth -= 1;
+    if (endMonth === 0) {
+      endMonth = 12;
+      endYear -= 1;
+    }
+  }
+  return list;
+}
 
 const getCellColor = (val) => {
   if (val === undefined || val === null || val === 'N/A' || val === 'N/L' || val === 'NL') {
@@ -90,6 +109,7 @@ export default function HeatmapTable({ funds = [], timeFilter = '12M', activeSub
   };
 
   // Determine periods to show based on timeFilter (Recent months first)
+  const monthsConfig = buildMonthsConfig(funds);
   let displayMonths = monthsConfig;
   if (timeFilter === '3M') {
     displayMonths = monthsConfig.slice(0, 4); // Most recent 4 months (SEPT '26, AUG '26, JUL '26, JUN '26)
