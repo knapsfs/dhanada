@@ -7,7 +7,7 @@ from dhanada.utils.rate_limiter import rate_limit
 
 
 # Chatbot configuration return karta hai.
-@frappe.whitelist(allow_guest=True)  # nosemgrep: guest-whitelisted-method
+@frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
 @rate_limit(limit=60, seconds=60, ip_based=True)
 def get_chatbot_config():
 	"""Returns non-sensitive chatbot configuration like the API Base URL and CSRF token."""

@@ -201,7 +201,6 @@ def reconcile_all_client_identities():
 	)
 	for c in clients:
 		sync_client_identity_across_crm(c)
-	frappe.db.commit()
 	return {"reconciled_clients": len(clients)}
 
 

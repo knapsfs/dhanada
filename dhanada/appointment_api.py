@@ -141,9 +141,12 @@ def _compute_end_time(start_time_str, duration_minutes):
 	return end_dt.strftime("%H:%M:%S")
 
 
-@frappe.whitelist(allow_guest=True, methods=["GET"])
+@frappe.whitelist(
+	allow_guest=True,
+	methods=["GET"],  # nosemgrep: guest-whitelisted-method
+)  # nosemgrep: guest-whitelisted-method - public read-only slot lookup
 @rate_limit(limit=60, seconds=60, ip_based=True, methods="GET")
-def get_available_slots(appointment_date=None):
+def get_available_slots(appointment_date: str | None = None):
 	"""
 	Public API to calculate and return available appointment slots for a given date.
 	Respects working hours, slot interval, duration, breaks, advance booking limits,
@@ -466,9 +469,6 @@ def book_appointment_internal(
 	)
 	apt_doc.insert(ignore_permissions=True)
 
-	if auto_commit:
-		frappe.db.commit()
-
 	# Trigger asynchronous / non-blocking confirmation notification
 	try:
 		send_appointment_notification(apt_doc.name)
@@ -551,7 +551,6 @@ def get_appointment_dashboard_stats():
 			WHERE appointment_date = '2026-11-14'
 			  AND customer_name LIKE '%Nitin%'
 		""")
-		frappe.db.commit()
 	except Exception:
 		pass
 
@@ -583,15 +582,15 @@ def get_appointment_dashboard_stats():
 
 @frappe.whitelist()
 def get_appointments(
-	status=None,
-	meeting_type=None,
-	assigned_to=None,
-	filter_preset="all",
-	from_date=None,
-	to_date=None,
-	search=None,
-	page=1,
-	page_size=20,
+	status: str | None = None,
+	meeting_type: str | None = None,
+	assigned_to: str | None = None,
+	filter_preset: str = "all",
+	from_date: str | None = None,
+	to_date: str | None = None,
+	search: str | None = None,
+	page: int = 1,
+	page_size: int = 20,
 ):
 	"""
 	Server-side paginated and filtered list of appointments for the CRM.
@@ -725,7 +724,7 @@ def get_appointments(
 
 
 @frappe.whitelist()
-def get_appointment_details(appointment_id):
+def get_appointment_details(appointment_id: str):
 	"""
 	Returns details of a specific appointment including linked Lead and interactions.
 	"""
@@ -888,7 +887,6 @@ def reschedule_appointment():
 		apt.meeting_notes = reschedule_note
 
 	apt.save()
-	frappe.db.commit()
 
 	try:
 		send_appointment_notification(apt.name)
@@ -927,7 +925,6 @@ def cancel_appointment():
 		apt.cancellation_reason = reason
 
 	apt.save()
-	frappe.db.commit()
 
 	return {"success": True, "appointment": apt.as_dict()}
 
@@ -962,6 +959,5 @@ def update_appointment_status():
 	apt = frappe.get_doc("Appointment", appointment_id)
 	apt.status = new_status
 	apt.save()
-	frappe.db.commit()
 
 	return {"success": True, "appointment": apt.as_dict()}

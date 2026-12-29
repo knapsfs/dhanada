@@ -2,6 +2,7 @@
 # For license information, please see license.txt
 
 import frappe
+from frappe import _
 from frappe.model.document import Document
 from frappe.model.naming import make_autoname
 from frappe.utils import add_days, add_months, add_years, nowdate
@@ -89,19 +90,19 @@ class InsurancePolicy(Document):
 	def validate_other_insurance(self):
 		if self.insurance_type not in ["Vehicle Insurance", "Health Insurance", "Life Insurance"]:
 			if not self.desciption:
-				frappe.throw("Description is required for other types of insurance policies.")
+				frappe.throw(_("Description is required for other types of insurance policies."))
 
 	def validate_vehicle_insurance(self):
 		if self.insurance_type == "Vehicle Insurance" and self.is_existing_policy != 1:
 			if not self.vehicle_number:
-				frappe.throw("Vehicle Number is required for Vehicle Insurance policies.")
+				frappe.throw(_("Vehicle Number is required for Vehicle Insurance policies."))
 			if not self.vehicle_type:
-				frappe.throw("Vehicle Type is required for Vehicle Insurance policies.")
+				frappe.throw(_("Vehicle Type is required for Vehicle Insurance policies."))
 
 	def validate_health_insurance(self):
 		if self.insurance_type == "Health Insurance" and self.is_existing_policy != 1:
 			if not self.health_plan_name:
-				frappe.throw("Plan Name is required for Health Insurance policies.")
+				frappe.throw(_("Plan Name is required for Health Insurance policies."))
 			if self.health_type not in [
 				"Floater",
 				"Individual",
@@ -110,21 +111,23 @@ class InsurancePolicy(Document):
 				"Super Top Up",
 			]:
 				frappe.throw(
-					"Invalid Health Type. Choose from Floater, Individual, Multi-Individual, Top Up, or Super Top Up."
+					_(
+						"Invalid Health Type. Choose from Floater, Individual, Multi-Individual, Top Up, or Super Top Up."
+					)
 				)
 			if (self.health_type == "Floater" or self.health_type == "Multi-Individual") and not self.members:
 				frappe.throw(
-					"Members are required for Floater or Multi Individual Health Insurance policies."
+					_("Members are required for Floater or Multi Individual Health Insurance policies.")
 				)
 
 	def validate_life_insurance(self):
 		if self.insurance_type == "Life Insurance" and self.is_existing_policy != 1:
 			if not self.life_plan_name:
-				frappe.throw("Life Plan Name is required for Life Insurance policies.")
+				frappe.throw(_("Life Plan Name is required for Life Insurance policies."))
 			if not self.ppt:
-				frappe.throw("Premium Payment Term (PPT) is required for Life Insurance policies.")
+				frappe.throw(_("Premium Payment Term (PPT) is required for Life Insurance policies."))
 			if not self.premium_mode:
-				frappe.throw("Premium Mode is required for Life Insurance policies.")
+				frappe.throw(_("Premium Mode is required for Life Insurance policies."))
 
 	def validate_nominee(self):
 		if self.nominees and len(self.nominees) > 0:
@@ -132,22 +135,22 @@ class InsurancePolicy(Document):
 
 			for nominee in self.nominees:
 				if nominee.nominee_name == self.client:
-					frappe.throw("Client cannot be a nominee.")
+					frappe.throw(_("Client cannot be a nominee."))
 				if nominee.dob:
 					if calculate_age(nominee.dob) < 18:
 						nominee.is_minor = 1
 						if not nominee.guardian_name or not nominee.guardian_relation:
-							frappe.throw("Guardian details are required for minor nominees.")
+							frappe.throw(_("Guardian details are required for minor nominees."))
 						if nominee.guardian_dob and calculate_age(nominee.guardian_dob) < 18:
-							frappe.throw("Guardian must be at least 18 years old.")
+							frappe.throw(_("Guardian must be at least 18 years old."))
 						if nominee.guardian_name == self.client:
-							frappe.throw("Client cannot be a guardian.")
+							frappe.throw(_("Client cannot be a guardian."))
 						if nominee.nominee_name == nominee.guardian_name:
-							frappe.throw("Nominee and Guardian cannot be the same person.")
+							frappe.throw(_("Nominee and Guardian cannot be the same person."))
 
 			validate_nominee_shares(self.nominees)
 		else:
-			frappe.msgprint("No Nominee added in the policy.")
+			frappe.msgprint(_("No Nominee added in the policy."))
 
 	def validate_client(self):
 		if self.is_for_self:
@@ -155,12 +158,12 @@ class InsurancePolicy(Document):
 			self.client_name = frappe.db.get_value("Client", self.client, "client_name")
 		else:
 			if not self.client:
-				frappe.throw("Person Assured is required when the policy is not for self.")
+				frappe.throw(_("Person Assured is required when the policy is not for self."))
 
 	def validate_dates(self):
 		now_date = nowdate()
 		if self.entry_date and str(self.entry_date) > now_date:
-			frappe.throw("Entry Date cannot be in the future.")
+			frappe.throw(_("Entry Date cannot be in the future."))
 
 		if self.start_date:
 			if self.period_type == "Days":

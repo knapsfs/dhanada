@@ -1714,7 +1714,7 @@ def trigger_convert_to_client(lead_name: str):
 	return lifecycle_api.convert_lead_to_client(lead_name)
 
 
-@frappe.whitelist(allow_guest=True, methods=["POST"])  # fmt: skip # nosemgrep: guest-whitelisted-method - logout allows guest
+@frappe.whitelist(allow_guest=True, rate_limit=None, methods=["POST"])  # fmt: skip # nosemgrep: guest-whitelisted-method - logout allows guest
 def crm_logout():
 	"""Logs out the user from Frappe Desk and CRM session, deleting the session from DB and cache."""
 	if frappe.session and frappe.session.user != "Guest":

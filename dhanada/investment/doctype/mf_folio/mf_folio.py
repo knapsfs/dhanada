@@ -74,8 +74,8 @@ class MFFolio(Document):
 
 	def on_update(self):
 		if self.folio_number and self.name != self.folio_number:
-			self.folio_created = 1
 			frappe.rename_doc(self.doctype, self.name, self.folio_number, merge=False)
+			frappe.db.set_value(self.doctype, self.folio_number, "folio_created", 1, update_modified=False)
 
 	def validate_nominee(self):
 		if self.nominees and len(self.nominees) > 0:

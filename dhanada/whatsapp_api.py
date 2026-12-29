@@ -287,7 +287,7 @@ def send_crm_whatsapp_message(
 	)
 
 
-@frappe.whitelist(allow_guest=True)  # fmt: skip # nosemgrep: guest-whitelisted-method - Meta webhook requires unauthenticated access for verification and events
+@frappe.whitelist(allow_guest=True, rate_limit=None, methods=["GET", "POST"])  # fmt: skip # nosemgrep: guest-whitelisted-method - Meta webhook requires unauthenticated access for verification and events
 def whatsapp_webhook():
 	"""Webhook endpoint for Meta WhatsApp Cloud API (inbound messages and status updates)."""
 	method = frappe.request.method

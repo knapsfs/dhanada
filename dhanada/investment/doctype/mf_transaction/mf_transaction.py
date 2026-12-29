@@ -2,6 +2,7 @@
 # For license information, please see license.txt
 
 import frappe
+from frappe import _
 from frappe.model.document import Document
 
 
@@ -51,12 +52,12 @@ class MFTransaction(Document):
 
 	def validate_scheme(self):
 		if self.scheme_out and self.scheme == self.scheme_out:
-			frappe.throw("Scheme and Scheme Out cannot be the same.")
+			frappe.throw(_("Scheme and Scheme Out cannot be the same."))
 
 	def validate_units_or_amount(self):
 		if not self.all_units and not self.amount and not self.units:
-			frappe.throw("Please enter either Units or Amount.")
+			frappe.throw(_("Please enter either Units or Amount."))
 		if self.all_units and (self.amount or self.units):
-			frappe.throw("Please enter only one of Units, Amount or All Units.")
+			frappe.throw(_("Please enter only one of Units, Amount or All Units."))
 		if self.amount and self.units:
-			frappe.throw("Please enter only one of Amount or Units.")
+			frappe.throw(_("Please enter only one of Amount or Units."))

@@ -7,7 +7,7 @@ from .helpers import get_default_plan
 
 
 # Heatmap ke liye monthly return data laata hai.
-@frappe.whitelist(allow_guest=True)  # nosemgrep: guest-whitelisted-method
+@frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
 @rate_limit(limit=120, seconds=60, ip_based=True)
 def get_scheme_heatmap_performance(
 	scheme_plan: str | None = None, sif_code: str | None = None, year: int | None = None
@@ -94,7 +94,7 @@ def get_scheme_heatmap_performance(
 
 
 # Heatmap ke liye available scheme types aur categories laata hai.
-@frappe.whitelist(allow_guest=True)  # nosemgrep: guest-whitelisted-method
+@frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
 @rate_limit(limit=60, seconds=60, ip_based=True)
 def get_heatmap_filters():
 	"""
@@ -125,7 +125,7 @@ def get_heatmap_filters():
 
 
 # Heatmap UI component ke liye grouped schemes aur monthly returns laata hai.
-@frappe.whitelist(allow_guest=True)  # nosemgrep: guest-whitelisted-method
+@frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
 @rate_limit(limit=120, seconds=60, ip_based=True)
 def get_heatmap_data(
 	time_filter: str = "12M",

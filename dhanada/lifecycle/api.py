@@ -1140,7 +1140,7 @@ Team KNAPS</p>"""
 # ============================================================================
 
 
-@frappe.whitelist(allow_guest=True, methods=["POST"])  # fmt: skip # nosemgrep: guest-whitelisted-method - token authenticated client onboarding
+@frappe.whitelist(allow_guest=True, rate_limit=None, methods=["POST"])  # fmt: skip # nosemgrep: guest-whitelisted-method - token authenticated client onboarding
 def submit_client_onboarding(token: str, payload: dict | str | None = None):
 	"""
 	Server-side endpoint for client onboarding form submission.
@@ -1249,7 +1249,7 @@ def submit_client_onboarding(token: str, payload: dict | str | None = None):
 	}
 
 
-@frappe.whitelist(allow_guest=True, methods=["POST"])  # fmt: skip # nosemgrep: guest-whitelisted-method - token authenticated risk profile submission
+@frappe.whitelist(allow_guest=True, rate_limit=None, methods=["POST"])  # fmt: skip # nosemgrep: guest-whitelisted-method - token authenticated risk profile submission
 def submit_risk_profile_for_lead(token: str, payload: dict | str | None = None):
 	"""
 	Server-side endpoint for Risk Profiler submission associated with a Lead.

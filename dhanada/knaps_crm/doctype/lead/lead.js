@@ -108,11 +108,7 @@ frappe.ui.form.on("Lead", {
 				frappe.msgprint({
 					title: __("Combined Onboarding Form"),
 					message: __(
-						"The combined customer-facing Onboarding & Risk Profiler form is currently in preparation.<br><br>" +
-							"<b>Planned Unified Flow:</b><br>" +
-							"• <b>Section A:</b> Investor KYC & Identity (PAN, contact, KYC details)<br>" +
-							"• <b>Section B:</b> Risk Profiler Assessment Questionnaire<br><br>" +
-							"Once available, this action will generate a single secure, expiring submission link for the prospective investor."
+						"The combined customer-facing Onboarding & Risk Profiler form is currently in preparation.<br><br><b>Planned Unified Flow:</b><br>• <b>Section A:</b> Investor KYC & Identity (PAN, contact, KYC details)<br>• <b>Section B:</b> Risk Profiler Assessment Questionnaire<br><br>Once available, this action will generate a single secure, expiring submission link for the prospective investor."
 					),
 					indicator: "blue",
 				});

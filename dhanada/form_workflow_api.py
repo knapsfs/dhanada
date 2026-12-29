@@ -540,7 +540,11 @@ def send_form_workflow_email(token: str, custom_message: str | None = None):
 # ============================================================================
 
 
-@frappe.whitelist(allow_guest=True)  # nosemgrep: guest-whitelisted-method - public token verification
+@frappe.whitelist(
+	allow_guest=True,
+	rate_limit=None,
+	methods=["GET"],  # nosemgrep: guest-whitelisted-method
+)  # nosemgrep: guest-whitelisted-method - public token verification
 def get_public_form_context(token: str):
 	"""
 	Validates token and returns allowed prefill data, workflow type, and questions.
@@ -612,7 +616,7 @@ def get_public_form_context(token: str):
 	}
 
 
-@frappe.whitelist(allow_guest=True, methods=["POST"])  # fmt: skip # nosemgrep: guest-whitelisted-method - token authenticated draft save
+@frappe.whitelist(allow_guest=True, rate_limit=None, methods=["POST"])  # fmt: skip # nosemgrep: guest-whitelisted-method - token authenticated draft save
 def save_form_progress(token: str, payload: dict | str | None = None):
 	"""
 	Saves partial draft progress so the customer can resume later.
@@ -674,7 +678,7 @@ def save_form_progress(token: str, payload: dict | str | None = None):
 	return {"success": True, "message": _("Progress saved.")}
 
 
-@frappe.whitelist(allow_guest=True, methods=["POST"])  # fmt: skip # nosemgrep: guest-whitelisted-method - token authenticated bank proof upload
+@frappe.whitelist(allow_guest=True, rate_limit=None, methods=["POST"])  # fmt: skip # nosemgrep: guest-whitelisted-method - token authenticated bank proof upload
 def upload_bank_proof(token: str | None = None):
 	"""
 	Handles bank proof document upload (cancelled cheque or passbook).
@@ -730,7 +734,11 @@ def upload_bank_proof(token: str | None = None):
 	}
 
 
-@frappe.whitelist(allow_guest=True)  # nosemgrep: guest-whitelisted-method - public read-only IFSC lookup
+@frappe.whitelist(
+	allow_guest=True,
+	rate_limit=None,
+	methods=["GET"],  # nosemgrep: guest-whitelisted-method
+)  # nosemgrep: guest-whitelisted-method - public read-only IFSC lookup
 def lookup_ifsc(ifsc_code: str):
 	"""
 	Helper lookup service for IFSC codes. Returns bank and branch details.
@@ -765,7 +773,7 @@ def lookup_ifsc(ifsc_code: str):
 # ============================================================================
 
 
-@frappe.whitelist(allow_guest=True, methods=["POST"])  # fmt: skip # nosemgrep: guest-whitelisted-method - token authenticated risk submission
+@frappe.whitelist(allow_guest=True, rate_limit=None, methods=["POST"])  # fmt: skip # nosemgrep: guest-whitelisted-method - token authenticated risk submission
 def submit_risk_profiler_form(token: str, answers: list[dict] | dict | str | None = None):
 	"""
 	Dedicated submission endpoint for Risk Profiler Only workflow.
@@ -869,7 +877,7 @@ def submit_risk_profiler_form(token: str, answers: list[dict] | dict | str | Non
 	}
 
 
-@frappe.whitelist(allow_guest=True, methods=["POST"])  # fmt: skip # nosemgrep: guest-whitelisted-method - token authenticated onboarding submission
+@frappe.whitelist(allow_guest=True, rate_limit=None, methods=["POST"])  # fmt: skip # nosemgrep: guest-whitelisted-method - token authenticated onboarding submission
 def submit_client_onboarding_form(token: str, payload: dict | str | None = None):
 	"""
 	Dedicated submission endpoint for Client Onboarding Only workflow.
@@ -1058,7 +1066,7 @@ def submit_client_onboarding_form(token: str, payload: dict | str | None = None)
 	}
 
 
-@frappe.whitelist(allow_guest=True, methods=["POST"])  # fmt: skip # nosemgrep: guest-whitelisted-method - token authenticated combined submission
+@frappe.whitelist(allow_guest=True, rate_limit=None, methods=["POST"])  # fmt: skip # nosemgrep: guest-whitelisted-method - token authenticated combined submission
 def submit_combined_form(token: str, payload: dict | str | None = None):
 	"""
 	Dedicated submission endpoint for Combined Risk Profiler + Client Onboarding workflow.

@@ -46,9 +46,12 @@ class DematAccount(Document):
 
 	def on_update(self):
 		if self.dp_id and self.client_id:
-			self.demat_account_number = self.dp_id + self.client_id
-			if self.name != self.demat_account_number:
-				frappe.rename_doc(self.doctype, self.name, self.demat_account_number, merge=False)
+			new_name = self.dp_id + self.client_id
+			if self.name != new_name:
+				frappe.rename_doc(self.doctype, self.name, new_name, merge=False)
+				frappe.db.set_value(
+					self.doctype, new_name, "demat_account_number", new_name, update_modified=False
+				)
 
 	def validate(self):
 		from dhanada.knaps_crm.client_sync import validate_no_self_nomination
@@ -64,31 +67,31 @@ class DematAccount(Document):
 			holders = [holder.holder for holder in self.holders] if len(self.holders) > 0 else []
 			for nominee in self.nominees:
 				if nominee.nominee_name == self.client:
-					frappe.throw("Client cannot be a nominee.")
+					frappe.throw(_("Client cannot be a nominee."))
 				if nominee.nominee_name in holders:
-					frappe.throw("Holder cannot be a nominee.")
+					frappe.throw(_("Holder cannot be a nominee."))
 				if nominee.dob:
 					if calculate_age(nominee.dob) < 18:
 						nominee.is_minor = 1
 						if not nominee.guardian_name or not nominee.guardian_relation:
-							frappe.throw("Guardian details are required for minor nominees.")
+							frappe.throw(_("Guardian details are required for minor nominees."))
 						if nominee.guardian_dob and calculate_age(nominee.guardian_dob) < 18:
-							frappe.throw("Guardian must be at least 18 years old.")
+							frappe.throw(_("Guardian must be at least 18 years old."))
 						if nominee.guardian_name == self.client:
-							frappe.throw("Client cannot be a guardian.")
+							frappe.throw(_("Client cannot be a guardian."))
 						if nominee.nominee_name == nominee.guardian_name:
-							frappe.throw("Nominee and Guardian cannot be the same person.")
+							frappe.throw(_("Nominee and Guardian cannot be the same person."))
 						if nominee.guardian_name in holders:
-							frappe.throw("Holder cannot be the guardian.")
+							frappe.throw(_("Holder cannot be the guardian."))
 
 			validate_nominee_shares(self.nominees)
 
 	def validate_holders(self):
 		if self.holders and len(self.holders) > 0:
 			if self.holding_type == "Single":
-				frappe.throw("Cannot add holders for Single Holding Type.")
+				frappe.throw(_("Cannot add holders for Single Holding Type."))
 			if len(self.holders) > 2:
-				frappe.throw("You can only add a maximum of 2 holders.")
+				frappe.throw(_("You can only add a maximum of 2 holders."))
 			for holder in self.holders:
 				if holder.holder == self.client:
-					frappe.throw("Client cannot be a holder.")
+					frappe.throw(_("Client cannot be a holder."))

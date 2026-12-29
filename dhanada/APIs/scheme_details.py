@@ -73,7 +73,7 @@ def get_historical_nav_for_sif(sif_code: str) -> list[dict]:
 
 
 # SIF ka historical NAV data laata hai.
-@frappe.whitelist(allow_guest=True)  # nosemgrep: guest-whitelisted-method
+@frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
 @rate_limit(limit=180, seconds=60, ip_based=True)
 def get_historical_nav(
 	sif_code: str | None = None,
@@ -110,7 +110,7 @@ def get_historical_nav(
 
 
 # SIF public listing page ke filters (Categories & Subcategories) laata hai.
-@frappe.whitelist(allow_guest=True)  # nosemgrep: guest-whitelisted-method
+@frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
 @rate_limit(limit=60, seconds=60, ip_based=True)
 def get_sif_filter_options():
 	"""
@@ -177,7 +177,7 @@ def get_sif_filter_options():
 
 
 # Fund selector ke liye minimal funds list (id, name, category, risk) laata hai.
-@frappe.whitelist(allow_guest=True)  # nosemgrep: guest-whitelisted-method
+@frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
 @rate_limit(limit=60, seconds=60, ip_based=True)
 def get_funds_selector_list():
 	"""
@@ -212,7 +212,7 @@ def get_funds_selector_list():
 
 
 # SIF page ke liye required funds ka paginated data laata hai.
-@frappe.whitelist(allow_guest=True)  # nosemgrep: guest-whitelisted-method
+@frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
 @rate_limit(limit=60, seconds=60, ip_based=True)
 def get_funds_list(
 	page: int = 1,
@@ -537,7 +537,7 @@ def get_funds_list(
 
 
 # Ek specific SIF ki complete required details laata hai.
-@frappe.whitelist(allow_guest=True)  # nosemgrep: guest-whitelisted-method
+@frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
 @rate_limit(limit=120, seconds=60, ip_based=True)
 def get_fund_details(
 	identifier: str | int | None = None,

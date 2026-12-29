@@ -170,5 +170,4 @@ def backfill_existing_parties():
 			if doc.party:
 				frappe.db.set_value(dt, n, "party", doc.party, update_modified=False)
 				count += 1
-	frappe.db.commit()
 	return {"linked": count}

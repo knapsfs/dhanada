@@ -4,6 +4,7 @@
 import re
 
 import frappe
+from frappe import _
 from frappe.model.document import Document
 
 
@@ -30,10 +31,10 @@ class PAN(Document):
 		if not self.pan:
 			return
 		if len(self.pan) != 10:
-			frappe.throw("PAN must be 10 characters long")
+			frappe.throw(_("PAN must be 10 characters long"))
 		if not self.pan.isalnum():
-			frappe.throw("PAN must be alphanumeric")
+			frappe.throw(_("PAN must be alphanumeric"))
 		pan_pattern = r"^[A-Z]{5}[0-9]{4}[A-Z]$"
 
 		if not re.match(pan_pattern, self.pan):
-			frappe.throw("Invalid PAN format. It should be like 'ABCDE1234F'.")
+			frappe.throw(_("Invalid PAN format. It should be like 'ABCDE1234F'."))
