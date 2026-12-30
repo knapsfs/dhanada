@@ -27,7 +27,7 @@ import FundsHero from '../../components/sif/FundsHero'
 import FundsTable from '../../components/sif/FundsTable'
 
 export default function SifHome() {
-  const [totalFunds, setTotalFunds] = useState(33)
+  const [totalFunds, setTotalFunds] = useState(null)
 
   // FundSelector state (3 fund comparator slots)
   const [selectedFunds, setSelectedFunds] = useState([null, null, null])

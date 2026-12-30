@@ -1,18 +1,27 @@
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useInView } from 'react-intersection-observer'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faPhone } from '@fortawesome/free-solid-svg-icons'
 import { useLeadModal } from '../../context/LeadModalContext'
+import { DEFAULT_WEBSITE_STATS, fetchWebsiteStats } from '../../api/websiteStats'
 
 export default function Newsletter() {
   const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.2 })
   const { openLeadModal } = useLeadModal()
+  const [stats, setStats] = useState(DEFAULT_WEBSITE_STATS.sif_cta)
 
-  const stats = [
-    { value: '50,000+', label: 'Investors' },
-    { value: '42,000Cr+', label: 'SIF Industry AUM' },
-    { value: '30', label: 'Active SIFs' },
-  ]
+  useEffect(() => {
+    let active = true
+    fetchWebsiteStats().then((data) => {
+      if (active && Array.isArray(data?.sif_cta) && data.sif_cta.length > 0) {
+        setStats(data.sif_cta)
+      }
+    })
+    return () => {
+      active = false
+    }
+  }, [])
 
   return (
     <section id="newsletter" className="py-12 sm:py-16 bg-[#f7f9fc] relative">

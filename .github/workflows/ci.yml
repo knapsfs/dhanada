@@ -269,6 +269,7 @@ jobs:
           cat <<EOF > "$RUNNER_TEMP/apps.json"
           [
             {"url": "https://github.com/frappe/blog", "branch": "version-16"},
+            {"url": "https://github.com/frappe/raven", "branch": "v3.3.0"},
             {"url": "https://github.com/knapsfs/dhanada", "branch": "$PIN_TAG"}
           ]
           EOF

@@ -290,6 +290,7 @@ class IntegrationTestSIFSchemePlan(IntegrationTestCase):
 		class MockRequest:
 			data = raw_json
 			method = "POST"
+			path = "/api/method/dhanada.api.create_chatbot_lead"
 
 		frappe.local.request = MockRequest()
 		frappe.local.request_ip = "127.0.0.1"
