@@ -2,6 +2,7 @@
 # For license information, please see license.txt
 
 import frappe
+from frappe.rate_limiter import rate_limit
 
 DEFAULT_WEBSITE_STATS = {
 	"sif_hero": {
@@ -35,6 +36,7 @@ def _pick_str(values: dict, key: str, fallback: str) -> str:
 
 
 @frappe.whitelist(allow_guest=True, methods=["GET"])  # fmt: skip # nosemgrep: guest-whitelisted-method
+@rate_limit(limit=60, seconds=60)
 def get_website_stats():
 	"""
 	Returns website stat cards for SIF Explorer Hero, Start Investing in SIF banner,

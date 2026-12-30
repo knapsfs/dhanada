@@ -16,13 +16,13 @@
     <link rel="stylesheet" crossorigin href="/assets/dhanada/crm/assets/index-B096gKz5.css">
   </head>
   <body>
-    <div id="app"></div>
-  
+    <div id="app"></div>
+
           <script>
               {% for key in boot %}
               window["{{ key }}"] = {{ boot[key] | tojson }};
               {% endfor %}
           </script>
           </body>
-          
+
 </html>

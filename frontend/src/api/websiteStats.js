@@ -43,10 +43,22 @@ function normalizeStats(payload) {
 	const defHero = DEFAULT_WEBSITE_STATS.sif_hero;
 	return {
 		sif_hero: {
-			min_investment_value: pickText(rawHero.min_investment_value, defHero.min_investment_value),
-			min_investment_label: pickText(rawHero.min_investment_label, defHero.min_investment_label),
-			active_schemes_value: pickText(rawHero.active_schemes_value, defHero.active_schemes_value),
-			active_schemes_label: pickText(rawHero.active_schemes_label, defHero.active_schemes_label),
+			min_investment_value: pickText(
+				rawHero.min_investment_value,
+				defHero.min_investment_value
+			),
+			min_investment_label: pickText(
+				rawHero.min_investment_label,
+				defHero.min_investment_label
+			),
+			active_schemes_value: pickText(
+				rawHero.active_schemes_value,
+				defHero.active_schemes_value
+			),
+			active_schemes_label: pickText(
+				rawHero.active_schemes_label,
+				defHero.active_schemes_label
+			),
 			industry_aum_value: pickText(rawHero.industry_aum_value, defHero.industry_aum_value),
 			industry_aum_label: pickText(rawHero.industry_aum_label, defHero.industry_aum_label),
 		},
