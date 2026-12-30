@@ -1,0 +1,209 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-12-30 14:15:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "sif_hero_section",
+  "sif_hero_min_investment_value",
+  "sif_hero_min_investment_label",
+  "sif_hero_active_schemes_value",
+  "column_break_sif_hero",
+  "sif_hero_active_schemes_label",
+  "sif_hero_industry_aum_value",
+  "sif_hero_industry_aum_label",
+  "sif_cta_section",
+  "sif_cta_investors_value",
+  "sif_cta_investors_label",
+  "sif_cta_industry_aum_value",
+  "column_break_sif_cta",
+  "sif_cta_industry_aum_label",
+  "sif_cta_active_sifs_value",
+  "sif_cta_active_sifs_label",
+  "company_stats_section",
+  "happy_investors_value",
+  "happy_investors_label",
+  "assets_managed_value",
+  "assets_managed_label",
+  "column_break_company_stats",
+  "years_experience_value",
+  "years_experience_label",
+  "client_satisfaction_value",
+  "client_satisfaction_label"
+ ],
+ "fields": [
+  {
+   "fieldname": "sif_hero_section",
+   "fieldtype": "Section Break",
+   "label": "SIF Explorer Hero Stats"
+  },
+  {
+   "default": "10 Lakh",
+   "fieldname": "sif_hero_min_investment_value",
+   "fieldtype": "Data",
+   "label": "Min. Investment Value"
+  },
+  {
+   "default": "Min. Investment",
+   "fieldname": "sif_hero_min_investment_label",
+   "fieldtype": "Data",
+   "label": "Min. Investment Label"
+  },
+  {
+   "description": "Leave blank to use live Active SIF Schemes count.",
+   "fieldname": "sif_hero_active_schemes_value",
+   "fieldtype": "Data",
+   "label": "Active SIF Schemes Value"
+  },
+  {
+   "fieldname": "column_break_sif_hero",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Active SIF Schemes",
+   "fieldname": "sif_hero_active_schemes_label",
+   "fieldtype": "Data",
+   "label": "Active SIF Schemes Label"
+  },
+  {
+   "default": "48,653 Cr",
+   "fieldname": "sif_hero_industry_aum_value",
+   "fieldtype": "Data",
+   "label": "SIF Industry AUM Value"
+  },
+  {
+   "default": "SIF Industry AUM",
+   "fieldname": "sif_hero_industry_aum_label",
+   "fieldtype": "Data",
+   "label": "SIF Industry AUM Label"
+  },
+  {
+   "fieldname": "sif_cta_section",
+   "fieldtype": "Section Break",
+   "label": "Start Investing in SIF Stats"
+  },
+  {
+   "default": "50,000+",
+   "fieldname": "sif_cta_investors_value",
+   "fieldtype": "Data",
+   "label": "Investors Value"
+  },
+  {
+   "default": "Investors",
+   "fieldname": "sif_cta_investors_label",
+   "fieldtype": "Data",
+   "label": "Investors Label"
+  },
+  {
+   "default": "42,000Cr+",
+   "fieldname": "sif_cta_industry_aum_value",
+   "fieldtype": "Data",
+   "label": "SIF Industry AUM Value"
+  },
+  {
+   "fieldname": "column_break_sif_cta",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "SIF Industry AUM",
+   "fieldname": "sif_cta_industry_aum_label",
+   "fieldtype": "Data",
+   "label": "SIF Industry AUM Label"
+  },
+  {
+   "default": "30",
+   "fieldname": "sif_cta_active_sifs_value",
+   "fieldtype": "Data",
+   "label": "Active SIFs Value"
+  },
+  {
+   "default": "Active SIFs",
+   "fieldname": "sif_cta_active_sifs_label",
+   "fieldtype": "Data",
+   "label": "Active SIFs Label"
+  },
+  {
+   "fieldname": "company_stats_section",
+   "fieldtype": "Section Break",
+   "label": "Company Metrics Banner"
+  },
+  {
+   "default": "1,000+",
+   "fieldname": "happy_investors_value",
+   "fieldtype": "Data",
+   "label": "Happy Investors Value"
+  },
+  {
+   "default": "Happy Investors",
+   "fieldname": "happy_investors_label",
+   "fieldtype": "Data",
+   "label": "Happy Investors Label"
+  },
+  {
+   "default": "200cr+",
+   "fieldname": "assets_managed_value",
+   "fieldtype": "Data",
+   "label": "Assets Managed Value"
+  },
+  {
+   "default": "Assets Managed",
+   "fieldname": "assets_managed_label",
+   "fieldtype": "Data",
+   "label": "Assets Managed Label"
+  },
+  {
+   "fieldname": "column_break_company_stats",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "30+",
+   "fieldname": "years_experience_value",
+   "fieldtype": "Data",
+   "label": "Years Experience Value"
+  },
+  {
+   "default": "Years Experience",
+   "fieldname": "years_experience_label",
+   "fieldtype": "Data",
+   "label": "Years Experience Label"
+  },
+  {
+   "default": "98%",
+   "fieldname": "client_satisfaction_value",
+   "fieldtype": "Data",
+   "label": "Client Satisfaction Value"
+  },
+  {
+   "default": "Client Satisfaction",
+   "fieldname": "client_satisfaction_label",
+   "fieldtype": "Data",
+   "label": "Client Satisfaction Label"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-30 14:15:00.000000",
+ "modified_by": "Administrator",
+ "module": "Dhanada",
+ "name": "Website Stats",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

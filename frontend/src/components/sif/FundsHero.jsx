@@ -1,8 +1,23 @@
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faChartLine, faArrowTrendUp, faShieldHalved } from '@fortawesome/free-solid-svg-icons'
+import { DEFAULT_WEBSITE_STATS, fetchWebsiteStats } from '../../api/websiteStats'
 
-export default function FundsHero({ totalFunds = 33 }) {
+export default function FundsHero({ totalFunds = null }) {
+  const [heroStats, setHeroStats] = useState(DEFAULT_WEBSITE_STATS.sif_hero)
+
+  useEffect(() => {
+    let active = true
+    fetchWebsiteStats().then((stats) => {
+      if (active && stats?.sif_hero) {
+        setHeroStats(stats.sif_hero)
+      }
+    })
+    return () => {
+      active = false
+    }
+  }, [])
   return (
     <section className="pt-24 bg-[#ffffff]">
       <div className="max-w-[86rem] mx-auto px-2 lg:px-2">
@@ -64,8 +79,12 @@ export default function FundsHero({ totalFunds = 33 }) {
                 <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#10b981] text-white flex items-center justify-center mx-auto mb-2 sm:mb-3 shadow-md">
                   <FontAwesomeIcon icon={faChartLine} className="text-xs sm:text-sm" />
                 </div>
-                <p className="text-white text-base sm:text-xl font-extrabold mb-0.5 leading-tight">10 Lakh</p>
-                <p className="text-blue-100 text-[10px] sm:text-xs font-semibold leading-tight">Min. Investment</p>
+                <p className="text-white text-base sm:text-xl font-extrabold mb-0.5 leading-tight">
+                  {heroStats.min_investment_value || '10 Lakh'}
+                </p>
+                <p className="text-blue-100 text-[10px] sm:text-xs font-semibold leading-tight">
+                  {heroStats.min_investment_label || 'Min. Investment'}
+                </p>
               </div>
 
               {/* Active Schemes */}
@@ -73,8 +92,12 @@ export default function FundsHero({ totalFunds = 33 }) {
                 <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#f97316] text-white flex items-center justify-center mx-auto mb-2 sm:mb-3 shadow-md">
                   <FontAwesomeIcon icon={faArrowTrendUp} className="text-xs sm:text-sm" />
                 </div>
-                <p className="text-white text-base sm:text-xl font-extrabold mb-0.5 leading-tight">{totalFunds || '33'}</p>
-                <p className="text-blue-100 text-[10px] sm:text-xs font-semibold leading-tight">Active SIF Schemes</p>
+                <p className="text-white text-base sm:text-xl font-extrabold mb-0.5 leading-tight">
+                  {heroStats.active_schemes_value || totalFunds || '...'}
+                </p>
+                <p className="text-blue-100 text-[10px] sm:text-xs font-semibold leading-tight">
+                  {heroStats.active_schemes_label || 'Active SIF Schemes'}
+                </p>
               </div>
 
               {/* Total AUM */}
@@ -82,8 +105,12 @@ export default function FundsHero({ totalFunds = 33 }) {
                 <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#06b6d4] text-white flex items-center justify-center mx-auto mb-2 sm:mb-3 shadow-md">
                   <FontAwesomeIcon icon={faShieldHalved} className="text-xs sm:text-sm" />
                 </div>
-                <p className="text-white text-base sm:text-xl font-extrabold mb-0.5 leading-tight">23,345 Cr</p>
-                <p className="text-blue-100 text-[10px] sm:text-xs font-semibold leading-tight"> SIF Industry AUM</p>
+                <p className="text-white text-base sm:text-xl font-extrabold mb-0.5 leading-tight">
+                  {heroStats.industry_aum_value || '48,653 Cr'}
+                </p>
+                <p className="text-blue-100 text-[10px] sm:text-xs font-semibold leading-tight">
+                  {heroStats.industry_aum_label || 'SIF Industry AUM'}
+                </p>
               </div>
 
             </motion.div>

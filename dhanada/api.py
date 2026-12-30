@@ -62,6 +62,7 @@ from dhanada.APIs.sitemap import get_sitemap_xml
 
 # Website testimonials laata hai.
 from dhanada.APIs.testimonials import get_testimonials
+from dhanada.APIs.website_stats import get_website_stats
 from dhanada.appointment_api import get_appointment_details, get_available_slots
 
 __all__ = [
@@ -90,6 +91,7 @@ __all__ = [
 	"get_sif_filter_options",
 	"get_sitemap_xml",
 	"get_testimonials",
+	"get_website_stats",
 	"mask_invalid_returns",
 	"save_chat_message",
 	"submit_risk_profile",
