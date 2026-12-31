@@ -1,33 +1,32 @@
-import Navbar from '../components/Navbar';
-import SEO from '../components/seo/SEO';
-import { PAGE_SEO } from '../components/seo/seoConfig';
-import Hero from '../components/Hero';
-import WhyInvestWithUs from '../components/WhyInvestWithUs';
-import OurProducts from '../components/OurProducts';
-import GoalFocus from '../components/GoalFocus';
-import OurProcess from '../components/OurProcess';
-import TrustBar from '../components/TrustBar';
-import About from '../components/About';
-import Services from '../components/Services';
-import WhyChooseUs from '../components/WhyChooseUs';
-import HowItWorks from '../components/HowItWorks';
-import InvestmentSolutions from '../components/InvestmentSolutions';
-import Testimonials from '../components/Testimonials';
-import BlogSection from '../components/BlogSection';
-import FAQ from '../components/FAQ';
-import CTA from '../components/CTA';
-import Footer from '../components/Footer';
+import { defineComponent } from "vue";
+import Navbar from "@site/components/Navbar.jsx";
+import SEO from "@site/components/seo/SEO.jsx";
 
-export default function Home() {
-  return (
-    <div className="font-sans text-gray-900 bg-white">
-      {/* 
+import Hero from "@site/components/Hero.jsx";
+import WhyInvestWithUs from "@site/components/WhyInvestWithUs.jsx";
+import OurProducts from "@site/components/OurProducts.jsx";
+import GoalFocus from "@site/components/GoalFocus.jsx";
+import OurProcess from "@site/components/OurProcess.jsx";
+import TrustBar from "@site/components/TrustBar.jsx";
+
+import Testimonials from "@site/components/Testimonials.jsx";
+import BlogSection from "@site/blogs/components/BlogSection.jsx";
+import FAQ from "@site/components/FAQ.jsx";
+import CTA from "@site/components/CTA.jsx";
+import Footer from "@site/components/Footer.jsx";
+const Home = defineComponent({
+  name: "Home",
+  inheritAttrs: false,
+  setup() {
+    return () => {
+      return <div class="font-sans text-gray-900 bg-white">
+      {/*
         =======================================================================
         PAGE SEO CONFIGURATION
         Managed centrally in src/components/seo/seoConfig.js (under PAGE_SEO.home).
         To change title, description, or keywords, simply edit seoConfig.js!
         =======================================================================
-      */}
+       */}
       <SEO pageKey="home" />
       <Navbar />
 
@@ -51,6 +50,8 @@ export default function Home() {
       </main>
 
       <Footer />
-    </div>
-  );
-}
+    </div>;
+    };
+  }
+});
+export default Home;

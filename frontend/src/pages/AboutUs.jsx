@@ -1,32 +1,35 @@
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
-import SEO from '../components/seo/SEO';
-import { PAGE_SEO } from '../components/seo/seoConfig';
-import AboutHero from '../components/about/AboutHero';
-import AboutStory from '../components/about/AboutStory';
-import AboutTimeline from '../components/about/AboutTimeline';
-import AboutWhyTrust from '../components/about/AboutWhyTrust';
-import AboutLeadership from '../components/about/AboutLeadership';
-import Stats from '../components/Stats';
-import AboutCTA from '../components/about/AboutCTA';
+import { defineComponent } from "vue";
+import Navbar from "@site/components/Navbar.jsx";
+import Footer from "@site/components/Footer.jsx";
+import SEO from "@site/components/seo/SEO.jsx";
 
-export default function AboutUs() {
-  return (
-    <div className="font-sans text-gray-900 bg-white min-h-screen">
-      {/* 
+import AboutHero from "@site/components/about/AboutHero.jsx";
+import AboutStory from "@site/components/about/AboutStory.jsx";
+import AboutTimeline from "@site/components/about/AboutTimeline.jsx";
+import AboutWhyTrust from "@site/components/about/AboutWhyTrust.jsx";
+
+import Stats from "@site/components/Stats.jsx";
+import AboutCTA from "@site/components/about/AboutCTA.jsx";
+const AboutUs = defineComponent({
+  name: "AboutUs",
+  inheritAttrs: false,
+  setup() {
+    return () => {
+      return <div class="font-sans text-gray-900 bg-white min-h-screen">
+      {/*
         =======================================================================
         PAGE SEO CONFIGURATION
         Managed centrally in src/components/seo/seoConfig.js (under PAGE_SEO.about).
         To change title, description, or keywords, simply edit seoConfig.js!
         =======================================================================
-      */}
-      <SEO
-        pageKey="about"
-        breadcrumbs={[
-          { name: "Home", url: "/" },
-          { name: "About Us", url: "/about" }
-        ]}
-      />
+       */}
+      <SEO pageKey="about" breadcrumbs={[{
+          name: "Home",
+          url: "/"
+        }, {
+          name: "About Us",
+          url: "/about"
+        }]} />
       <Navbar />
 
       <main>
@@ -39,6 +42,8 @@ export default function AboutUs() {
       </main>
 
       <Footer />
-    </div>
-  );
-}
+    </div>;
+    };
+  }
+});
+export default AboutUs;

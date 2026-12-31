@@ -1,16 +1,33 @@
-# React + Vite
+# KNAPS Vue frontends
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Both clients use Vue 3. Install the two locked dependency sets separately from this directory with Node 24 and npm.
 
-Currently, two official plugins are available:
+```sh
+npm ci
+npm --prefix crm ci
+npm run build:all
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Task | Command | Output |
+| --- | --- | --- |
+| Public website development | `npm run dev` | Vite dev server with the existing Frappe API and file proxies |
+| Public website build | `npm run build` | `../dhanada/public/knaps/` |
+| CRM development | `npm run dev:crm` | Frappe UI dev server |
+| CRM build | `npm run build:crm` | `../dhanada/public/crm/` and the generated CRM entry HTML |
+| Lint both source trees | `npm run lint` | Oxlint report |
 
-## React Compiler
+## Where to make changes
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- `src/main.jsx` mounts the public application. `src/router.js` lazy-loads pages with Vue Router. Production deep links still depend on Frappe's route rules.
+- `src/products/` groups each product's pages and components. `src/blogs/`, `src/forms/`, `src/calculators/` and `src/chatbot/` contain their own UI.
+- `src/components/` contains navigation, footer, SEO and home-page components. `src/shared/` contains Vue adapters for Motion DOM, Chart.js, icons, links and inputs.
+- Website JSX compiles to Vue VNodes. Use Vue setup functions, refs and computed values. The JSX factory passes nested content through Vue slots.
+- `crm/src/` contains the Vue single-file components served by Frappe at `/knaps-crm`. Its dependency tree and stylesheet stay separate from the website.
+- `src/legacy-crm/` retains the existing alternate portal in Vue for old website routes and the standalone development router. Check route ownership before retiring it.
+- `src/api/` and `src/services/` call the existing Frappe endpoints. Keep tokens and site-specific credentials out of frontend source.
 
-## Expanding the Oxlint configuration
+## Reviewing a build
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Review generated assets alongside their source changes. The public site is client-rendered. The existing Frappe entry point supplies session information. Test with a local or staging site and synthetic data before release.
+
+Check the homepage, SIF selector, blog links, product pages, calculator charts, customer forms and chatbot at 390, 768 and 1440 pixels. Compare with the same content, fonts and viewport in the original build. Check the CRM on a test account, including direct URLs, dialogs, role-specific navigation and session expiry.

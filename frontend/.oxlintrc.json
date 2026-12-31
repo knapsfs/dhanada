@@ -1,8 +1,36 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "oxc"],
+  "plugins": [
+    "oxc",
+    "vue"
+  ],
+  "env": {
+    "browser": true,
+    "es2022": true
+  },
+  "globals": {
+    "Fragment": "readonly"
+  },
   "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
+    "no-undef": "error"
+  },
+  "overrides": [
+    {
+      "files": [
+        "crm/**/*.vue"
+      ],
+      "globals": {
+        "defineProps": "readonly",
+        "defineEmits": "readonly"
+      }
+    },
+    {
+      "files": [
+        "crm/vite.config.js"
+      ],
+      "env": {
+        "node": true
+      }
+    }
+  ]
 }

@@ -1,64 +1,95 @@
-import { motion, useInView, animate, useMotionValue, useTransform } from 'framer-motion';
-import { useRef, useEffect, useState } from 'react';
-
-function AnimatedCounter({ value, duration = 2.5, prefix = '', suffix = '' }) {
-  const count = useMotionValue(0);
-  const rounded = useTransform(count, Math.round);
-  const [display, setDisplay] = useState(prefix + "0" + suffix);
-
-  useEffect(() => {
-    const controls = animate(count, value, { duration });
-    const unsubscribe = rounded.on("change", (latest) => {
-      setDisplay(prefix + latest.toLocaleString('en-IN') + suffix);
+import { computed, shallowRef, defineComponent } from "vue";
+import { updater, onDependencies } from "@site/shared/state.js";
+import { motion, useInView, animate, useMotionValue, useTransform } from "@site/shared/motion.js";
+const AnimatedCounter = defineComponent({
+  name: "AnimatedCounter",
+  inheritAttrs: false,
+  props: ["value", "duration", "prefix", "suffix"],
+  setup(props) {
+    const value = computed(() => props.value);
+    const duration = computed(() => props.duration === undefined ? 2.5 : props.duration);
+    const prefix = computed(() => props.prefix === undefined ? '' : props.prefix);
+    const suffix = computed(() => props.suffix === undefined ? '' : props.suffix);
+    const count = useMotionValue(0);
+    const rounded = useTransform(count, Math.round);
+    const display = shallowRef(prefix.value + "0" + suffix.value);
+    const setDisplay = updater(display);
+    onDependencies(() => {
+      const controls = animate(count, value.value, {
+        duration: duration.value
+      });
+      const unsubscribe = rounded.on("change", latest => {
+        setDisplay(prefix.value + latest.toLocaleString('en-IN') + suffix.value);
+      });
+      return () => {
+        controls.stop();
+        unsubscribe();
+      };
+    }, () => [value.value, duration.value, prefix.value, suffix.value, count, rounded]);
+    return () => {
+      return <>{display.value}</>;
+    };
+  }
+});
+const AboutNumbers = defineComponent({
+  name: "AboutNumbers",
+  inheritAttrs: false,
+  setup() {
+    const stats = computed(() => [{
+      number: 10000,
+      suffix: "+",
+      title: "Happy Investors"
+    }, {
+      number: 500,
+      prefix: "₹",
+      suffix: "Cr+",
+      title: "Assets Managed"
+    }, {
+      number: 15,
+      suffix: "+",
+      title: "Years Experience"
+    }, {
+      number: 98,
+      suffix: "%",
+      title: "Client Satisfaction"
+    }]);
+    const ref = shallowRef(null);
+    const isInView = useInView(ref, {
+      once: true,
+      margin: "-100px"
     });
     return () => {
-      controls.stop();
-      unsubscribe();
-    };
-  }, [value, duration, prefix, suffix, count, rounded]);
+      return <section class="py-12 sm:py-16 bg-white border-y border-gray-100" ref={ref}>
+      <div class="max-w-7xl mx-auto px-6 lg:px-8">
 
-  return <>{display}</>;
-}
-
-export default function AboutNumbers() {
-  const stats = [
-    { number: 10000, suffix: "+", title: "Happy Investors" },
-    { number: 500, prefix: "₹", suffix: "Cr+", title: "Assets Managed" },
-    { number: 15, suffix: "+", title: "Years Experience" },
-    { number: 98, suffix: "%", title: "Client Satisfaction" }
-  ];
-
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
-
-  return (
-    <section className="py-12 sm:py-16 bg-white border-y border-gray-100" ref={ref}>
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
-        
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-4 lg:gap-8">
-          {stats.map((stat, idx) => (
-            <motion.div
-              key={idx}
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={isInView ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.9 }}
-              transition={{ delay: idx * 0.1, duration: 0.5 }}
-              className="text-center p-6 rounded-3xl bg-[#f8f9fa] border border-gray-100 shadow-sm"
-            >
-              <h3 className="text-4xl lg:text-5xl font-black text-[#032e92] mb-2 tracking-tighter">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-4 lg:gap-8">
+          {stats.value.map((stat, idx) => <motion.div key={idx} initial={{
+              opacity: 0,
+              scale: 0.9
+            }} animate={isInView.value ? {
+              opacity: 1,
+              scale: 1
+            } : {
+              opacity: 0,
+              scale: 0.9
+            }} transition={{
+              delay: idx * 0.1,
+              duration: 0.5
+            }} class="text-center p-6 rounded-3xl bg-[#f8f9fa] border border-gray-100 shadow-sm">
+              <h3 class="text-4xl lg:text-5xl font-black text-[#032e92] mb-2 tracking-tighter">
                 {stat.prefix}
-                {isInView ? (
-                  <AnimatedCounter value={stat.number} duration={2.5} />
-                ) : "0"}
+                {isInView.value ? <AnimatedCounter value={stat.number} duration={2.5} /> : "0"}
                 {stat.suffix}
               </h3>
-              <p className="text-gray-600 font-medium text-sm uppercase tracking-wide">
+              <p class="text-gray-600 font-medium text-sm uppercase tracking-wide">
                 {stat.title}
               </p>
-            </motion.div>
-          ))}
+            </motion.div>)}
         </div>
 
       </div>
-    </section>
-  );
-}
+    </section>;
+    };
+  }
+});
+export default AboutNumbers;

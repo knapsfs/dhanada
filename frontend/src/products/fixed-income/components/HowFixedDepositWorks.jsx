@@ -1,0 +1,82 @@
+import { defineComponent } from "vue";
+
+import { faSliders, faLock, faHandHoldingDollar, faLandmark } from "@fortawesome/free-solid-svg-icons";
+import { useLeadModal } from "@site/context/LeadModalContext.jsx";
+const steps = [{
+  stepNumber: "01",
+  title: "Select Product & Issuer",
+  desc: "Decide between scheduled Bank FDs (DICGC-backed), AAA-rated Corporate FDs (high yield), or Government of India (GoI) Bonds (100% sovereign) according to your risk and timeline.",
+  icon: faLandmark,
+  highlights: ["Bank FD, Corporate FD, or GoI Bonds", "Tenures from 7 days up to 10 years", "Sovereign guarantee vs DICGC insurance"]
+}, {
+  stepNumber: "02",
+  title: "Choose Payout Preference",
+  desc: "Opt for cumulative growth (interest compounded and paid at maturity) or non-cumulative periodic payouts (monthly, quarterly, or semi-annual bank credits).",
+  icon: faSliders,
+  highlights: ["Quarterly compounding for FDs", "Semi-annual payouts for GoI FRSB bonds", "Direct bank account NEFT/RTGS credit"]
+}, {
+  stepNumber: "03",
+  title: "Hassle-Free Digital Allocation",
+  desc: "Complete your paperless allocation through KNAPS. Submit basic KYC documents, select nominee details, and fund your deposit or bond holding securely.",
+  icon: faLock,
+  highlights: ["100% digital, paperless onboarding", "Secure banking gateway integration", "Instant bond receipt or FD certificate"]
+}, {
+  stepNumber: "04",
+  title: "Earn Income & Maturity Return",
+  desc: "Enjoy unhindered regular cashflow or watch your capital compound. At the end of tenure, principal is automatically credited back or rolled over as per your instruction.",
+  icon: faHandHoldingDollar,
+  highlights: ["Timely interest disbursements", "Seamless maturity bank credit", "Optional auto-renewal / laddering"]
+}];
+const HowFixedDepositWorks = defineComponent({
+  name: "HowFixedDepositWorks",
+  inheritAttrs: false,
+  setup() {
+    const {
+      openLeadModal
+    } = useLeadModal();
+    return () => {
+      return <section class="py-12 sm:py-16 bg-white relative overflow-hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        {/* Section Header */}
+        <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
+          <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-4xl font-bold tracking-tight text-slate-900">
+            How Fixed Income{" "}
+            <span class="text-[#032e92]">
+              Investing Works
+            </span>
+          </h2>
+          <p class="text-sm sm:text-base text-gray-600 font-normal max-w-2xl sm:max-w-3xl mx-auto leading-relaxed mt-3.5">
+            From instrument selection to regular coupon payouts and maturity redemption, investing in FDs and GoI Bonds is simple, safe, and transparent.
+          </p>
+        </div>
+
+        {/* 4 Steps Grid */}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {steps.map(st => <div key={st.stepNumber} class="bg-[#f7f9fc] rounded-3xl p-6 sm:p-7 border border-gray-200/80 hover:bg-white hover:shadow-xl hover:border-blue-200 transition-all duration-300 flex flex-col justify-between group">
+              <div>
+
+                <h3 class="text-base sm:text-lg font-bold text-[#0a192f] mb-2 group-hover:text-[#032e92] transition-colors">
+                  {st.title}
+                </h3>
+                <p class="text-xs sm:text-md text-gray-600 leading-relaxed mb-4">
+                  {st.desc}
+                </p>
+
+                {/* <div className="space-y-1.5 pt-2 border-t border-gray-200/60">
+                  {st.highlights.map((h, i) => (
+                    <div key={i} className="flex items-center gap-2 text-xs text-gray-900">
+                      <FontAwesomeIcon icon={faCheckCircle} className="text-emerald-600 text-[10px]" />
+                      <span>{h}</span>
+                    </div>
+                  ))}
+                 </div> */}
+              </div>
+            </div>)}
+        </div>
+
+      </div>
+    </section>;
+    };
+  }
+});
+export default HowFixedDepositWorks;

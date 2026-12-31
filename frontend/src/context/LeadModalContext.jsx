@@ -1,38 +1,26 @@
-import { createContext, useContext, useState } from 'react';
-import LeadCaptureModal from '../components/LeadCaptureModal';
+import { defineComponent, inject, provide, ref } from "vue";
+import LeadCaptureModal from "@site/components/LeadCaptureModal.jsx";
 
-const defaultLeadModalContext = {
-  isOpen: false,
-  openLeadModal: () => {},
-  closeLeadModal: () => {},
-  leadSource: '',
-};
+const leadModal = Symbol("leadModal");
+export const useLeadModal = () => inject(leadModal);
 
-export const LeadModalContext = createContext(defaultLeadModalContext);
-
-export const useLeadModal = () => {
-  const context = useContext(LeadModalContext);
-  return context || defaultLeadModalContext;
-};
-
-export function LeadModalProvider({ children }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [leadSource, setLeadSource] = useState('');
-
-  const openLeadModal = (source = '') => {
-    setLeadSource(source || '');
-    setIsOpen(true);
-  };
-
-  const closeLeadModal = () => {
-    setIsOpen(false);
-    setLeadSource('');
-  };
-
-  return (
-    <LeadModalContext.Provider value={{ isOpen, openLeadModal, closeLeadModal, leadSource }}>
-      {children}
-      <LeadCaptureModal isOpen={isOpen} onClose={closeLeadModal} defaultSource={leadSource} />
-    </LeadModalContext.Provider>
-  );
-}
+export const LeadModalProvider = defineComponent({
+  name: "LeadModalProvider",
+  setup(_, { slots }) {
+    const isOpen = ref(false);
+    const source = ref("");
+    const openLeadModal = (value = "") => {
+      source.value = value || "";
+      isOpen.value = true;
+    };
+    const closeLeadModal = () => {
+      isOpen.value = false;
+      source.value = "";
+    };
+    provide(leadModal, { openLeadModal, closeLeadModal });
+    return () => <>
+      {slots.default?.()}
+      <LeadCaptureModal isOpen={isOpen.value} onClose={closeLeadModal} defaultSource={source.value} />
+    </>;
+  },
+});
