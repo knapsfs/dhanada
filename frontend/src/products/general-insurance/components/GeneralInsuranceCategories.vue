@@ -1,111 +1,168 @@
 <script setup>
 import { motion } from "@site/shared/motion.js";
 import { FontAwesomeIcon } from "@site/shared/Icon.js";
-import { faCar, faHeartPulse, faHouseChimney, faPlaneDeparture, faPersonFallingBurst, faBuildingColumns, faCheck } from "@fortawesome/free-solid-svg-icons";
+import {
+	faCar,
+	faHeartPulse,
+	faHouseChimney,
+	faPlaneDeparture,
+	faPersonFallingBurst,
+	faBuildingColumns,
+	faCheck,
+} from "@fortawesome/free-solid-svg-icons";
 import { useLeadModal } from "@site/context/LeadModalContext.js";
-const CATEGORIES = [{
-  id: "motor",
-  title: "Motor Insurance",
-  subtitle: "Car & Two-Wheeler Shield",
-  badge: "Cashless at 14,000+ Garages",
-  desc: "Comprehensive vehicle protection covering accidental damages, theft, natural calamities, third-party liability, and 24x7 roadside assistance.",
-  icon: faCar,
-  idealFor: "Car, bike, scooter, and commercial vehicle owners",
-  benefits: ["Zero Depreciation (Bumper-to-Bumper) add-on", "Engine & Gearbox water-damage protection", "Return to Invoice (RTI) full refund cover"
-  // "Mandatory Third-Party liability coverage"
-  ],
-  accent: "border-blue-200 text-[#032e92] bg-blue-50"
-}, {
-  id: "health",
-  title: "Health Insurance",
-  subtitle: "Comprehensive Medical Care",
-  badge: "10,000+ Network Hospitals",
-  desc: "Defend against soaring medical inflation with extensive hospitalization cover, critical illness aid, day-care procedures, and annual wellness checks.",
-  icon: faHeartPulse,
-  idealFor: "Individuals, nuclear families, and senior citizen parents",
-  benefits: ["100% Cashless hospitalization claims", "Pre & post-hospitalization medical bills",
-  // "No room-rent capping on select plans",
-  "Tax deductions up to ₹75,000 u/s 80D"],
-  accent: "border-teal-200 text-teal-700 bg-teal-50"
-}, {
-  id: "home",
-  title: "Home & Property Insurance",
-  subtitle: "Structure & Valuables Cover",
-  badge: "Fire & Natural Peril Shield",
-  desc: "Guard your most precious real estate against fire, floods, earthquakes, pipe bursts, and burglary. Covers both structure and precious household contents.",
-  icon: faHouseChimney,
-  idealFor: "Homeowners, apartment dwellers, and tenants",
-  benefits: ["Structure reconstruction cost reimbursement", "Electronic gadgets & appliance breakdown", "Jewelry and precious contents theft cover"
-  // "Alternative accommodation living allowance"
-  ],
-  accent: "border-emerald-200 text-emerald-700 bg-emerald-50"
-}, {
-  id: "travel",
-  title: "Travel Insurance",
-  subtitle: "Worldwide Journey Protection",
-  badge: "Medical Abroad & Flight Delays",
-  desc: "Travel internationally and domestically with absolute confidence. Protects against emergency overseas hospitalization, lost baggage, and trip cancellations.",
-  icon: faPlaneDeparture,
-  idealFor: "Leisure vacationers, business travelers, and students abroad",
-  benefits: ["Cashless overseas emergency medical expenses", "Passport loss and document replacement aid", "Trip cancellation & flight delay compensation"
-  // "Schengen & US/UK visa-compliant policies"
-  ],
-  accent: "border-sky-200 text-sky-700 bg-sky-50"
-}, {
-  id: "accident",
-  title: "Personal Accident Cover",
-  subtitle: "24x7 Global Accident Shield",
-  badge: "Permanent Disability Protection",
-  desc: "Provides a guaranteed financial safety net in the event of unforeseen accidents, covering temporary or permanent disability, income loss, and accidental demise.",
-  icon: faPersonFallingBurst,
-  idealFor: "Working professionals, frequent commuters, and field operators",
-  benefits: ["100% Sum assured on accidental demise", "Permanent total & partial disability payout", "Weekly income replacement during recovery"
-  // "Child education support grant rider"
-  ],
-  accent: "border-amber-200 text-amber-800 bg-amber-50"
-}, {
-  id: "commercial",
-  title: "Commercial & Business Insurance",
-  subtitle: "Enterprise Risk Shield",
-  badge: "Corporate & Shopkeepers",
-  desc: "Comprehensive liability and asset protection for SMEs, factories, retailers, startups, and enterprises against fire, transit damages, and cyber crimes.",
-  icon: faBuildingColumns,
-  idealFor: "Shops, offices, manufacturing units, and corporate directors",
-  benefits: ["Standard Fire & Special Perils (SFSP)", "Marine cargo & goods-in-transit shield", "Directors & Officers (D&O) liability"
-  // "Cyber risk & professional indemnity cover"
-  ],
-  accent: "border-purple-200 text-purple-700 bg-purple-50"
-}];
+const CATEGORIES = [
+	{
+		id: "motor",
+		title: "Motor Insurance",
+		subtitle: "Car & Two-Wheeler Shield",
+		badge: "Cashless at 14,000+ Garages",
+		desc: "Comprehensive vehicle protection covering accidental damages, theft, natural calamities, third-party liability, and 24x7 roadside assistance.",
+		icon: faCar,
+		idealFor: "Car, bike, scooter, and commercial vehicle owners",
+		benefits: [
+			"Zero Depreciation (Bumper-to-Bumper) add-on",
+			"Engine & Gearbox water-damage protection",
+			"Return to Invoice (RTI) full refund cover",
+			// "Mandatory Third-Party liability coverage"
+		],
+		accent: "border-blue-200 text-[#032e92] bg-blue-50",
+	},
+	{
+		id: "health",
+		title: "Health Insurance",
+		subtitle: "Comprehensive Medical Care",
+		badge: "10,000+ Network Hospitals",
+		desc: "Defend against soaring medical inflation with extensive hospitalization cover, critical illness aid, day-care procedures, and annual wellness checks.",
+		icon: faHeartPulse,
+		idealFor: "Individuals, nuclear families, and senior citizen parents",
+		benefits: [
+			"100% Cashless hospitalization claims",
+			"Pre & post-hospitalization medical bills",
+			// "No room-rent capping on select plans",
+			"Tax deductions up to ₹75,000 u/s 80D",
+		],
+		accent: "border-teal-200 text-teal-700 bg-teal-50",
+	},
+	{
+		id: "home",
+		title: "Home & Property Insurance",
+		subtitle: "Structure & Valuables Cover",
+		badge: "Fire & Natural Peril Shield",
+		desc: "Guard your most precious real estate against fire, floods, earthquakes, pipe bursts, and burglary. Covers both structure and precious household contents.",
+		icon: faHouseChimney,
+		idealFor: "Homeowners, apartment dwellers, and tenants",
+		benefits: [
+			"Structure reconstruction cost reimbursement",
+			"Electronic gadgets & appliance breakdown",
+			"Jewelry and precious contents theft cover",
+			// "Alternative accommodation living allowance"
+		],
+		accent: "border-emerald-200 text-emerald-700 bg-emerald-50",
+	},
+	{
+		id: "travel",
+		title: "Travel Insurance",
+		subtitle: "Worldwide Journey Protection",
+		badge: "Medical Abroad & Flight Delays",
+		desc: "Travel internationally and domestically with absolute confidence. Protects against emergency overseas hospitalization, lost baggage, and trip cancellations.",
+		icon: faPlaneDeparture,
+		idealFor: "Leisure vacationers, business travelers, and students abroad",
+		benefits: [
+			"Cashless overseas emergency medical expenses",
+			"Passport loss and document replacement aid",
+			"Trip cancellation & flight delay compensation",
+			// "Schengen & US/UK visa-compliant policies"
+		],
+		accent: "border-sky-200 text-sky-700 bg-sky-50",
+	},
+	{
+		id: "accident",
+		title: "Personal Accident Cover",
+		subtitle: "24x7 Global Accident Shield",
+		badge: "Permanent Disability Protection",
+		desc: "Provides a guaranteed financial safety net in the event of unforeseen accidents, covering temporary or permanent disability, income loss, and accidental demise.",
+		icon: faPersonFallingBurst,
+		idealFor: "Working professionals, frequent commuters, and field operators",
+		benefits: [
+			"100% Sum assured on accidental demise",
+			"Permanent total & partial disability payout",
+			"Weekly income replacement during recovery",
+			// "Child education support grant rider"
+		],
+		accent: "border-amber-200 text-amber-800 bg-amber-50",
+	},
+	{
+		id: "commercial",
+		title: "Commercial & Business Insurance",
+		subtitle: "Enterprise Risk Shield",
+		badge: "Corporate & Shopkeepers",
+		desc: "Comprehensive liability and asset protection for SMEs, factories, retailers, startups, and enterprises against fire, transit damages, and cyber crimes.",
+		icon: faBuildingColumns,
+		idealFor: "Shops, offices, manufacturing units, and corporate directors",
+		benefits: [
+			"Standard Fire & Special Perils (SFSP)",
+			"Marine cargo & goods-in-transit shield",
+			"Directors & Officers (D&O) liability",
+			// "Cyber risk & professional indemnity cover"
+		],
+		accent: "border-purple-200 text-purple-700 bg-purple-50",
+	},
+];
 
 defineOptions({ name: "GeneralInsuranceCategories", inheritAttrs: false });
-const {
-  openLeadModal
-} = useLeadModal();
+const { openLeadModal } = useLeadModal();
 </script>
 
 <template>
-  <section class="py-12 sm:py-16 bg-[#f7f9fc] relative overflow-hidden">
-    <div class="max-w-7xl mx-auto px-6 lg:px-8">
-      <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
-        <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-4xl font-bold tracking-tight text-slate-900">Explore General <span class="text-[#032e92]">Insurance Categories</span></h2>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-        <motion.div v-for="(item, idx) in CATEGORIES" :key="item.id" :initial="{ opacity: 0, y: 30 }" :whileInView="{ opacity: 1, y: 0 }" :viewport="{ once: true }" :transition="{ duration: 0.5, delay: idx * 0.08 }" class="bg-white rounded-3xl p-7 border border-[#e8edf7] hover:border-[#032e92]/30 shadow-sm hover:shadow-xl hover:shadow-blue-900/8 hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group">
-          <div>
-            <div class="flex items-center justify-between gap-3 mb-3"></div>
-            <h3 class="text-lg font-bold text-[#0a192f] group-hover:text-[#032e92] transition-colors mb-1 leading-snug mb-3">{{ item.title }}</h3>
-            <p class="text-gray-600 text-xs sm:text-md leading-relaxed font-normal mb-5">{{ item.desc }}</p>
-            <div class="space-y-2.5">
-              <div v-for="(b, bIdx) in item.benefits" :key="bIdx" class="flex items-center gap-2.5 text-sm sm:text-md text-gray-600 font-normal">
-                <span class="w-4 h-4 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-[9px] flex-shrink-0">
-                  <FontAwesomeIcon :icon="faCheck" />
-                </span>
-                <span>{{ b }}</span>
-              </div>
-            </div>
-          </div>
-        </motion.div>
-      </div>
-    </div>
-  </section>
+	<section class="py-12 sm:py-16 bg-[#f7f9fc] relative overflow-hidden">
+		<div class="max-w-7xl mx-auto px-6 lg:px-8">
+			<div class="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
+				<h2
+					class="text-2xl sm:text-3xl md:text-4xl lg:text-4xl font-bold tracking-tight text-slate-900"
+				>
+					Explore General <span class="text-[#032e92]">Insurance Categories</span>
+				</h2>
+			</div>
+			<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+				<motion.div
+					v-for="(item, idx) in CATEGORIES"
+					:key="item.id"
+					:initial="{ opacity: 0, y: 30 }"
+					:whileInView="{ opacity: 1, y: 0 }"
+					:viewport="{ once: true }"
+					:transition="{ duration: 0.5, delay: idx * 0.08 }"
+					class="bg-white rounded-3xl p-7 border border-[#e8edf7] hover:border-[#032e92]/30 shadow-sm hover:shadow-xl hover:shadow-blue-900/8 hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group"
+				>
+					<div>
+						<div class="flex items-center justify-between gap-3 mb-3"></div>
+						<h3
+							class="text-lg font-bold text-[#0a192f] group-hover:text-[#032e92] transition-colors mb-1 leading-snug mb-3"
+						>
+							{{ item.title }}
+						</h3>
+						<p
+							class="text-gray-600 text-xs sm:text-md leading-relaxed font-normal mb-5"
+						>
+							{{ item.desc }}
+						</p>
+						<div class="space-y-2.5">
+							<div
+								v-for="(b, bIdx) in item.benefits"
+								:key="bIdx"
+								class="flex items-center gap-2.5 text-sm sm:text-md text-gray-600 font-normal"
+							>
+								<span
+									class="w-4 h-4 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-[9px] flex-shrink-0"
+								>
+									<FontAwesomeIcon :icon="faCheck" />
+								</span>
+								<span>{{ b }}</span>
+							</div>
+						</div>
+					</div>
+				</motion.div>
+			</div>
+		</div>
+	</section>
 </template>

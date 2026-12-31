@@ -1,50 +1,93 @@
 <script setup>
 import { faLandmark, faEnvelopeOpenText, faBullseye } from "@fortawesome/free-solid-svg-icons";
 import { useLeadModal } from "@site/context/LeadModalContext.js";
-const pillars = [{
-  icon: faLandmark,
-  title: '1. Direct Sovereign Backing',
-  description: 'Deposits are pooled into the National Small Savings Fund (NSSF), backed by the full faith and credit of the Government of India, making them free of private commercial bank default risk.'
-}, {
-  icon: faEnvelopeOpenText,
-  title: '2. Nationwide Postal Accessibility',
-  description: 'Operated through over 1.5 lakh Post Offices across rural and urban India, providing unmatched doorstep accessibility, physical passbooks, and nationwide account transferability.'
-}, {
-  icon: faBullseye,
-  title: '3. Strategic Financial Goals',
-  description: 'Structured instruments tailored to capital doubling (KVP), 5-year tax-saving growth (NSC), flexible term deposits (POTD 1 to 5 years), and disciplined monthly savings (PORD from ₹100/mo).'
-}];
+const pillars = [
+	{
+		icon: faLandmark,
+		title: "1. Direct Sovereign Backing",
+		description:
+			"Deposits are pooled into the National Small Savings Fund (NSSF), backed by the full faith and credit of the Government of India, making them free of private commercial bank default risk.",
+	},
+	{
+		icon: faEnvelopeOpenText,
+		title: "2. Nationwide Postal Accessibility",
+		description:
+			"Operated through over 1.5 lakh Post Offices across rural and urban India, providing unmatched doorstep accessibility, physical passbooks, and nationwide account transferability.",
+	},
+	{
+		icon: faBullseye,
+		title: "3. Strategic Financial Goals",
+		description:
+			"Structured instruments tailored to capital doubling (KVP), 5-year tax-saving growth (NSC), flexible term deposits (POTD 1 to 5 years), and disciplined monthly savings (PORD from ₹100/mo).",
+	},
+];
 
 defineOptions({ name: "WhatAreSmallSavingsSchemes", inheritAttrs: false });
-const {
-  openLeadModal
-} = useLeadModal();
+const { openLeadModal } = useLeadModal();
 </script>
 
 <template>
-  <section class="py-12 sm:py-16 bg-white relative overflow-hidden">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
-        <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-4xl font-bold tracking-tight text-gray-900">What are <span class="text-[#032e92]">Post Office Small Savings Schemes?</span></h2>
-        <p class="text-sm sm:text-base text-gray-600 font-normal max-w-2xl sm:max-w-3xl mx-auto leading-relaxed mt-3.5">Post Office Small Savings Schemes are government-sponsored savings instruments administered by the Ministry of Finance, Government of India, and operated through the Department of Posts to mobilize household savings with 100% sovereign security.</p>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10 sm:mb-12">
-        <div v-for="(pillar, idx) in pillars" :key="idx" class="p-8 rounded-3xl bg-[#f7f9fc] border border-slate-200/80 hover:border-[#032e92]/30 hover:shadow-xl transition-all duration-300 flex flex-col justify-between group">
-          <div>
-            <h3 class="text-lg font-bold text-gray-900 mb-3 group-hover:text-[#032e92] transition-colors">{{ pillar.title }}</h3>
-            <p class="text-md text-gray-600 leading-relaxed">{{ pillar.description }}</p>
-          </div>
-        </div>
-      </div>
-      <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-blue-50 to-indigo-50/70 border border-blue-200/80 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xs">
-        <div class="space-y-1 text-center sm:text-left">
-          <h4 class="text-sm sm:text-md font-bold text-gray-900">Need Assistance Opening a Post Office Scheme?</h4>
-          <p class="text-sm text-gray-600">Our experts provide end-to-end guidance for KYC, post office processing, and certificate management.</p>
-        </div>
-        <button type="button" @click="() => openLeadModal({ title: 'Post Office Schemes Consultation', defaultService: 'Post Office Small Savings Schemes' })" class="px-6 py-3 rounded-xl bg-[#032e92] text-white font-bold text-xs sm:text-sm shadow-md hover:bg-[#021d63] transition-colors flex items-center gap-2 shrink-0 cursor-pointer">
-          <span>Talk to Us</span>
-        </button>
-      </div>
-    </div>
-  </section>
+	<section class="py-12 sm:py-16 bg-white relative overflow-hidden">
+		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+			<div class="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
+				<h2
+					class="text-2xl sm:text-3xl md:text-4xl lg:text-4xl font-bold tracking-tight text-gray-900"
+				>
+					What are <span class="text-[#032e92]">Post Office Small Savings Schemes?</span>
+				</h2>
+				<p
+					class="text-sm sm:text-base text-gray-600 font-normal max-w-2xl sm:max-w-3xl mx-auto leading-relaxed mt-3.5"
+				>
+					Post Office Small Savings Schemes are government-sponsored savings instruments
+					administered by the Ministry of Finance, Government of India, and operated
+					through the Department of Posts to mobilize household savings with 100%
+					sovereign security.
+				</p>
+			</div>
+			<div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10 sm:mb-12">
+				<div
+					v-for="(pillar, idx) in pillars"
+					:key="idx"
+					class="p-8 rounded-3xl bg-[#f7f9fc] border border-slate-200/80 hover:border-[#032e92]/30 hover:shadow-xl transition-all duration-300 flex flex-col justify-between group"
+				>
+					<div>
+						<h3
+							class="text-lg font-bold text-gray-900 mb-3 group-hover:text-[#032e92] transition-colors"
+						>
+							{{ pillar.title }}
+						</h3>
+						<p class="text-md text-gray-600 leading-relaxed">
+							{{ pillar.description }}
+						</p>
+					</div>
+				</div>
+			</div>
+			<div
+				class="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-blue-50 to-indigo-50/70 border border-blue-200/80 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xs"
+			>
+				<div class="space-y-1 text-center sm:text-left">
+					<h4 class="text-sm sm:text-md font-bold text-gray-900">
+						Need Assistance Opening a Post Office Scheme?
+					</h4>
+					<p class="text-sm text-gray-600">
+						Our experts provide end-to-end guidance for KYC, post office processing,
+						and certificate management.
+					</p>
+				</div>
+				<button
+					type="button"
+					@click="
+						() =>
+							openLeadModal({
+								title: 'Post Office Schemes Consultation',
+								defaultService: 'Post Office Small Savings Schemes',
+							})
+					"
+					class="px-6 py-3 rounded-xl bg-[#032e92] text-white font-bold text-xs sm:text-sm shadow-md hover:bg-[#021d63] transition-colors flex items-center gap-2 shrink-0 cursor-pointer"
+				>
+					<span>Talk to Us</span>
+				</button>
+			</div>
+		</div>
+	</section>
 </template>

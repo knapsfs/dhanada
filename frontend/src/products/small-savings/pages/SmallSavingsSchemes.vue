@@ -17,24 +17,37 @@ import SmallSavingsFAQ from "@site/products/small-savings/components/SmallSaving
 import SmallSavingsCTA from "@site/products/small-savings/components/SmallSavingsCTA.vue";
 
 defineOptions({ name: "SmallSavingsSchemes", inheritAttrs: false });
-onDependencies(() => {
-  window.scrollTo(0, 0);
-}, () => []);
+onDependencies(
+	() => {
+		window.scrollTo(0, 0);
+	},
+	() => []
+);
 </script>
 
 <template>
-  <div class="font-sans text-gray-900 bg-[#f7f9fc] min-h-screen">
-    <SEO pageKey="postOffice" :breadcrumbs="[{ name: 'Home', url: '/' }, { name: 'Products', url: '/products' }, { name: 'Post Office Small Savings Schemes', url: '/products/post-office-small-savings-schemes' }]" />
-    <Navbar />
-    <main>
-      <SmallSavingsHero />
-      <WhatAreSmallSavingsSchemes />
-      <WhyConsiderSmallSavings />
-      <SchemeExplorer />
-      <SmallSavingsCalculator />
-      <SmallSavingsFAQ />
-      <SmallSavingsCTA />
-    </main>
-    <Footer />
-  </div>
+	<div class="font-sans text-gray-900 bg-[#f7f9fc] min-h-screen">
+		<SEO
+			pageKey="postOffice"
+			:breadcrumbs="[
+				{ name: 'Home', url: '/' },
+				{ name: 'Products', url: '/products' },
+				{
+					name: 'Post Office Small Savings Schemes',
+					url: '/products/post-office-small-savings-schemes',
+				},
+			]"
+		/>
+		<Navbar />
+		<main>
+			<SmallSavingsHero />
+			<WhatAreSmallSavingsSchemes />
+			<WhyConsiderSmallSavings />
+			<SchemeExplorer />
+			<SmallSavingsCalculator />
+			<SmallSavingsFAQ />
+			<SmallSavingsCTA />
+		</main>
+		<Footer />
+	</div>
 </template>

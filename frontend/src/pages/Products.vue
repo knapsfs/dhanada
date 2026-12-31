@@ -10,20 +10,29 @@ import ServicesGrid from "@site/components/services/ServicesGrid.vue";
 import CTA from "@site/components/CTA.vue";
 
 defineOptions({ name: "Products", inheritAttrs: false });
-onDependencies(() => {
-  window.scrollTo(0, 0);
-}, () => []);
+onDependencies(
+	() => {
+		window.scrollTo(0, 0);
+	},
+	() => []
+);
 </script>
 
 <template>
-  <div class="font-sans text-gray-900 bg-[#f7f9fc] min-h-screen">
-    <SEO pageKey="products" :breadcrumbs="[{ name: 'Home', url: '/' }, { name: 'Products', url: '/products' }]" />
-    <Navbar />
-    <main>
-      <ServicesHero />
-      <ServicesGrid />
-      <CTA />
-    </main>
-    <Footer />
-  </div>
+	<div class="font-sans text-gray-900 bg-[#f7f9fc] min-h-screen">
+		<SEO
+			pageKey="products"
+			:breadcrumbs="[
+				{ name: 'Home', url: '/' },
+				{ name: 'Products', url: '/products' },
+			]"
+		/>
+		<Navbar />
+		<main>
+			<ServicesHero />
+			<ServicesGrid />
+			<CTA />
+		</main>
+		<Footer />
+	</div>
 </template>

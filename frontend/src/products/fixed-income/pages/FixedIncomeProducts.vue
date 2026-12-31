@@ -17,25 +17,35 @@ import FixedDepositFAQ from "@site/products/fixed-income/components/FixedDeposit
 import FixedDepositCTA from "@site/products/fixed-income/components/FixedDepositCTA.vue";
 
 defineOptions({ name: "FixedIncomeProducts", inheritAttrs: false });
-onDependencies(() => {
-  window.scrollTo(0, 0);
-}, () => []);
+onDependencies(
+	() => {
+		window.scrollTo(0, 0);
+	},
+	() => []
+);
 </script>
 
 <template>
-  <div class="font-sans text-gray-900 bg-[#f7f9fc] min-h-screen">
-    <SEO pageKey="fixedIncome" :breadcrumbs="[{ name: 'Home', url: '/' }, { name: 'Products', url: '/products' }, { name: 'Fixed Income Products', url: '/products/fixed-income-products' }]" />
-    <Navbar />
-    <main>
-      <FixedDepositHero />
-      <WhatIsFixedDeposit />
-      <WhyConsiderFixedDeposit />
-      <HowFixedDepositWorks />
-      <FixedDepositTypes />
-      <FixedDepositComparison />
-      <FixedDepositFAQ />
-      <FixedDepositCTA />
-    </main>
-    <Footer />
-  </div>
+	<div class="font-sans text-gray-900 bg-[#f7f9fc] min-h-screen">
+		<SEO
+			pageKey="fixedIncome"
+			:breadcrumbs="[
+				{ name: 'Home', url: '/' },
+				{ name: 'Products', url: '/products' },
+				{ name: 'Fixed Income Products', url: '/products/fixed-income-products' },
+			]"
+		/>
+		<Navbar />
+		<main>
+			<FixedDepositHero />
+			<WhatIsFixedDeposit />
+			<WhyConsiderFixedDeposit />
+			<HowFixedDepositWorks />
+			<FixedDepositTypes />
+			<FixedDepositComparison />
+			<FixedDepositFAQ />
+			<FixedDepositCTA />
+		</main>
+		<Footer />
+	</div>
 </template>

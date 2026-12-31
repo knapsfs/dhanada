@@ -1,64 +1,112 @@
 <script setup>
-import { faChartLine, faLandmark, faShieldHalved, faSliders, faCoins, faHandHoldingDollar } from "@fortawesome/free-solid-svg-icons";
+import {
+	faChartLine,
+	faLandmark,
+	faShieldHalved,
+	faSliders,
+	faCoins,
+	faHandHoldingDollar,
+} from "@fortawesome/free-solid-svg-icons";
 import { useLeadModal } from "@site/context/LeadModalContext.js";
-const reasons = [{
-  icon: faShieldHalved,
-  title: "100% Sovereign & DICGC Safety",
-  description: "Government of India (GoI) Bonds carry an absolute sovereign guarantee with zero credit or default risk. Scheduled Bank FDs are protected by DICGC insurance up to ₹5 Lakh per depositor per bank.",
-  highlight: "Zero Default Risk"
-}, {
-  icon: faChartLine,
-  title: "Predictable & Guaranteed Yields",
-  description: "Fixed Deposits lock in contracted interest rates throughout their tenure, while RBI Floating Rate Savings Bonds offer 8.05% p.a. guaranteed floating yields pegged at 35 bps above the NSC rate.",
-  highlight: "Market-Insulated"
-}, {
-  icon: faHandHoldingDollar,
-  title: "Dependable Regular Cashflows",
-  description: "Opt for periodic income payouts — monthly or quarterly from bank and corporate FDs, or guaranteed semi-annual interest credits on Jan 1st and Jul 1st from RBI Floating Rate Bonds.",
-  highlight: "Regular Cashflow"
-}, {
-  icon: faSliders,
-  title: "Flexible Tenure & Goal Alignment",
-  description: "Match your investment horizon with precision. Choose ultra-short to medium-term bank FDs (7 days to 10 years) or structured 5-to-7 year sovereign GoI bond tenures.",
-  highlight: "Precision Planning"
-}, {
-  icon: faCoins,
-  title: "Exclusive Tax-Exemption Avenues",
-  description: "Leverage Section 54EC Bonds to save 100% Long Term Capital Gains tax on property sales up to ₹50 Lakhs, and enjoy completely tax-free capital gains on Sovereign Gold Bonds at maturity.",
-  highlight: "54EC & SGB Tax Perks"
-}, {
-  icon: faLandmark,
-  title: "Essential Portfolio Ballast",
-  description: "Shield your wealth from turbulent stock market drawdowns. Fixed income products anchor your asset allocation by preserving principal value when equity markets fluctuate.",
-  highlight: "Non-Correlated Wealth"
-}];
+const reasons = [
+	{
+		icon: faShieldHalved,
+		title: "100% Sovereign & DICGC Safety",
+		description:
+			"Government of India (GoI) Bonds carry an absolute sovereign guarantee with zero credit or default risk. Scheduled Bank FDs are protected by DICGC insurance up to ₹5 Lakh per depositor per bank.",
+		highlight: "Zero Default Risk",
+	},
+	{
+		icon: faChartLine,
+		title: "Predictable & Guaranteed Yields",
+		description:
+			"Fixed Deposits lock in contracted interest rates throughout their tenure, while RBI Floating Rate Savings Bonds offer 8.05% p.a. guaranteed floating yields pegged at 35 bps above the NSC rate.",
+		highlight: "Market-Insulated",
+	},
+	{
+		icon: faHandHoldingDollar,
+		title: "Dependable Regular Cashflows",
+		description:
+			"Opt for periodic income payouts — monthly or quarterly from bank and corporate FDs, or guaranteed semi-annual interest credits on Jan 1st and Jul 1st from RBI Floating Rate Bonds.",
+		highlight: "Regular Cashflow",
+	},
+	{
+		icon: faSliders,
+		title: "Flexible Tenure & Goal Alignment",
+		description:
+			"Match your investment horizon with precision. Choose ultra-short to medium-term bank FDs (7 days to 10 years) or structured 5-to-7 year sovereign GoI bond tenures.",
+		highlight: "Precision Planning",
+	},
+	{
+		icon: faCoins,
+		title: "Exclusive Tax-Exemption Avenues",
+		description:
+			"Leverage Section 54EC Bonds to save 100% Long Term Capital Gains tax on property sales up to ₹50 Lakhs, and enjoy completely tax-free capital gains on Sovereign Gold Bonds at maturity.",
+		highlight: "54EC & SGB Tax Perks",
+	},
+	{
+		icon: faLandmark,
+		title: "Essential Portfolio Ballast",
+		description:
+			"Shield your wealth from turbulent stock market drawdowns. Fixed income products anchor your asset allocation by preserving principal value when equity markets fluctuate.",
+		highlight: "Non-Correlated Wealth",
+	},
+];
 
 defineOptions({ name: "WhyConsiderFixedDeposit", inheritAttrs: false });
-const {
-  openLeadModal
-} = useLeadModal();
+const { openLeadModal } = useLeadModal();
 </script>
 
 <template>
-  <section class="py-12 sm:py-16 bg-[#f7f9fc] relative overflow-hidden">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-      <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
-        <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-4xl font-bold tracking-tight text-slate-900">Why Invest in{{ ' ' }}<span class="text-[#032e92]">Fixed Income Products?</span></h2>
-        <p class="text-sm sm:text-base text-gray-600 font-normal max-w-2xl sm:max-w-3xl mx-auto leading-relaxed mt-3.5">Whether your priority is zero-risk sovereign backing, high quarterly compounding, or tax-free capital gains, fixed income products provide the bedrock of financial security.</p>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-        <div v-for="(item, index) in reasons" :key="index" class="bg-white rounded-3xl p-7 sm:p-8 border border-gray-200/80 shadow-xs hover:shadow-xl hover:border-blue-200 transition-all duration-300 flex flex-col justify-between group">
-          <div>
-            <h3 class="text-sm sm:text-lg font-bold text-[#0a192f] mb-3 group-hover:text-[#032e92] transition-colors leading-snug">{{ item.title }}</h3>
-            <p class="text-xs sm:text-md text-gray-600 leading-relaxed">{{ item.description }}</p>
-          </div>
-        </div>
-      </div>
-      <div class="mt-12 text-center">
-        <button @click="() => openLeadModal({ title: 'Build a Fixed Income Strategy', defaultService: 'Fixed Income Products' })" class="btn-ripple inline-flex items-center gap-2 px-8 py-3.5 rounded-xl text-sm font-semibold bg-[#032e92] text-white hover:bg-[#021d63] shadow-md hover:shadow-lg transition-all cursor-pointer">
-          <span>Plan Your Fixed Income Product?</span>
-        </button>
-      </div>
-    </div>
-  </section>
+	<section class="py-12 sm:py-16 bg-[#f7f9fc] relative overflow-hidden">
+		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+			<div class="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
+				<h2
+					class="text-2xl sm:text-3xl md:text-4xl lg:text-4xl font-bold tracking-tight text-slate-900"
+				>
+					Why Invest in{{ " "
+					}}<span class="text-[#032e92]">Fixed Income Products?</span>
+				</h2>
+				<p
+					class="text-sm sm:text-base text-gray-600 font-normal max-w-2xl sm:max-w-3xl mx-auto leading-relaxed mt-3.5"
+				>
+					Whether your priority is zero-risk sovereign backing, high quarterly
+					compounding, or tax-free capital gains, fixed income products provide the
+					bedrock of financial security.
+				</p>
+			</div>
+			<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+				<div
+					v-for="(item, index) in reasons"
+					:key="index"
+					class="bg-white rounded-3xl p-7 sm:p-8 border border-gray-200/80 shadow-xs hover:shadow-xl hover:border-blue-200 transition-all duration-300 flex flex-col justify-between group"
+				>
+					<div>
+						<h3
+							class="text-sm sm:text-lg font-bold text-[#0a192f] mb-3 group-hover:text-[#032e92] transition-colors leading-snug"
+						>
+							{{ item.title }}
+						</h3>
+						<p class="text-xs sm:text-md text-gray-600 leading-relaxed">
+							{{ item.description }}
+						</p>
+					</div>
+				</div>
+			</div>
+			<div class="mt-12 text-center">
+				<button
+					@click="
+						() =>
+							openLeadModal({
+								title: 'Build a Fixed Income Strategy',
+								defaultService: 'Fixed Income Products',
+							})
+					"
+					class="btn-ripple inline-flex items-center gap-2 px-8 py-3.5 rounded-xl text-sm font-semibold bg-[#032e92] text-white hover:bg-[#021d63] shadow-md hover:shadow-lg transition-all cursor-pointer"
+				>
+					<span>Plan Your Fixed Income Product?</span>
+				</button>
+			</div>
+		</div>
+	</section>
 </template>

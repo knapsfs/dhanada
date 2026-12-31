@@ -2,7 +2,16 @@
 import Link from "@site/shared/Link.js";
 import { motion } from "@site/shared/motion.js";
 
-import { faChartLine, faCompass, faShieldHeart, faBuildingShield, faHeartPulse, faVault, faPiggyBank, faCoins } from "@fortawesome/free-solid-svg-icons";
+import {
+	faChartLine,
+	faCompass,
+	faShieldHeart,
+	faBuildingShield,
+	faHeartPulse,
+	faVault,
+	faPiggyBank,
+	faCoins,
+} from "@fortawesome/free-solid-svg-icons";
 import { useLeadModal } from "@site/context/LeadModalContext.js";
 
 // Product Images from src/assets/products
@@ -14,94 +23,133 @@ import generalInsuranceImg from "@site/assets/products/general-insurance.webp";
 import healthInsuranceImg from "@site/assets/products/health-insurance.webp";
 import fixedIncomeImg from "@site/assets/products/fixed-income-products.webp";
 import smallSavingsImg from "@site/assets/products/post-office-small-savings.webp";
-const SERVICES_DATA = [{
-  id: "mutual-funds",
-  title: "Mutual Funds",
-  desc: "Invest in a wide range of equity, debt, and hybrid funds to grow your wealth over time. Benefit from professional fund management, automated SIP compounding, and portfolio diversification suited to your risk appetite.",
-  image: mutualFundsImg,
-  icon: faChartLine,
-  link: "/mutual-funds"
-}, {
-  id: "sif",
-  title: "SIF (Specialised Investment Funds)",
-  desc: "Goal-based, flexible investing engineered for your unique financial milestones. Leverage curated asset allocation, dynamic market hedging, and disciplined strategies designed to navigate volatility while capturing upside.",
-  image: sifImg,
-  icon: faCompass,
-  link: "/sif"
-}, {
-  id: "nps",
-  title: "National Pension System (NPS)",
-  desc: "Plan for a secure, comfortable, and tax-efficient retirement. Accumulate a disciplined pension corpus with market-linked growth across equity and debt, enjoy an additional ₹50,000 tax deduction under 80CCD(1B), and secure lifelong annuity.",
-  image: npsImg,
-  icon: faPiggyBank,
-  link: "/products/nps"
-}, {
-  id: "life-insurance",
-  title: "Life Insurance",
-  desc: "Comprehensive life cover to ensure your family's financial security and lifestyle continuity. Safeguard their future with high sum assured term plans, income protection, critical illness coverage, and tax benefits under Section 80C.",
-  image: lifeInsuranceImg,
-  icon: faShieldHeart,
-  link: "/products/life-insurance"
-}, {
-  id: "general-insurance",
-  title: "General Insurance",
-  desc: "Protect your most valuable physical assets including your home, vehicle, business, and travel. Shield yourself from unexpected liabilities, accidents, natural damages, and financial disruptions with complete peace of mind.",
-  image: generalInsuranceImg,
-  icon: faBuildingShield,
-  link: "/products/general-insurance"
-}, {
-  id: "health-insurance",
-  title: "Health Insurance",
-  desc: "Stay prepared for medical uncertainties with extensive health coverage. Access cashless hospitalization across premier hospital networks, comprehensive daycare treatments, pre/post medical care, and tax savings under Section 80D.",
-  image: healthInsuranceImg,
-  icon: faHeartPulse,
-  link: "/products/health-insurance"
-}, {
-  id: "fixed-income-products",
-  title: "Fixed Income Products",
-  desc: "A secure and steady investment portfolio combining Bank & Corporate Fixed Deposits (FDs) and 100% sovereign-backed Government of India (GoI) Bonds. Enjoy assured returns, preferential senior citizen rates, and capital safety.",
-  image: fixedIncomeImg,
-  icon: faVault,
-  link: "/products/fixed-income-products"
-}, {
-  id: "small-savings",
-  title: "Post Office Small Savings Schemes",
-  desc: "Government-backed savings instruments offering sovereign safety and assured returns. Invest in flagship avenues like Post Office Time Deposit (POTD), Kisan Vikas Patra (KVP), National Savings Certificate (NSC), and Post Office Recurring Deposit (PORD).",
-  image: smallSavingsImg,
-  icon: faCoins,
-  link: "/products/post-office-small-savings-schemes"
-}];
+const SERVICES_DATA = [
+	{
+		id: "mutual-funds",
+		title: "Mutual Funds",
+		desc: "Invest in a wide range of equity, debt, and hybrid funds to grow your wealth over time. Benefit from professional fund management, automated SIP compounding, and portfolio diversification suited to your risk appetite.",
+		image: mutualFundsImg,
+		icon: faChartLine,
+		link: "/mutual-funds",
+	},
+	{
+		id: "sif",
+		title: "SIF (Specialised Investment Funds)",
+		desc: "Goal-based, flexible investing engineered for your unique financial milestones. Leverage curated asset allocation, dynamic market hedging, and disciplined strategies designed to navigate volatility while capturing upside.",
+		image: sifImg,
+		icon: faCompass,
+		link: "/sif",
+	},
+	{
+		id: "nps",
+		title: "National Pension System (NPS)",
+		desc: "Plan for a secure, comfortable, and tax-efficient retirement. Accumulate a disciplined pension corpus with market-linked growth across equity and debt, enjoy an additional ₹50,000 tax deduction under 80CCD(1B), and secure lifelong annuity.",
+		image: npsImg,
+		icon: faPiggyBank,
+		link: "/products/nps",
+	},
+	{
+		id: "life-insurance",
+		title: "Life Insurance",
+		desc: "Comprehensive life cover to ensure your family's financial security and lifestyle continuity. Safeguard their future with high sum assured term plans, income protection, critical illness coverage, and tax benefits under Section 80C.",
+		image: lifeInsuranceImg,
+		icon: faShieldHeart,
+		link: "/products/life-insurance",
+	},
+	{
+		id: "general-insurance",
+		title: "General Insurance",
+		desc: "Protect your most valuable physical assets including your home, vehicle, business, and travel. Shield yourself from unexpected liabilities, accidents, natural damages, and financial disruptions with complete peace of mind.",
+		image: generalInsuranceImg,
+		icon: faBuildingShield,
+		link: "/products/general-insurance",
+	},
+	{
+		id: "health-insurance",
+		title: "Health Insurance",
+		desc: "Stay prepared for medical uncertainties with extensive health coverage. Access cashless hospitalization across premier hospital networks, comprehensive daycare treatments, pre/post medical care, and tax savings under Section 80D.",
+		image: healthInsuranceImg,
+		icon: faHeartPulse,
+		link: "/products/health-insurance",
+	},
+	{
+		id: "fixed-income-products",
+		title: "Fixed Income Products",
+		desc: "A secure and steady investment portfolio combining Bank & Corporate Fixed Deposits (FDs) and 100% sovereign-backed Government of India (GoI) Bonds. Enjoy assured returns, preferential senior citizen rates, and capital safety.",
+		image: fixedIncomeImg,
+		icon: faVault,
+		link: "/products/fixed-income-products",
+	},
+	{
+		id: "small-savings",
+		title: "Post Office Small Savings Schemes",
+		desc: "Government-backed savings instruments offering sovereign safety and assured returns. Invest in flagship avenues like Post Office Time Deposit (POTD), Kisan Vikas Patra (KVP), National Savings Certificate (NSC), and Post Office Recurring Deposit (PORD).",
+		image: smallSavingsImg,
+		icon: faCoins,
+		link: "/products/post-office-small-savings-schemes",
+	},
+];
 
 defineOptions({ name: "ServicesGrid", inheritAttrs: false });
-const {
-  openLeadModal
-} = useLeadModal();
+const { openLeadModal } = useLeadModal();
 </script>
 
 <template>
-  <section class="pt-2 pb-12 sm:pt-4 sm:pb-16 bg-[#f7f9fc] relative overflow-hidden">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-        <motion.div v-for="(service, index) in SERVICES_DATA" :key="service.id" :initial="{ opacity: 0, y: 30 }" :whileInView="{ opacity: 1, y: 0 }" :viewport="{ once: true, margin: '-40px' }" :transition="{ duration: 0.5, delay: index % 3 * 0.1 }" class="bg-white rounded-3xl overflow-hidden border border-[#e8edf7] shadow-[0_10px_35px_-15px_rgba(0,0,0,0.06)] hover:shadow-[0_20px_45px_-15px_rgba(3,46,146,0.14)] hover:-translate-y-1.5 transition-all duration-300 group flex flex-col justify-between">
-          <div class="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
-            <img :src="service.image" :alt="service.title" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out" />
-            <div class="absolute inset-0 bg-gradient-to-t from-[#0a192f]/60 via-[#0a192f]/10 to-transparent" />
-          </div>
-          <div class="p-6 md:p-7 flex-1 flex flex-col justify-between">
-            <div>
-              <h3 class="text-lg font-bold text-[#0a192f] mb-3 group-hover:text-[#032e92] transition-colors leading-snug">{{ service.title }}</h3>
-              <p class="text-gray-600 text-md leading-relaxed font-normal mb-4">{{ service.desc }}</p>
-            </div>
-            <div class="pt-2">
-              <template v-if="service.link"><Link :to="service.link" class="btn-ripple inline-flex items-center justify-center gap-2 w-full py-3 px-5 rounded-xl text-sm font-semibold bg-gradient-to-r from-[#032e92] to-[#021d63] text-white shadow-md hover:shadow-lg hover:shadow-[#032e92]/30 transition-all duration-300 group/btn">
-                <span>Learn More</span>
-              </Link></template><template v-else><button type="button" @click="openLeadModal" class="btn-ripple inline-flex items-center justify-center gap-2 w-full py-3 px-5 rounded-xl text-sm font-semibold bg-gradient-to-r from-[#032e92] to-[#021d63] text-white shadow-md hover:shadow-lg hover:shadow-[#032e92]/30 transition-all duration-300 group/btn cursor-pointer">
-                <span>Learn More</span>
-              </button></template>
-            </div>
-          </div>
-        </motion.div>
-      </div>
-    </div>
-  </section>
+	<section class="pt-2 pb-12 sm:pt-4 sm:pb-16 bg-[#f7f9fc] relative overflow-hidden">
+		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+			<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+				<motion.div
+					v-for="(service, index) in SERVICES_DATA"
+					:key="service.id"
+					:initial="{ opacity: 0, y: 30 }"
+					:whileInView="{ opacity: 1, y: 0 }"
+					:viewport="{ once: true, margin: '-40px' }"
+					:transition="{ duration: 0.5, delay: (index % 3) * 0.1 }"
+					class="bg-white rounded-3xl overflow-hidden border border-[#e8edf7] shadow-[0_10px_35px_-15px_rgba(0,0,0,0.06)] hover:shadow-[0_20px_45px_-15px_rgba(3,46,146,0.14)] hover:-translate-y-1.5 transition-all duration-300 group flex flex-col justify-between"
+				>
+					<div class="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
+						<img
+							:src="service.image"
+							:alt="service.title"
+							loading="lazy"
+							class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+						/>
+						<div
+							class="absolute inset-0 bg-gradient-to-t from-[#0a192f]/60 via-[#0a192f]/10 to-transparent"
+						/>
+					</div>
+					<div class="p-6 md:p-7 flex-1 flex flex-col justify-between">
+						<div>
+							<h3
+								class="text-lg font-bold text-[#0a192f] mb-3 group-hover:text-[#032e92] transition-colors leading-snug"
+							>
+								{{ service.title }}
+							</h3>
+							<p class="text-gray-600 text-md leading-relaxed font-normal mb-4">
+								{{ service.desc }}
+							</p>
+						</div>
+						<div class="pt-2">
+							<template v-if="service.link"
+								><Link
+									:to="service.link"
+									class="btn-ripple inline-flex items-center justify-center gap-2 w-full py-3 px-5 rounded-xl text-sm font-semibold bg-gradient-to-r from-[#032e92] to-[#021d63] text-white shadow-md hover:shadow-lg hover:shadow-[#032e92]/30 transition-all duration-300 group/btn"
+								>
+									<span>Learn More</span>
+								</Link></template
+							><template v-else
+								><button
+									type="button"
+									@click="openLeadModal"
+									class="btn-ripple inline-flex items-center justify-center gap-2 w-full py-3 px-5 rounded-xl text-sm font-semibold bg-gradient-to-r from-[#032e92] to-[#021d63] text-white shadow-md hover:shadow-lg hover:shadow-[#032e92]/30 transition-all duration-300 group/btn cursor-pointer"
+								>
+									<span>Learn More</span>
+								</button></template
+							>
+						</div>
+					</div>
+				</motion.div>
+			</div>
+		</div>
+	</section>
 </template>

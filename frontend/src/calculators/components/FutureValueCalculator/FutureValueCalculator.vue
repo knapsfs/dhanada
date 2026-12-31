@@ -3,9 +3,8 @@
 import FutureValueCalculatorPage from "@site/calculators/pages/FutureValueCalculatorPage.vue";
 
 defineOptions({ name: "FutureValueCalculator", inheritAttrs: false });
-
 </script>
 
 <template>
-  <FutureValueCalculatorPage />
+	<FutureValueCalculatorPage />
 </template>

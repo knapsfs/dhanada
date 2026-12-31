@@ -13,22 +13,32 @@ import GeneralInsuranceFAQ from "@site/products/general-insurance/components/Gen
 import GeneralInsuranceCTA from "@site/products/general-insurance/components/GeneralInsuranceCTA.vue";
 
 defineOptions({ name: "GeneralInsurance", inheritAttrs: false });
-onDependencies(() => {
-  window.scrollTo(0, 0);
-}, () => []);
+onDependencies(
+	() => {
+		window.scrollTo(0, 0);
+	},
+	() => []
+);
 </script>
 
 <template>
-  <div class="font-sans text-gray-900 bg-[#f7f9fc] min-h-screen">
-    <SEO pageKey="generalInsurance" :breadcrumbs="[{ name: 'Home', url: '/' }, { name: 'Products', url: '/products' }, { name: 'General Insurance', url: '/products/general-insurance' }]" />
-    <Navbar />
-    <main>
-      <GeneralInsuranceHero />
-      <WhyGeneralInsurance />
-      <GeneralInsuranceCategories />
-      <GeneralInsuranceFAQ />
-      <GeneralInsuranceCTA />
-    </main>
-    <Footer />
-  </div>
+	<div class="font-sans text-gray-900 bg-[#f7f9fc] min-h-screen">
+		<SEO
+			pageKey="generalInsurance"
+			:breadcrumbs="[
+				{ name: 'Home', url: '/' },
+				{ name: 'Products', url: '/products' },
+				{ name: 'General Insurance', url: '/products/general-insurance' },
+			]"
+		/>
+		<Navbar />
+		<main>
+			<GeneralInsuranceHero />
+			<WhyGeneralInsurance />
+			<GeneralInsuranceCategories />
+			<GeneralInsuranceFAQ />
+			<GeneralInsuranceCTA />
+		</main>
+		<Footer />
+	</div>
 </template>

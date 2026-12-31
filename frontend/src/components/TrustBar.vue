@@ -14,79 +14,118 @@ import utiLogo from "@site/assets/partners-logo/uti.png";
 import dspLogo from "@site/assets/partners-logo/dsp.png";
 import hsbcLogo from "@site/assets/partners-logo/hsbc.png";
 import sbiLogo from "@site/assets/partners-logo/sbi.png";
-const partners = [{
-  name: 'White Oak',
-  logo: whiteOakLogo,
-  type: 'Capital Management'
-}, {
-  name: 'Aditya Birla',
-  logo: adityaBirlaLogo,
-  type: 'Capital'
-}, {
-  name: 'Bajaj',
-  logo: bajajLogo,
-  type: 'Asset Management'
-}, {
-  name: 'HDFC',
-  logo: hdfcLogo,
-  type: 'Asset Management'
-}, {
-  name: 'ICICI Prudential',
-  logo: iciciLogo,
-  type: 'Mutual Fund'
-}, {
-  name: 'Edelweiss',
-  logo: edelweissLogo,
-  type: 'Mutual Fund'
-}, {
-  name: 'Tata',
-  logo: tataLogo,
-  type: 'Mutual Fund'
-}, {
-  name: 'UNION',
-  logo: unionLogo,
-  type: 'Mutual Fund'
-}, {
-  name: 'UTI',
-  logo: utiLogo,
-  type: 'Asset Management'
-}, {
-  name: 'DSP',
-  logo: dspLogo,
-  type: 'Mutual Fund'
-}, {
-  name: 'HSBC',
-  logo: hsbcLogo,
-  type: 'Mutual Fund'
-}, {
-  name: 'SBI',
-  logo: sbiLogo,
-  type: 'Mutual Fund'
-}];
+const partners = [
+	{
+		name: "White Oak",
+		logo: whiteOakLogo,
+		type: "Capital Management",
+	},
+	{
+		name: "Aditya Birla",
+		logo: adityaBirlaLogo,
+		type: "Capital",
+	},
+	{
+		name: "Bajaj",
+		logo: bajajLogo,
+		type: "Asset Management",
+	},
+	{
+		name: "HDFC",
+		logo: hdfcLogo,
+		type: "Asset Management",
+	},
+	{
+		name: "ICICI Prudential",
+		logo: iciciLogo,
+		type: "Mutual Fund",
+	},
+	{
+		name: "Edelweiss",
+		logo: edelweissLogo,
+		type: "Mutual Fund",
+	},
+	{
+		name: "Tata",
+		logo: tataLogo,
+		type: "Mutual Fund",
+	},
+	{
+		name: "UNION",
+		logo: unionLogo,
+		type: "Mutual Fund",
+	},
+	{
+		name: "UTI",
+		logo: utiLogo,
+		type: "Asset Management",
+	},
+	{
+		name: "DSP",
+		logo: dspLogo,
+		type: "Mutual Fund",
+	},
+	{
+		name: "HSBC",
+		logo: hsbcLogo,
+		type: "Mutual Fund",
+	},
+	{
+		name: "SBI",
+		logo: sbiLogo,
+		type: "Mutual Fund",
+	},
+];
 
 defineOptions({ name: "TrustBar", inheritAttrs: false });
-
 </script>
 
 <template>
-  <section class="py-12 sm:py-16 bg-white border-b border-gray-100 overflow-hidden">
-    <div class="max-w-7xl mx-auto px-6 lg:px-8 mb-6 text-center">
-      <p class="text-sm font-semibold text-gray-600 uppercase tracking-widest">Our Partners</p>
-    </div>
-    <div class="relative flex overflow-hidden">
-      <div class="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none"></div>
-      <div class="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none"></div>
-      <motion.div :animate="{ x: ['0%', '-50%'] }" :transition="{ repeat: Infinity, ease: 'linear', duration: 25 }" class="flex gap-16 items-center whitespace-nowrap px-8">
-        <div v-for="(partner, idx) in [...partners, ...partners]" :key="idx" class="flex items-center gap-3 group cursor-pointer transition-all duration-300 shrink-0">
-          <div class="w-11 h-11 bg-white p-1 flex items-center justify-center transition-all overflow-hidden shrink-0">
-            <img :src="partner.logo" :alt="`${partner.name} logo`" class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105" loading="lazy" />
-          </div>
-          <div>
-            <h4 class="text-lg font-bold text-gray-900 group-hover:text-[#032e92] transition-colors">{{ partner.name }}</h4>
-            <p class="text-[10px] uppercase font-bold text-gray-600">{{ partner.type }}</p>
-          </div>
-        </div>
-      </motion.div>
-    </div>
-  </section>
+	<section class="py-12 sm:py-16 bg-white border-b border-gray-100 overflow-hidden">
+		<div class="max-w-7xl mx-auto px-6 lg:px-8 mb-6 text-center">
+			<p class="text-sm font-semibold text-gray-600 uppercase tracking-widest">
+				Our Partners
+			</p>
+		</div>
+		<div class="relative flex overflow-hidden">
+			<div
+				class="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none"
+			></div>
+			<div
+				class="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none"
+			></div>
+			<motion.div
+				:animate="{ x: ['0%', '-50%'] }"
+				:transition="{ repeat: Infinity, ease: 'linear', duration: 25 }"
+				class="flex gap-16 items-center whitespace-nowrap px-8"
+			>
+				<div
+					v-for="(partner, idx) in [...partners, ...partners]"
+					:key="idx"
+					class="flex items-center gap-3 group cursor-pointer transition-all duration-300 shrink-0"
+				>
+					<div
+						class="w-11 h-11 bg-white p-1 flex items-center justify-center transition-all overflow-hidden shrink-0"
+					>
+						<img
+							:src="partner.logo"
+							:alt="`${partner.name} logo`"
+							class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
+							loading="lazy"
+						/>
+					</div>
+					<div>
+						<h4
+							class="text-lg font-bold text-gray-900 group-hover:text-[#032e92] transition-colors"
+						>
+							{{ partner.name }}
+						</h4>
+						<p class="text-[10px] uppercase font-bold text-gray-600">
+							{{ partner.type }}
+						</p>
+					</div>
+				</div>
+			</motion.div>
+		</div>
+	</section>
 </template>

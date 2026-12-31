@@ -17,36 +17,49 @@ import NpsFAQ from "@site/products/nps/components/NpsFAQ.vue";
 import NpsCTA from "@site/products/nps/components/NpsCTA.vue";
 
 defineOptions({ name: "NationalPensionSystem", inheritAttrs: false });
-const selectedModelId = shallowRef('all-citizen');
+const selectedModelId = shallowRef("all-citizen");
 const setSelectedModelId = updater(selectedModelId);
-onDependencies(() => {
-  window.scrollTo(0, 0);
-}, () => []);
-const handleSelectNpsVariant = modelId => {
-  setSelectedModelId(modelId);
-  const explorerEl = document.getElementById('nps-model-explorer');
-  if (explorerEl) {
-    explorerEl.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start'
-    });
-  }
+onDependencies(
+	() => {
+		window.scrollTo(0, 0);
+	},
+	() => []
+);
+const handleSelectNpsVariant = (modelId) => {
+	setSelectedModelId(modelId);
+	const explorerEl = document.getElementById("nps-model-explorer");
+	if (explorerEl) {
+		explorerEl.scrollIntoView({
+			behavior: "smooth",
+			block: "start",
+		});
+	}
 };
 </script>
 
 <template>
-  <div class="font-sans text-gray-900 bg-[#f7f9fc] min-h-screen">
-    <SEO pageKey="nps" :breadcrumbs="[{ name: 'Home', url: '/' }, { name: 'Products', url: '/products' }, { name: 'National Pension System', url: '/nps' }]" />
-    <Navbar />
-    <main>
-      <NpsHero />
-      <WhatIsNps :onSelectVariant="handleSelectNpsVariant" />
-      <NpsModelExplorer :selectedModelId="selectedModelId" :onSelectModel="setSelectedModelId" />
-      <WhyConsiderNps />
-      <NpsCalculator />
-      <NpsFAQ />
-      <NpsCTA />
-    </main>
-    <Footer />
-  </div>
+	<div class="font-sans text-gray-900 bg-[#f7f9fc] min-h-screen">
+		<SEO
+			pageKey="nps"
+			:breadcrumbs="[
+				{ name: 'Home', url: '/' },
+				{ name: 'Products', url: '/products' },
+				{ name: 'National Pension System', url: '/nps' },
+			]"
+		/>
+		<Navbar />
+		<main>
+			<NpsHero />
+			<WhatIsNps :onSelectVariant="handleSelectNpsVariant" />
+			<NpsModelExplorer
+				:selectedModelId="selectedModelId"
+				:onSelectModel="setSelectedModelId"
+			/>
+			<WhyConsiderNps />
+			<NpsCalculator />
+			<NpsFAQ />
+			<NpsCTA />
+		</main>
+		<Footer />
+	</div>
 </template>

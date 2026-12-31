@@ -16,25 +16,24 @@ import CTA from "@site/components/CTA.vue";
 import Footer from "@site/components/Footer.vue";
 
 defineOptions({ name: "Home", inheritAttrs: false });
-
 </script>
 
 <template>
-  <div class="font-sans text-gray-900 bg-white">
-    <SEO pageKey="home" />
-    <Navbar />
-    <main>
-      <Hero />
-      <WhyInvestWithUs />
-      <OurProducts />
-      <GoalFocus />
-      <OurProcess />
-      <TrustBar />
-      <Testimonials />
-      <BlogSection />
-      <FAQ />
-      <CTA />
-    </main>
-    <Footer />
-  </div>
+	<div class="font-sans text-gray-900 bg-white">
+		<SEO pageKey="home" />
+		<Navbar />
+		<main>
+			<Hero />
+			<WhyInvestWithUs />
+			<OurProducts />
+			<GoalFocus />
+			<OurProcess />
+			<TrustBar />
+			<Testimonials />
+			<BlogSection />
+			<FAQ />
+			<CTA />
+		</main>
+		<Footer />
+	</div>
 </template>

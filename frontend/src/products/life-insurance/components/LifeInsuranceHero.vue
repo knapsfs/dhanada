@@ -7,47 +7,86 @@ import { useLeadModal } from "@site/context/LeadModalContext.js";
 import lifeInsuranceImg from "@site/assets/life-insurance.webp";
 
 defineOptions({ name: "LifeInsuranceHero", inheritAttrs: false });
-const {
-  openLeadModal
-} = useLeadModal();
+const { openLeadModal } = useLeadModal();
 const scrollToCalculator = () => {
-  const el = document.getElementById('insurance-calculator');
-  if (el) {
-    el.scrollIntoView({
-      behavior: 'smooth'
-    });
-  }
+	const el = document.getElementById("insurance-calculator");
+	if (el) {
+		el.scrollIntoView({
+			behavior: "smooth",
+		});
+	}
 };
 </script>
 
 <template>
-  <section class="relative pt-[120px] pb-12 lg:pt-[150px] lg:pb-16 overflow-hidden bg-gradient-to-b from-[#eef4ff] via-[#f7f9fc] to-white">
-    <div class="absolute top-0 right-0 w-[550px] h-[550px] rounded-full bg-gradient-to-bl from-blue-200/50 via-emerald-100/30 to-transparent blur-3xl pointer-events-none -translate-y-1/3 translate-x-1/4" />
-    <div class="absolute bottom-0 left-0 w-[450px] h-[450px] rounded-full bg-gradient-to-tr from-sky-200/40 via-blue-100/20 to-transparent blur-3xl pointer-events-none translate-y-1/4 -translate-x-1/4" />
-    <div class="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
-      <div class="flex items-center pb-4 sm:pb-5 gap-3 text-sm font-medium text-gray-600">
-        <Link to="/" class="hover:text-[#032e92] transition-colors">Home</Link>
-        <FontAwesomeIcon :icon="faChevronRight" class="text-[10px] text-gray-600" />
-        <Link to="/products" class="hover:text-[#032e92] transition-colors">Products</Link>
-        <FontAwesomeIcon :icon="faChevronRight" class="text-[10px] text-gray-600" />
-        <span class="text-[#032e92]">Life Insurance</span>
-      </div>
-      <div class="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-        <motion.div :initial="{ opacity: 0, x: -30 }" :animate="{ opacity: 1, x: 0 }" :transition="{ duration: 0.7 }" class="lg:col-span-7">
-          <h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-4xl font-bold tracking-tight text-slate-900 leading-[1.2] mb-4">Protect What Truly Matters,{{ ' ' }}<span class="text-[#032e92]">Secure Your Family’s Financial Tomorrow</span></h1>
-          <p class="text-sm sm:text-base text-gray-600 font-normal leading-relaxed max-w-2xl mb-8 mt-3.5">A robust life insurance shield guarantees that your loved ones maintain their lifestyle, clear liabilities, and fulfill cherished dreams, even in your absence. Pure protection with zero compromise.</p>
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 mb-10">
-            <button type="button" @click="scrollToCalculator" class="btn-ripple bg-gradient-to-r from-[#032e92] to-[#021d63] text-white px-6 py-3 rounded-xl text-md font-semibold hover:shadow-lg hover:shadow-[#032e92]/30 transition-all duration-300 flex items-center justify-center gap-2.5 cursor-pointer group">
-              <span>Estimate My Ideal Cover</span>
-            </button>
-          </div>
-        </motion.div>
-        <motion.div :initial="{ opacity: 0, scale: 0.95, y: 20 }" :animate="{ opacity: 1, scale: 1, y: 0 }" :transition="{ duration: 0.7, delay: 0.2 }" class="lg:col-span-5">
-          <div class="relative rounded-3xl overflow-hidden shadow-2xl shadow-blue-900/10 border border-[#e8edf7] bg-white">
-            <img :src="lifeInsuranceImg" alt="KNAPS Life Insurance Protection" class="w-full h-auto object-cover rounded-3xl" />
-          </div>
-        </motion.div>
-      </div>
-    </div>
-  </section>
+	<section
+		class="relative pt-[120px] pb-12 lg:pt-[150px] lg:pb-16 overflow-hidden bg-gradient-to-b from-[#eef4ff] via-[#f7f9fc] to-white"
+	>
+		<div
+			class="absolute top-0 right-0 w-[550px] h-[550px] rounded-full bg-gradient-to-bl from-blue-200/50 via-emerald-100/30 to-transparent blur-3xl pointer-events-none -translate-y-1/3 translate-x-1/4"
+		/>
+		<div
+			class="absolute bottom-0 left-0 w-[450px] h-[450px] rounded-full bg-gradient-to-tr from-sky-200/40 via-blue-100/20 to-transparent blur-3xl pointer-events-none translate-y-1/4 -translate-x-1/4"
+		/>
+		<div class="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
+			<div class="flex items-center pb-4 sm:pb-5 gap-3 text-sm font-medium text-gray-600">
+				<Link to="/" class="hover:text-[#032e92] transition-colors">Home</Link>
+				<FontAwesomeIcon :icon="faChevronRight" class="text-[10px] text-gray-600" />
+				<Link to="/products" class="hover:text-[#032e92] transition-colors">Products</Link>
+				<FontAwesomeIcon :icon="faChevronRight" class="text-[10px] text-gray-600" />
+				<span class="text-[#032e92]">Life Insurance</span>
+			</div>
+			<div class="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+				<motion.div
+					:initial="{ opacity: 0, x: -30 }"
+					:animate="{ opacity: 1, x: 0 }"
+					:transition="{ duration: 0.7 }"
+					class="lg:col-span-7"
+				>
+					<h1
+						class="text-2xl sm:text-3xl md:text-4xl lg:text-4xl font-bold tracking-tight text-slate-900 leading-[1.2] mb-4"
+					>
+						Protect What Truly Matters,{{ " "
+						}}<span class="text-[#032e92]"
+							>Secure Your Family’s Financial Tomorrow</span
+						>
+					</h1>
+					<p
+						class="text-sm sm:text-base text-gray-600 font-normal leading-relaxed max-w-2xl mb-8 mt-3.5"
+					>
+						A robust life insurance shield guarantees that your loved ones maintain
+						their lifestyle, clear liabilities, and fulfill cherished dreams, even in
+						your absence. Pure protection with zero compromise.
+					</p>
+					<div
+						class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 mb-10"
+					>
+						<button
+							type="button"
+							@click="scrollToCalculator"
+							class="btn-ripple bg-gradient-to-r from-[#032e92] to-[#021d63] text-white px-6 py-3 rounded-xl text-md font-semibold hover:shadow-lg hover:shadow-[#032e92]/30 transition-all duration-300 flex items-center justify-center gap-2.5 cursor-pointer group"
+						>
+							<span>Estimate My Ideal Cover</span>
+						</button>
+					</div>
+				</motion.div>
+				<motion.div
+					:initial="{ opacity: 0, scale: 0.95, y: 20 }"
+					:animate="{ opacity: 1, scale: 1, y: 0 }"
+					:transition="{ duration: 0.7, delay: 0.2 }"
+					class="lg:col-span-5"
+				>
+					<div
+						class="relative rounded-3xl overflow-hidden shadow-2xl shadow-blue-900/10 border border-[#e8edf7] bg-white"
+					>
+						<img
+							:src="lifeInsuranceImg"
+							alt="KNAPS Life Insurance Protection"
+							class="w-full h-auto object-cover rounded-3xl"
+						/>
+					</div>
+				</motion.div>
+			</div>
+		</div>
+	</section>
 </template>

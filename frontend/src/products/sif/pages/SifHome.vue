@@ -30,42 +30,64 @@ const setTotalFunds = updater(totalFunds);
 const selectedFunds = shallowRef([null, null, null]);
 const setSelectedFunds = updater(selectedFunds);
 const handleFundSelect = (index, fundItem) => {
-  setSelectedFunds(prev => {
-    const updated = [...prev];
-    // fundItem can be full fund object or {id, name, ...}
-    updated[index] = typeof fundItem === 'object' ? fundItem : fundItem ? {
-      id: fundItem
-    } : null;
-    return updated;
-  });
+	setSelectedFunds((prev) => {
+		const updated = [...prev];
+		// fundItem can be full fund object or {id, name, ...}
+		updated[index] =
+			typeof fundItem === "object"
+				? fundItem
+				: fundItem
+				? {
+						id: fundItem,
+				  }
+				: null;
+		return updated;
+	});
 };
 const handleResetSelector = () => {
-  setSelectedFunds([null, null, null]);
+	setSelectedFunds([null, null, null]);
 };
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#f7f9fc] font-sans text-gray-900">
-    <SEO pageKey="sif" :breadcrumbs="[{ name: 'Home', url: '/' }, { name: 'Products', url: '/products' }, { name: 'SIF', url: '/sif' }]" />
-    <Navbar />
-    <main>
-      <Hero />
-      <section id="funds-directory">
-        <FundsHero :totalFunds="totalFunds" />
-        <div class="py-12 sm:py-16 bg-[#ffffff]">
-          <div class="max-w-[86rem] mx-auto px-2 lg:px-2">
-            <FundsTable :onTotalCountChange="count => { if (count) setTotalFunds(count); }" />
-          </div>
-        </div>
-      </section>
-      <TopFunds :selectedFunds="selectedFunds" :onFundSelect="handleFundSelect" :onReset="handleResetSelector" />
-      <HeatmapSection />
-      <InvestmentPhilosophy />
-      <Comparison />
-      <TrustSection />
-      <FAQ />
-      <Newsletter />
-    </main>
-    <Footer />
-  </div>
+	<div class="min-h-screen bg-[#f7f9fc] font-sans text-gray-900">
+		<SEO
+			pageKey="sif"
+			:breadcrumbs="[
+				{ name: 'Home', url: '/' },
+				{ name: 'Products', url: '/products' },
+				{ name: 'SIF', url: '/sif' },
+			]"
+		/>
+		<Navbar />
+		<main>
+			<Hero />
+			<section id="funds-directory">
+				<FundsHero :totalFunds="totalFunds" />
+				<div class="py-12 sm:py-16 bg-[#ffffff]">
+					<div class="max-w-[86rem] mx-auto px-2 lg:px-2">
+						<FundsTable
+							:onTotalCountChange="
+								(count) => {
+									if (count) setTotalFunds(count);
+								}
+							"
+						/>
+					</div>
+				</div>
+			</section>
+			<TopFunds
+				:selectedFunds="selectedFunds"
+				:onFundSelect="handleFundSelect"
+				:onReset="handleResetSelector"
+			/>
+			<HeatmapSection />
+			<InvestmentPhilosophy />
+			<Comparison />
+			<TrustSection />
+			<FAQ />
+			<Newsletter />
+		</main>
+		<Footer />
+	</div>
 </template>

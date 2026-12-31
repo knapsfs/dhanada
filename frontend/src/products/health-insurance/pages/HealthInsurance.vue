@@ -14,22 +14,32 @@ import HealthInsuranceFAQ from "@site/products/health-insurance/components/Healt
 import HealthInsuranceCTA from "@site/products/health-insurance/components/HealthInsuranceCTA.vue";
 
 defineOptions({ name: "HealthInsurance", inheritAttrs: false });
-onDependencies(() => {
-  window.scrollTo(0, 0);
-}, () => []);
+onDependencies(
+	() => {
+		window.scrollTo(0, 0);
+	},
+	() => []
+);
 </script>
 
 <template>
-  <div class="font-sans text-gray-900 bg-[#f7f9fc] min-h-screen">
-    <SEO pageKey="healthInsurance" :breadcrumbs="[{ name: 'Home', url: '/' }, { name: 'Products', url: '/products' }, { name: 'Health Insurance', url: '/products/health-insurance' }]" />
-    <Navbar />
-    <main>
-      <HealthInsuranceHero />
-      <WhyHealthInsurance />
-      <HealthInsuranceBenefits />
-      <HealthInsuranceFAQ />
-      <HealthInsuranceCTA />
-    </main>
-    <Footer />
-  </div>
+	<div class="font-sans text-gray-900 bg-[#f7f9fc] min-h-screen">
+		<SEO
+			pageKey="healthInsurance"
+			:breadcrumbs="[
+				{ name: 'Home', url: '/' },
+				{ name: 'Products', url: '/products' },
+				{ name: 'Health Insurance', url: '/products/health-insurance' },
+			]"
+		/>
+		<Navbar />
+		<main>
+			<HealthInsuranceHero />
+			<WhyHealthInsurance />
+			<HealthInsuranceBenefits />
+			<HealthInsuranceFAQ />
+			<HealthInsuranceCTA />
+		</main>
+		<Footer />
+	</div>
 </template>

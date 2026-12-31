@@ -10,21 +10,30 @@ import OfficeExperience from "@site/components/contact/OfficeExperience.vue";
 import CTA from "@site/components/CTA.vue";
 
 defineOptions({ name: "ContactUs", inheritAttrs: false });
-onDependencies(() => {
-  window.scrollTo(0, 0);
-}, () => []);
+onDependencies(
+	() => {
+		window.scrollTo(0, 0);
+	},
+	() => []
+);
 </script>
 
 <template>
-  <div class="font-sans text-gray-900 bg-white min-h-screen">
-    <SEO pageKey="contact" :breadcrumbs="[{ name: 'Home', url: '/' }, { name: 'Contact Us', url: '/contact' }]" />
-    <Navbar />
-    <main>
-      <ContactHero />
-      <LuxuryContactSection />
-      <OfficeExperience />
-      <CTA />
-    </main>
-    <Footer />
-  </div>
+	<div class="font-sans text-gray-900 bg-white min-h-screen">
+		<SEO
+			pageKey="contact"
+			:breadcrumbs="[
+				{ name: 'Home', url: '/' },
+				{ name: 'Contact Us', url: '/contact' },
+			]"
+		/>
+		<Navbar />
+		<main>
+			<ContactHero />
+			<LuxuryContactSection />
+			<OfficeExperience />
+			<CTA />
+		</main>
+		<Footer />
+	</div>
 </template>
