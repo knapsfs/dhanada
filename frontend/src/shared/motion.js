@@ -27,10 +27,11 @@ export function useScroll() {
   return { scrollYProgress };
 }
 
+const initialPresence = Symbol("initialPresence");
 const parentMotion = Symbol("motion");
 const instances = new WeakMap();
 const options = ["initial", "animate", "exit", "whileHover", "whileTap", "whileInView",
-  "viewport", "variants", "custom", "transition", "layoutId", "layout", "elementRef"];
+  "onHoverStart", "onHoverEnd", "viewport", "variants", "custom", "transition", "layoutId", "layout", "elementRef"];
 const layouts = new Map();
 
 function element(tag) {
@@ -42,13 +43,17 @@ function element(tag) {
       const parent = inject(parentMotion, null);
       const el = shallowRef(null);
       const disposers = [];
-      const read = () => ({ ...props, style: attrs.style || {} });
+      const entering = inject(initialPresence, null);
+      const skipIntro = entering?.() === false || props.initial === false;
+      const read = () => ({ ...props, initial: skipIntro ? false : props.initial, style: attrs.style || {} });
       const inherited = typeof parent?.props.initial === "string" ? parent.props.initial : undefined;
-      const initial = props.initial === false ? props.animate : props.initial ?? inherited;
+      const initial = skipIntro ? props.animate : props.initial ?? inherited;
       const from = typeof initial === "string" ? props.variants?.[initial] : initial;
       const latestValues = {};
       for (const [k, v] of Object.entries(from || {})) {
-        if (k !== "transition" && k !== "transitionEnd") latestValues[k] = Array.isArray(v) ? v[0] : v;
+        if (k === "transition" || k === "transitionEnd") continue;
+        const value = Array.isArray(v) ? v[skipIntro ? v.length - 1 : 0] : v;
+        if (value != null) latestValues[k] = value;
       }
       for (const [k, v] of Object.entries(attrs.style || {})) {
         if (isMotionValue(v)) latestValues[k] = v.get();
@@ -72,10 +77,16 @@ function element(tag) {
         visual.animationState = createAnimationState(visual);
         visual.render();
         visual.animationState.animateChanges();
-        if (props.whileHover) disposers.push(hover(target, () => {
-          active("whileHover", true);
-          return () => active("whileHover", false);
-        }));
+        if (props.whileHover || props.onHoverStart || props.onHoverEnd) {
+          disposers.push(hover(target, (_, event) => {
+            props.onHoverStart?.(event);
+            active("whileHover", true);
+            return endEvent => {
+              props.onHoverEnd?.(endEvent);
+              active("whileHover", false);
+            };
+          }));
+        }
         if (props.whileTap) disposers.push(press(target, () => {
           active("whileTap", true);
           return () => active("whileTap", false);
@@ -126,8 +137,11 @@ export const motion = Object.fromEntries(
 export const AnimatePresence = defineComponent({
   name: "AnimatePresence",
   inheritAttrs: false,
-  props: ["mode"],
+  props: ["mode", "initial"],
   setup(props, { slots }) {
+    let mounted = false;
+    provide(initialPresence, () => mounted || props.initial !== false);
+    onMounted(() => { mounted = true; });
     function leave(el, done) {
       const visual = instances.get(el);
       if (!visual?.props.exit) return done();

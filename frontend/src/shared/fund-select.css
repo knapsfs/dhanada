@@ -13,3 +13,6 @@
 .fund-chevron { display: inline-block; fill: currentcolor; line-height: 1; stroke: currentcolor; stroke-width: 0; }
 .fund-control:focus-within { border-color: #032e92; box-shadow: 0 0 0 4px rgba(3, 46, 146, 0.1); }
 .fund-input input { color: inherit; background: none; width: 100%; grid-area: 1/2; font: inherit; min-width: 2px; border: 0; margin: 0; outline: 0; padding: 0; }
+.fund-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.fund-control:focus-within .fund-arrow { color: #666; }
+.fund-control:focus-within .fund-arrow:hover { color: #333; }

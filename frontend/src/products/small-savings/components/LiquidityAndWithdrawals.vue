@@ -1,0 +1,50 @@
+<script setup>
+import { FontAwesomeIcon } from "@site/shared/Icon.js";
+import { faShieldHalved } from "@fortawesome/free-solid-svg-icons";
+const withdrawalRules = [{
+  scheme: 'Post Office Time Deposit (POTD)',
+  tenure: '1, 2, 3, or 5 Years',
+  rule: 'Premature closure allowed after 6 months from deposit date. If closed between 6 and 12 months, post office savings account interest rate (4.0% p.a.) is paid. If closed after 1 year, interest is 2% below the applicable TD rate.'
+}, {
+  scheme: 'Kisan Vikas Patra (KVP)',
+  tenure: '115 Months (9Y 7M)',
+  rule: 'Premature encashment is permitted anytime after completing 2 years and 6 months (30 months) from deposit date, with predefined progressive surrender values determined by the Ministry of Finance.'
+}, {
+  scheme: 'National Savings Certificate (NSC)',
+  tenure: '5 Years',
+  rule: 'Strictly locked for the full 5-year tenure to ensure guaranteed compounding. Premature encashment is permitted only under exceptional statutory conditions (court order, death of holder, or gazetted pledge forfeiture).'
+}, {
+  scheme: 'Post Office Recurring Deposit (PORD)',
+  tenure: '5 Years (60 Months)',
+  rule: 'Premature closure is permitted after 3 years from account opening date. Loan facility up to 50% of the accumulated deposit is available after completing 1 continuous year with regular payments.'
+}];
+
+defineOptions({ name: "LiquidityAndWithdrawals", inheritAttrs: false });
+
+</script>
+
+<template>
+  <section class="py-12 sm:py-16 bg-[#f7f9fc] relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
+        <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-4xl font-bold tracking-tight text-slate-900">Liquidity, Withdrawals & <span class="text-[#032e92]">Premature Closure Rules</span></h2>
+        <p class="text-sm sm:text-base text-gray-600 font-normal max-w-2xl sm:max-w-3xl mx-auto leading-relaxed mt-3.5">Understand the premature encashment, lock-in timelines, and loan provisions applicable to our 4 Post Office small savings schemes.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+        <div v-for="(item, idx) in withdrawalRules" :key="idx" class="p-8 rounded-3xl bg-white border border-slate-200/80 shadow-xs hover:border-[#032e92]/30 hover:shadow-lg transition-all duration-300 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg font-bold text-slate-900">{{ item.scheme }}</h3>
+              <span class="text-xs font-bold px-3 py-1 rounded-full bg-blue-50 text-[#032e92]">Tenure: {{ item.tenure }}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">{{ item.rule }}</p>
+          </div>
+          <div class="pt-4 mt-4 border-t border-slate-100 flex items-center gap-2 text-xs text-gray-600 font-medium">
+            <FontAwesomeIcon :icon="faShieldHalved" class="text-emerald-500" />
+            <span>Statutory Post Office Rule</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</template>

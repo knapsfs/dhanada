@@ -1,9 +1,10 @@
+import vue from "@vitejs/plugin-vue";
 import { fileURLToPath, URL } from "node:url";
 import { defineConfig } from "vite";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig(({ command }) => ({
-  plugins: [tailwindcss()],
+  plugins: [vue(), tailwindcss()],
   resolve: { alias: { "@site": fileURLToPath(new URL("./src", import.meta.url)) } },
   oxc: {
     jsx: { runtime: "classic", pragma: "jsx", pragmaFrag: "Fragment" },

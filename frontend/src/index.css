@@ -2,6 +2,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap');
 @import "tailwindcss" source(".");
 
+/* Preserve the original utility set across template and render-function builds. */
+@source inline("-right-12 rotate-3 border-rose-200/60 border-white/80 bg-emerald-100/70 to-blue-100/80 group-hover:bg-emerald-600 lg:-right-20 lg:w-28 group-hover:w-16 lg:grid-cols-1");
+
 @theme {
   --color-primary: #032e92;
   --color-primary-dark: #021d63;

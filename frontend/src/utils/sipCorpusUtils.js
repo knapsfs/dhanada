@@ -3,7 +3,7 @@
  *
  * Uses the standard compound SIP formula with an assumed 12% p.a. effective
  * annualized return (monthly rate r = (1 + 0.12)^(1/12) - 1) and end-of-month
- * installments, which matches KNAPS SipCalculator.jsx and reproduces all 64
+ * installments, which matches KNAPS SipCalculator.vue and reproduces all 64
  * reference comparison table cells cleanly.
  */
 

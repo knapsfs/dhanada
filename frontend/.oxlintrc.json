@@ -17,11 +17,13 @@
   "overrides": [
     {
       "files": [
-        "crm/**/*.vue"
+        "crm/**/*.vue",
+        "src/**/*.vue"
       ],
       "globals": {
         "defineProps": "readonly",
-        "defineEmits": "readonly"
+        "defineEmits": "readonly",
+        "defineOptions": "readonly"
       }
     },
     {

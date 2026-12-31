@@ -18,10 +18,10 @@ npm run build:all
 
 ## Where to make changes
 
-- `src/main.jsx` mounts the public application. `src/router.js` lazy-loads pages with Vue Router. Production deep links still depend on Frappe's route rules.
+- `src/main.js` mounts `src/App.vue`. `src/router.js` lazy-loads pages with Vue Router. Production deep links still depend on Frappe's route rules.
 - `src/products/` groups each product's pages and components. `src/blogs/`, `src/forms/`, `src/calculators/` and `src/chatbot/` contain their own UI.
 - `src/components/` contains navigation, footer, SEO and home-page components. `src/shared/` contains Vue adapters for Motion DOM, Chart.js, icons, links and inputs.
-- Website JSX compiles to Vue VNodes. Use Vue setup functions, refs and computed values. The JSX factory passes nested content through Vue slots.
+- Use `.vue` single-file components with `<script setup>` and `<template>` for new pages. Complex components also use Vue render functions inside `<script lang="jsx">`. Vite uses `src/shared/jsx.js` to turn those expressions into Vue nodes and slots.
 - `crm/src/` contains the Vue single-file components served by Frappe at `/knaps-crm`. Its dependency tree and stylesheet stay separate from the website.
 - `src/legacy-crm/` retains the existing alternate portal in Vue for old website routes and the standalone development router. Check route ownership before retiring it.
 - `src/api/` and `src/services/` call the existing Frappe endpoints. Keep tokens and site-specific credentials out of frontend source.
